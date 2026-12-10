@@ -1,7 +1,7 @@
 .{
-    .name = .starknet_zig,
+    .name = .jezero,
     .version = "0.0.0",
-    .fingerprint = 0x2908b5d358085465,
+    .fingerprint = 0xc3e55b2c2237e333,
     .minimum_zig_version = "0.17.1",
     .paths = .{ "build.zig", "build.zig.zon", "packages", "tests.zig", "starknet_tests.zig", "hash_tests.zig", "falcon_tests.zig", "p384_tests.zig", "slh_dsa_tests.zig", "xmss_tests.zig", "vectors", "examples", "devnets", "tests", "contracts", "abi", "bindings" },
     .dependencies = .{

@@ -1,4 +1,4 @@
-# Blakenet TypeScript SDK
+# Jezero TypeScript SDK
 
 Build the WebAssembly codec with `zig build wasm -Doptimize=ReleaseSafe`.
 From the repository root run `npm ci --prefix bindings/ts --ignore-scripts`
@@ -6,7 +6,7 @@ and `npm run build --prefix bindings/ts`. The ESM package entry is
 `bindings/ts/dist/index.js`.
 
 ```ts
-import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "starknet-zig";
+import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "jezero";
 
 const codec = await loadWasm(wasmBytes);
 const network = new Network(codec, profile("blake2s", trustedGenesis));
@@ -48,8 +48,8 @@ or the 928-byte packed account key. Return a PVS1 scheme 2 envelope from
 and key before `Account` submits it.
 
 The same `Network`, `Provider` and `Account` types support the native C ABI.
-Run `zig build abi`, then call `loadNative(path)` from the `starknet-zig/bun`
-or `starknet-zig/node` entry. The Node native entry uses Node 26.1 or newer
+Run `zig build abi`, then call `loadNative(path)` from the `jezero/bun`
+or `jezero/node` entry. The Node native entry uses Node 26.1 or newer
 with [`--experimental-ffi`](https://nodejs.org/download/release/v26.1.0/docs/api/ffi.html).
 The WebAssembly entry uses standard WebAssembly and Fetch APIs.
 

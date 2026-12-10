@@ -2,7 +2,7 @@
 
 This fixture starts a fresh one-validator, loopback-only Perseverance devnet with `--dev --pq-only`, one Falcon-512 SHAKE hint account and one SLH-DSA account. It checks the genesis account classes and uses the Zig SDK to submit a V3 Invoke transferring 37 FRI of STRK from the Falcon account over RPC 0.10.2. The external Rust signer reads the run's disposable Falcon key file. The SDK matches the public key against the account, verifies the 60-felt SHAKE signature, submits, then checks the accepted receipt, event, nonce, fee and balances. The fixture resets only the run it created.
 
-Run from the `starknet-zig` repository root. Use the repository-pinned Zig and Python 3.12 or later. The fixture archives the signer source at Perseverance commit `5343a76c2c725b664b13525823ddb5e19190141b`, then builds the signer adapter in scratch storage with Rust 1.96.1 and the committed Cargo lockfile. The locked Rust dependencies need to be available in the local Cargo cache.
+Run from the Jezero repository root. Use the repository-pinned Zig and Python 3.12 or later. The fixture archives the signer source at Perseverance commit `5343a76c2c725b664b13525823ddb5e19190141b`, then builds the signer adapter in scratch storage with Rust 1.96.1 and the committed Cargo lockfile. The locked Rust dependencies need to be available in the local Cargo cache.
 
 ```sh
 python3 devnets/perseverance/test-live.py \

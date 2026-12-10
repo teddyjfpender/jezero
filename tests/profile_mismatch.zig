@@ -1,4 +1,4 @@
-const sz = @import("starknet_zig");
+const sz = @import("jezero");
 
 const First = sz.Network(sz.profiles.blakenet(.blake3, @splat(1)));
 const Second = sz.Network(sz.profiles.blakenet(.blake3, @splat(2)));

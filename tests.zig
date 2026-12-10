@@ -1,5 +1,5 @@
 const std = @import("std");
-const sdk = @import("starknet_zig");
+const sdk = @import("jezero");
 
 test "re-derive a named slot-map v2 ERC20 cell under both native suites" {
     const fixture = try std.json.parseFromSlice(struct {

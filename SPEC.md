@@ -1,4 +1,4 @@
-# starknet-zig specification
+# Jezero specification
 
 Status **draft 2, 2026-12-10**. The initial Zig implementation covers strict Blakenet.
 The [README](README.md) records current coverage. Every "must" remains a release
@@ -6,7 +6,7 @@ acceptance condition and open choices govern the work that depends on them.
 
 ## 1. What this is
 
-starknet-zig is a client SDK for Starknet-family networks with a **Zig core**. It does for
+Jezero is a client SDK for Starknet-family networks with a **Zig core**. It does for
 Starknet what [Voltaire](https://voltaire.tevm.sh/introduction) does for Ethereum and what
 [Kundera](https://github.com/enitrat/kundera) started in TypeScript. It provides:
 
@@ -86,7 +86,7 @@ Profiles exist at **compile time**, for zero-cost code with the profile in the t
 **run time**, for tools that switch networks while running. Both are the same data.
 
 ```zig
-const sz = @import("starknet_zig");
+const sz = @import("jezero");
 
 // Compile time: the profile is part of the type.
 const Net = sz.Network(sz.profiles.blakenet(.blake3, genesis_id));
@@ -121,7 +121,7 @@ assignable to `Address<'starknet-mainnet'>`.
 ## 4. Repository organisation
 
 ```
-starknet-zig/
+jezero/
 ├── SPEC.md                 this document
 ├── AGENTS.md               rules for anyone (human or agent) changing the code
 ├── build.zig, build.zig.zon   the workspace build: every package, every feature flag

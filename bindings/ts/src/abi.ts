@@ -35,7 +35,7 @@ export async function loadWasm(bytes: BufferSource): Promise<Codec> {
 
 export class Codec {
   constructor(private readonly driver: AbiDriver) {
-    if (driver.call("sz_version") !== 1) throw new Error("Unsupported Starknet Zig ABI version");
+    if (driver.call("sz_version") !== 1) throw new Error("Unsupported Jezero ABI version");
   }
 
   scope<T>(run: (scope: MemoryScope) => T): T {

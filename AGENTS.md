@@ -1,4 +1,4 @@
-# Working in starknet-zig
+# Working in Jezero
 
 - [SPEC.md](SPEC.md) is the source of truth. A change that departs from it changes the spec in the
   same commit, with the reason.

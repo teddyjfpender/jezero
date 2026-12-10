@@ -27,6 +27,7 @@ pub fn build(b: *std.Build) void {
     const starknet_rpc = b.dependency("starknet_rpc", .{ .target = target, .optimize = optimize }).module("starknet-rpc");
     const wallet_rpc = b.dependency("wallet_rpc", .{ .target = target, .optimize = optimize }).module("wallet-rpc");
     const sdk = b.dependency("sdk", .{ .target = target, .optimize = optimize }).module("sdk");
+    b.modules.put(b.allocator, b.dupe("jezero"), sdk) catch @panic("unable to register Jezero SDK module");
     b.modules.put(b.allocator, b.dupe("starknet_zig"), sdk) catch @panic("unable to register SDK module");
     const abi = b.dependency("abi", .{ .target = target, .optimize = optimize });
     const library = b.addLibrary(.{ .name = "starknet_zig", .linkage = .dynamic, .root_module = abi.module("sz_abi") });
@@ -61,7 +62,7 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path(client[1]),
             .target = target,
             .optimize = optimize,
-            .imports = &.{.{ .name = "starknet_zig", .module = sdk }},
+            .imports = &.{.{ .name = "jezero", .module = sdk }},
         }) });
         example.root_module.addOptions("example_options", options);
         b.installArtifact(example);
@@ -70,7 +71,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tests.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{.{ .name = "starknet_zig", .module = sdk }},
+        .imports = &.{.{ .name = "jezero", .module = sdk }},
     }) });
     const test_step = b.step("test", "Run SDK and package tests");
     const compile_step = b.step("test-build", "Compile tests for the selected target");
@@ -149,7 +150,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tests/profile_mismatch.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{.{ .name = "starknet_zig", .module = sdk }},
+        .imports = &.{.{ .name = "jezero", .module = sdk }},
     }) });
     wrong_profile.expect_errors = .{ .contains = "tests/profile_mismatch.zig:/?/.address)'" };
     test_step.dependOn(&wrong_profile.step);

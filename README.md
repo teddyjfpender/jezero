@@ -1,4 +1,4 @@
-# starknet-zig
+# Jezero
 
 A pre-release client SDK for strict Blakenet and Starknet-compatible networks.
 Select BLAKE2s or BLAKE3 and pin the genesis for Blakenet, or select a
@@ -12,10 +12,10 @@ to build and test the workspace. See the [TypeScript quickstart](bindings/ts/REA
 or [C ABI](abi/README.md).
 
 ```zig
-const sz = @import("starknet_zig");
+const jezero = @import("jezero");
 
-const Net = sz.Network(sz.profiles.blakenet(.blake3, trusted_genesis));
-var http = try sz.Http.init(io, allocator, wallet_url);
+const Net = jezero.Network(jezero.profiles.blakenet(.blake3, trusted_genesis));
+var http = try jezero.Http.init(io, allocator, wallet_url);
 defer http.deinit();
 var provider = try Net.Provider.open(allocator, http.transport(), trusted_authority);
 defer provider.deinit();

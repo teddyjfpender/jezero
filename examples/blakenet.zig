@@ -1,5 +1,5 @@
 const std = @import("std");
-const sz = @import("starknet_zig");
+const sz = @import("jezero");
 const options = @import("example_options");
 
 const genesis = blk: {

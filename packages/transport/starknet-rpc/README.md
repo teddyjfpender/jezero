@@ -3,7 +3,7 @@
 Select a profile and an endpoint. Opening checks that the endpoint serves the requested chain ID and a supported RPC release.
 
 ```zig
-const sz = @import("starknet_zig");
+const sz = @import("jezero");
 const Net = sz.Network(sz.profiles.starknet_sepolia);
 
 var http = try sz.Http.init(io, allocator, url);

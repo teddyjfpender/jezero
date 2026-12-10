@@ -1,6 +1,6 @@
 //! Smoke client for a fresh local validator and a throwaway Falcon signer.
 const std = @import("std");
-const sz = @import("starknet_zig");
+const sz = @import("jezero");
 const options = @import("example_options");
 
 const genesis = blk: {
