@@ -24,4 +24,8 @@ checks, and `ExecutableImage` records the selected offset, word count and
 presence of syscall hints. Declaration, transaction composition and
 submission continue through their existing APIs. See the [admission contract](../core/admission/CONTRACT.md).
 
+`Network(profile).Provider.getCertifiedHead` yields a checkpoint with a verified
+decision ID for the static Ed25519 authority. `Account.optionsAt` binds nonce
+verification and the submission parent to that decision when present.
+
 The package has version 0.0.0 and its public API may change before the first release.

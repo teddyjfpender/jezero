@@ -1,7 +1,7 @@
 import {
   type Address, type Call, type CompiledId, type Felt, type Hex, Network, type Prepared, type Profile,
   type Signed, type Signer, type Slot, type SourceId, type TransactionId, type TransactionOptions,
-  type TrustedCheckpoint, fromHex, hex,
+  type CertifiedCheckpoint, type GenesisFrames, type TrustedCheckpoint, fromHex, hex,
 } from "./blakenet.js";
 
 export class RpcError extends Error {
@@ -291,6 +291,17 @@ export class Provider<P extends Profile> {
     })));
   }
 
+  /** Verify the reported head against the independently pinned static consensus authority. */
+  async getCertifiedHead(genesis: GenesisFrames): Promise<{ head: Head; checkpoint: CertifiedCheckpoint<P> }> {
+    if (!this.#authority) throw new Error("Missing independently trusted authority pin");
+    const head = await this.getHead();
+    if (head.height === 0n) throw new Error("Genesis has no decision certificate");
+    const [archive, certificate] = await Promise.all([this.getBlockData(head, "package", 2 * 1024 * 1024), this.getCertificate(head)]);
+    const checkpoint = this.network.verifyCertificate(this.#authority, genesis, archive, certificate);
+    checkCheckpoint(head, checkpoint);
+    return { head, checkpoint };
+  }
+
   private async verifiedStorage(head: Head, checkpoint: TrustedCheckpoint, owner: Address<P>, slot: Slot<P>) {
     checkCheckpoint(head, checkpoint);
     return this.network.verifyStorage(checkpoint, owner, slot, await this.getStorageProof(head, owner, [slot]));
@@ -455,7 +466,8 @@ function blockReference(head: Head) {
 }
 
 function checkCheckpoint(head: Head, checkpoint: TrustedCheckpoint): void {
-  if (head.height !== checkpoint.height || head.root !== wireHex(checkpoint.root, 32)) {
+  if (head.height !== checkpoint.height || head.root !== wireHex(checkpoint.root, 32) ||
+      (checkpoint.decision !== undefined && head.decision !== wireHex(checkpoint.decision, 48))) {
     throw new Error("State proof checkpoint mismatch");
   }
 }

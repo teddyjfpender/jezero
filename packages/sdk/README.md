@@ -38,6 +38,18 @@ For strict Blakenet, `try account.optionsAt(checkpoint, bounds, tip)` verifies
 the deployed sender's nonce and produces options for `execute`, `declare`, or
 `deploy` with the head pinned. Pass an independently authenticated checkpoint.
 
+Open the provider with an independently supplied consensus genesis ID. Fetch a
+certified head with the native and consensus genesis frames from your network
+configuration. The returned checkpoint also binds the decision ID.
+
+```zig
+const certified = try provider.getCertifiedHead(.{ .native = native_genesis, .consensus = consensus_genesis });
+const options = try account.optionsAt(certified.checkpoint, bounds, 0);
+```
+
+For offline verification use `Net.StateProof.verifyCertificate` with the same
+pins and frames. Height zero uses an independently pinned genesis checkpoint.
+
 Before a strict Blakenet declared call, you can check the contract's executable
 and chosen selector against the pinned verifier's class image format.
 

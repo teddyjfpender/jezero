@@ -156,6 +156,63 @@ fn checkHex(expected: []const u8, actual: anytype) !void {
     try std.testing.expectEqualStrings(expected, &hex);
 }
 
+test "Perseverance certificates bind the exact native checkpoint on both suites" {
+    const allocator = std.testing.allocator;
+    inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
+        const fixture = try std.json.parseFromSlice(struct {
+            genesis: []const u8,
+            authority: []const u8,
+            height: u64,
+            decision: []const u8,
+            root: []const u8,
+            native_genesis: []const u8,
+            consensus_genesis: []const u8,
+            certificate: []const u8,
+            package: []const u8,
+            node_sha256: []const u8,
+        }, allocator, @embedFile("vectors/perseverance/certificates/certificate-" ++ @tagName(suite) ++ ".json"), .{});
+        defer fixture.deinit();
+        const row = fixture.value;
+        var genesis_id: [48]u8 = undefined;
+        var authority: [48]u8 = undefined;
+        _ = try std.fmt.hexToBytes(&genesis_id, row.genesis);
+        _ = try std.fmt.hexToBytes(&authority, row.authority);
+        const settings = sdk.profiles.blakenet(suite, genesis_id);
+        const native = try decodeTestHex(allocator, row.native_genesis);
+        defer allocator.free(native);
+        const consensus = try decodeTestHex(allocator, row.consensus_genesis);
+        defer allocator.free(consensus);
+        const archive = try decodeTestHex(allocator, row.package);
+        defer allocator.free(archive);
+        const signature = try decodeTestHex(allocator, row.certificate);
+        defer allocator.free(signature);
+        const frames: sdk.GenesisFrames = .{ .native = native, .consensus = consensus };
+
+        const verified = try sdk.runtimeVerifyCertificate(settings, authority, frames, archive, signature);
+        try std.testing.expectEqual(row.height, verified.height);
+        try checkHex(row.decision, verified.decision);
+        try checkHex(row.root, verified.root);
+        try std.testing.expectError(error.InvalidCertificate, sdk.runtimeVerifyCertificate(settings, authority, frames, archive, signature[0 .. signature.len - 1]));
+        try std.testing.expectError(error.AuthorityPinMismatch, sdk.runtimeVerifyCertificate(settings, @splat(0), frames, archive, signature));
+        try std.testing.expectError(error.GenesisPinMismatch, sdk.runtimeVerifyCertificate(sdk.profiles.blakenet(suite, @splat(0)), authority, frames, archive, signature));
+        const other_suite: sdk.Suite = if (suite == .blake2s) .blake3 else .blake2s;
+        try std.testing.expectError(error.InvalidPackage, sdk.runtimeVerifyCertificate(sdk.profiles.blakenet(other_suite, genesis_id), authority, frames, archive, signature));
+        const round_last_byte = 25;
+        signature[round_last_byte] ^= 1;
+        try std.testing.expectError(error.InvalidSignature, sdk.runtimeVerifyCertificate(settings, authority, frames, archive, signature));
+        signature[round_last_byte] ^= 1;
+        archive[archive.len - 1] ^= 1;
+        try std.testing.expectError(error.CandidateBinding, sdk.runtimeVerifyCertificate(settings, authority, frames, archive, signature));
+    }
+}
+
+fn decodeTestHex(allocator: std.mem.Allocator, encoded: []const u8) ![]u8 {
+    const bytes = try allocator.alloc(u8, encoded.len / 2);
+    errdefer allocator.free(bytes);
+    _ = try std.fmt.hexToBytes(bytes, encoded);
+    return bytes;
+}
+
 test "P-256 RFC6979 produces both independent signed invoke fixtures byte for byte" {
     const key_value: u256 = 0x271828182845904523536028747135266249775724709369995;
     var secret: [32]u8 = undefined;

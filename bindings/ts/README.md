@@ -17,7 +17,8 @@ const account = new Account(provider, owner, signer);
 const counter = new Contract(network.address(counterHex), new CairoAbi(codec, counterSierra));
 
 try {
-  const submission = await counter.invoke(account, "write_read", { value: 17n, revert_after: 0n }, { checkpoint: trustedCheckpoint, bounds });
+  const { checkpoint } = await provider.getCertifiedHead({ native: nativeGenesis, consensus: consensusGenesis });
+  const submission = await counter.invoke(account, "write_read", { value: 17n, revert_after: 0n }, { checkpoint, bounds });
   const included = await provider.waitForTransaction(submission.id);
   console.log(included.receipt);
 } finally {
@@ -25,8 +26,12 @@ try {
 }
 ```
 
-Use operator-supplied genesis and authority pins. Authenticate a state root
-before using it as a trusted checkpoint. Resource bounds are explicit.
+Use independently supplied genesis and authority pins. `getCertifiedHead`
+verifies the block package with the pinned static Ed25519 authority using
+`frames/genesis.bin` and `frames/consensus-genesis.bin`. It returns a checkpoint
+for a decided block with a certificate. For offline verification use
+`network.verifyCertificate`. Use an independently pinned genesis checkpoint
+before the first decision. Resource bounds are explicit.
 Checkpoint-backed account operations verify the sender nonce and pin the
 submission to that head. If the parent changes, the operation throws
 `HeadChangedError` before broadcasting. Supply a fresh authenticated checkpoint

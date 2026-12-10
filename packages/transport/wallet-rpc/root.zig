@@ -3,6 +3,7 @@ const rpc = @import("jsonrpc");
 const profiles = @import("profiles");
 const ids = @import("identifiers");
 const transactions = @import("transactions");
+const state_proof = @import("state-proof");
 const Allocator = std.mem.Allocator;
 const Document = rpc.Reply(std.json.Value);
 
@@ -11,7 +12,7 @@ pub const untrusted_proof_limit = 8 * 1024 * 1024;
 pub fn Client(comptime profile: profiles.Blakenet) type {
     const Net = ids.Network(profile);
     const Tx = transactions.Wire(profile);
-    const Proof = @import("state-proof").Verifier(profile);
+    const Proof = state_proof.Verifier(profile);
     return struct {
         const Self = @This();
 
@@ -30,6 +31,7 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
             authority_id: [48]u8,
         };
         pub const Checkpoint = Proof.Checkpoint;
+        pub const CertifiedHead = struct { head: Head, checkpoint: Checkpoint };
         pub const Submission = struct {
             id: Net.TransactionId,
             target_height: u64,
@@ -316,6 +318,9 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
         fn checkCheckpoint(head: Head, checkpoint: Proof.Checkpoint) !void {
             if (head.height != checkpoint.height or !std.mem.eql(u8, &head.root.bytes, &checkpoint.root))
                 return error.WitnessBinding;
+            if (checkpoint.decision) |decision| {
+                if (!std.mem.eql(u8, &head.decision.bytes, &decision)) return error.WitnessBinding;
+            }
         }
 
         pub fn getBlockData(self: *Self, head: Head, part: BlockPart, max_bytes: usize) ![]u8 {
@@ -336,6 +341,20 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
             });
             defer response.deinit();
             return self.decodeHex(response.outcome.result, 1024 * 1024);
+        }
+
+        /// Fetch and verify a decided head against the pinned native and consensus genesis frames.
+        pub fn getCertifiedHead(self: *Self, genesis: state_proof.GenesisFrames) !CertifiedHead {
+            const authority = self.authority_pin orelse return error.MissingAuthorityPin;
+            const head = try self.getHead();
+            if (head.height == 0) return error.GenesisHasNoCertificate;
+            const package = try self.getBlockData(head, .package, state_proof.max_certified_package_bytes);
+            defer self.allocator.free(package);
+            const certificate = try self.getCertificate(head);
+            defer self.allocator.free(certificate);
+            const verified = try Proof.verifyCertificate(authority, genesis, package, certificate);
+            try checkCheckpoint(head, verified.checkpoint);
+            return .{ .head = head, .checkpoint = verified.checkpoint };
         }
 
         pub fn getClassProof(self: *Self, head: Head, classes: []const Net.SourceId) ![]u8 {

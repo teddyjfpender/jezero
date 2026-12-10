@@ -5,8 +5,12 @@ P-256 development key and loopback-only bindings. It validates the Zig
 provider's genesis and authority checks and independently verifies the storage
 witness from that RPC. The full run also submits a STRK transfer, verifies its
 recipient balance and sender nonce, and runs a counter through declaration,
-deployment, a storage write and a reverted write. A separate node command
-verifies the final counter value against the resulting block.
+deployment, a storage write and a reverted write. Each SDK verifies the final
+block's Ed25519 certificate and uses that checkpoint to prove the counter value.
+A separate node command verifies the same storage witness against the resulting
+block. `--capture-certificate <new-directory>` also verifies the certificate
+with the upstream offline verifier and records both genesis frames and the
+exact package for offline conformance tests.
 
 Set `PERSEVERANCE_SOURCE` to a checkout of the source revision in [PIN](PIN),
 `PERSEVERANCE_BIN_DIR` to the directory holding the two fixed-suite node

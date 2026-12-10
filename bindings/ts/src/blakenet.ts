@@ -37,7 +37,13 @@ export interface TransactionOptions {
   bounds: { l1Gas: Bound; l1DataGas: Bound; l2Gas: Bound };
   tip?: bigint;
 }
-export interface TrustedCheckpoint { height: bigint; root: Hex }
+export interface TrustedCheckpoint { height: bigint; root: Hex; decision?: Hex }
+export interface GenesisFrames { readonly native: Uint8Array; readonly consensus: Uint8Array }
+const checkpointProfile = Symbol("certified checkpoint profile");
+export type CertifiedCheckpoint<P extends Profile> = Readonly<TrustedCheckpoint & {
+  decision: Hex;
+  [checkpointProfile]: P;
+}>;
 
 const preparedTag = Symbol("prepared transaction");
 export type Prepared<P extends Profile> = Readonly<{
@@ -155,7 +161,17 @@ export class Network<P extends Profile> {
     return new Uint8Array(signed[signedTag]);
   }
 
+  verifyCertificate(authority: Hex, genesis: GenesisFrames, archive: Uint8Array, certificate: Uint8Array): CertifiedCheckpoint<P> {
+    const result = this.codec.scope(mem => mem.fixed("sz_verify_checkpoint", 88, this.#suite,
+      mem.copy(this.#genesis), mem.copy(fromHex(authority, 48)), mem.copy(genesis.native), genesis.native.length,
+      mem.copy(genesis.consensus), genesis.consensus.length, mem.copy(archive), archive.length,
+      mem.copy(certificate), certificate.length));
+    return Object.freeze({ height: integer(result.subarray(0, 8)), decision: hex(result.subarray(8, 56)),
+      root: hex(result.subarray(56)), [checkpointProfile]: this.settings });
+  }
+
   verifyStorage(checkpoint: TrustedCheckpoint, owner: Address<P>, slot: Slot<P>, witness: Uint8Array): { nonce: bigint | null; value: bigint | null } {
+    this.checkCheckpointProfile(checkpoint);
     const result = this.codec.scope(mem => mem.fixed("sz_verify_storage", 65, this.#suite,
       mem.copy(this.#genesis), mem.copy(uint(checkpoint.height, 8)), mem.copy(fromHex(checkpoint.root, width)),
       mem.copy(this.require(owner, "address")), mem.copy(this.require(slot, "slot")), mem.copy(witness), witness.length));
@@ -164,6 +180,7 @@ export class Network<P extends Profile> {
   }
 
   verifyOwnerClass(checkpoint: TrustedCheckpoint, owner: Address<P>, witness: Uint8Array): SourceId<P> | null {
+    this.checkCheckpointProfile(checkpoint);
     const result = this.codec.scope(mem => mem.fixed("sz_verify_owner", 33, this.#suite,
       mem.copy(this.#genesis), mem.copy(uint(checkpoint.height, 8)), mem.copy(fromHex(checkpoint.root, width)),
       mem.copy(this.require(owner, "address")), mem.copy(witness), witness.length));
@@ -171,6 +188,7 @@ export class Network<P extends Profile> {
   }
 
   verifyClass(checkpoint: TrustedCheckpoint, source: SourceId<P>, witness: Uint8Array, sierra: Uint8Array, casm: Uint8Array): CompiledId<P> {
+    this.checkCheckpointProfile(checkpoint);
     const id = this.require(source, "source");
     const result = this.codec.scope(mem => mem.fixed("sz_verify_class", width, this.#suite,
       mem.copy(this.#genesis), mem.copy(uint(checkpoint.height, 8)), mem.copy(fromHex(checkpoint.root, width)),
@@ -187,6 +205,12 @@ export class Network<P extends Profile> {
 
   private wrap<K extends string>(bytes: Uint8Array, kind: K): Value<P, K> {
     return Object.freeze({ hex: hex(bytes), [tag]: Object.freeze({ profile: this.settings, kind }) });
+  }
+
+  private checkCheckpointProfile(checkpoint: TrustedCheckpoint): void {
+    const settings = (checkpoint as Partial<CertifiedCheckpoint<Profile>>)[checkpointProfile];
+    if (settings && (settings.suite !== this.settings.suite ||
+        settings.genesis.toLowerCase() !== this.settings.genesis.toLowerCase())) throw new TypeError("Blakenet checkpoint profile mismatch");
   }
 
   private artifact(bytes: Uint8Array, role: number): Uint8Array<ArrayBuffer> {

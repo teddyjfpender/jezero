@@ -11,6 +11,16 @@ const config = profile("blake3", `0x${"01".repeat(48)}`);
 const a = new Network(native.codec, config);
 const b = new Network(wasm, config);
 try {
+  for (const suite of ["blake2s", "blake3"]) {
+    const row = JSON.parse(await readFile(new URL(`vectors/perseverance/certificates/certificate-${suite}.json`, root), "utf8"));
+    const network = new Network(native.codec, profile(suite, `0x${row.genesis}`));
+    const checkpoint = network.verifyCertificate(`0x${row.authority}`,
+      { native: fromHex(row.native_genesis), consensus: fromHex(row.consensus_genesis) },
+      fromHex(row.package), fromHex(row.certificate));
+    assert.equal(checkpoint.height, BigInt(row.height));
+    assert.equal(checkpoint.decision, `0x${row.decision}`);
+    assert.equal(checkpoint.root, `0x${row.root}`);
+  }
   assert.equal(a.slot("ERC20_balances", [1n]).hex, b.slot("ERC20_balances", [1n]).hex);
   const secret = new Uint8Array(32);
   secret[31] = 1;

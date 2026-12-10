@@ -44,3 +44,10 @@ See the accompanying LICENSE.
   and CASM in `contracts/artifacts`. Run
   `python3 devnets/blakenet/run.py --capture-class <new-directory>` to regenerate.
   The genesis, checkpoint and witness bytes vary between runs.
+- `certificates/certificate-{blake2s,blake3}.json` records the signed final
+  counter block on each scratch validator and the exact package, genesis
+  frames and node SHA-256. Perseverance's `native-verify certificate`
+  independently verified the decision and state root with the supplied pins.
+  Follow the harness README for the rebuilt runtime pin, then run
+  `python3 devnets/blakenet/run.py --capture-certificate <new-directory>`.
+  Network namespaces and decided bytes vary between runs.

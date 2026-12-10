@@ -30,4 +30,5 @@ export const signatures = {
   sz_verify_storage: api([n, p, p, p, p, p, p, n, p]),
   sz_verify_owner: api([n, p, p, p, p, p, n, p]),
   sz_verify_class: api([n, p, p, p, p, p, n, p, n, p, n, p]),
+  sz_verify_checkpoint: api([n, p, p, p, n, p, n, p, n, p, n, p]),
 };

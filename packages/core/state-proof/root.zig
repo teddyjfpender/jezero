@@ -3,10 +3,18 @@ const std = @import("std");
 const profiles = @import("profiles");
 const identifiers = @import("identifiers");
 const Felt = @import("primitives").Felt;
+const certificate = @import("certificate.zig");
 const Allocator = std.mem.Allocator;
 const Digest = [32]u8;
 
 pub const Limits = struct { max_bytes: usize = 8 * 1024 * 1024, max_nodes: usize = 8192 };
+pub const GenesisFrames = certificate.GenesisFrames;
+pub const max_certified_package_bytes = certificate.max_package_bytes;
+pub const runtimeVerifyCertificate = certificate.verify;
+
+test {
+    _ = certificate;
+}
 const Context = [33]u8;
 const contracts_context: Context = .{2} ++ @as([32]u8, @splat(0));
 const classes_context: Context = .{3} ++ @as([32]u8, @splat(0));
@@ -21,7 +29,20 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
             pub const network = profile;
             height: u64,
             root: Digest,
+            decision: ?[48]u8 = null,
         };
+
+        pub const Certified = struct {
+            pub const network = profile;
+            checkpoint: Checkpoint,
+            decision: [48]u8,
+        };
+
+        /// Authenticate the exact result root with the separately pinned static consensus authority.
+        pub fn verifyCertificate(authority_pin: [48]u8, genesis: GenesisFrames, package: []const u8, proof: []const u8) certificate.Error!Certified {
+            const claims = try certificate.verify(profile, authority_pin, genesis, package, proof);
+            return .{ .checkpoint = .{ .height = claims.height, .root = claims.root, .decision = claims.decision }, .decision = claims.decision };
+        }
 
         pub const Storage = struct {
             pub const network = profile;

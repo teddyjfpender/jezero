@@ -11,7 +11,13 @@ const provider = await Provider.open(net, url, { authority: `0x${authority}` });
 const funded = net.address(sender);
 const token = net.address("0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d");
 const head = await provider.getHead();
-if (mode === "genesis") {
+if (mode === "certified-head") {
+  const [native, consensus, owner, slot] = args;
+  const decided = await provider.getCertifiedHead({ native: await readFile(native), consensus: await readFile(consensus) });
+  assert.equal(await provider.getStorageAt(decided.head, decided.checkpoint,
+    net.address(owner), net.storageSlot(slot)), 17n);
+  console.log(`${decided.checkpoint.height} ${decided.checkpoint.decision.slice(2)} ${decided.checkpoint.root.slice(2)}`);
+} else if (mode === "genesis") {
   assert.equal(head.height, 0n);
   assert.equal(head.root, `0x${args[0]}`);
   assert.equal(await provider.getNonce(head, head, funded), 0n);

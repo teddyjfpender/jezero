@@ -138,7 +138,7 @@ def validator(node, network, scratch, bundle, genesis, authority):
                     child.wait(timeout=5)
 
 
-def run(suite, source, pv, binaries, bundle, capture, capture_class, binding):
+def run(suite, source, pv, binaries, bundle, capture, capture_class, capture_certificate, binding):
     node = binaries / f"perseverance-node-{suite}"
     with node.open("rb") as executable:
         digest = hashlib.file_digest(executable, "sha256").hexdigest()
@@ -212,6 +212,19 @@ def run(suite, source, pv, binaries, bundle, capture, capture_class, binding):
                 ))
                 if class_check["class"] != class_id or class_check["state"] != receipt["state"]:
                     raise RuntimeError("unexpected class witness checkpoint")
+                frames = [network / "frames/genesis.bin", network / "frames/consensus-genesis.bin"]
+                certified_client = (
+                    ["node", ROOT / "bindings/ts/test/live.mjs", "certified-head", suite, url, genesis, authority, f"0x{address}"]
+                    if binding == "ts" else [example, "fixture-certified-head", url, authority]
+                )
+                certified = subprocess.check_output(
+                    [*certified_client, *frames, f"0x{address}", f"0x{slot}"], timeout=45, text=True,
+                ).split()
+                if certified != [height, decision, receipt["state"]]:
+                    raise RuntimeError("SDK disagrees with the independently verified checkpoint")
+                if capture_certificate:
+                    capture_certified(capture_certificate, suite, network, scratch, url, verify,
+                                      genesis, authority, int(height), decision, receipt["state"], counter_package, digest)
                 if capture_class:
                     record = {
                         "genesis": genesis, "height": int(height), "root": class_check["state"],
@@ -221,7 +234,33 @@ def run(suite, source, pv, binaries, bundle, capture, capture_class, binding):
                     with (capture_class / f"class-{suite}.json").open("x") as output:
                         json.dump(record, output, indent=2, sort_keys=True)
                         output.write("\n")
-                print(f"{suite} verified counter storage and class after declare, deploy, invoke and revert", flush=True)
+                print(f"{suite} verified the counter's certified checkpoint, storage and class after declare, deploy, invoke and revert", flush=True)
+
+
+def capture_certified(capture, suite, network, scratch, url, verify, genesis, authority,
+                      height, decision, state, package, node_digest):
+    request = urllib.request.Request(url, json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "perseverance_getCertificate",
+        "params": {"height": height, "value": decision, "authority": authority},
+    }).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        certificate = json.load(response)["result"]
+    certificate_path = scratch / "certificate.bin"
+    certificate_path.write_bytes(bytes.fromhex(certificate))
+    consensus_genesis = network / "frames/consensus-genesis.bin"
+    verified = json.loads(subprocess.check_output([
+        *verify, "certificate", "--consensus-genesis-id", authority, "chain.yaml", consensus_genesis, certificate_path,
+    ], cwd=network, timeout=15, text=True))
+    if (verified["height"], verified["value"], verified["state"], verified["certified_by"]) != (height, decision, state, authority):
+        raise RuntimeError("independent verifier reported a different certified checkpoint")
+    with (capture / f"certificate-{suite}.json").open("x") as output:
+        json.dump({
+            "genesis": genesis, "authority": authority, "height": height, "decision": decision, "root": state,
+            "native_genesis": (network / "frames/genesis.bin").read_bytes().hex(),
+            "consensus_genesis": consensus_genesis.read_bytes().hex(),
+            "certificate": certificate, "package": package.read_bytes().hex(), "node_sha256": node_digest,
+        }, output, indent=2, sort_keys=True)
+        output.write("\n")
 
 
 def capture_nonce(capture, suite, node, network, scratch, url, head, address, digest):
@@ -255,6 +294,7 @@ if __name__ == "__main__":
     parser.add_argument("--genesis-only", action="store_true", help="run head and storage proof checks only")
     parser.add_argument("--capture-genesis", type=Path, help="record proof vectors in a new directory")
     parser.add_argument("--capture-class", type=Path, help="record verified counter class witnesses in a new directory")
+    parser.add_argument("--capture-certificate", type=Path, help="record independently verified certificates in a new directory")
     parser.add_argument("--binding", choices=("zig", "ts"), default="zig", help="choose the transaction client")
     parser.add_argument("--suite", choices=("blake2s", "blake3"), help="exercise a single suite")
     args = parser.parse_args()
@@ -266,6 +306,10 @@ if __name__ == "__main__":
         if args.genesis_only:
             parser.error("--capture-class requires the live counter flow")
         args.capture_class.mkdir()
+    if args.capture_certificate:
+        if args.genesis_only:
+            parser.error("--capture-certificate requires the live counter flow")
+        args.capture_certificate.mkdir()
     source = Path(os.environ["PERSEVERANCE_SOURCE"]).resolve()
     binaries = Path(os.environ["PERSEVERANCE_BIN_DIR"]).resolve()
     pv = Path(os.environ["PV"]).resolve()
@@ -278,4 +322,4 @@ if __name__ == "__main__":
         with (bundle / "audit").open("rb") as runtime:
             print(f"oxcairo_audit_sha3_384={hashlib.file_digest(runtime, 'sha3_384').hexdigest()}", flush=True)
     for suite in ((args.suite,) if args.suite else ("blake2s", "blake3")):
-        run(suite, source, pv, binaries, bundle, args.capture_genesis, args.capture_class, args.binding)
+        run(suite, source, pv, binaries, bundle, args.capture_genesis, args.capture_class, args.capture_certificate, args.binding)

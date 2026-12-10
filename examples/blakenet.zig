@@ -42,6 +42,19 @@ pub fn main(init: std.process.Init) !void {
     if (std.mem.eql(u8, args[1], "head") and args.len == 4) {
         const head = try provider.getHead();
         try out.print("height={d} decision={x}\n", .{ head.height, &head.decision.bytes });
+    } else if (std.mem.eql(u8, args[1], "fixture-certified-head") and args.len == 8) {
+        const cwd = std.Io.Dir.cwd();
+        const native = try cwd.readFileAlloc(io, args[4], allocator, .limited(1024 * 1024));
+        defer allocator.free(native);
+        const consensus = try cwd.readFileAlloc(io, args[5], allocator, .limited(1024 * 1024));
+        defer allocator.free(consensus);
+        const owner = try Net.ContractAddress.fromBytes((try sz.Felt.fromHex(args[6])).bytes());
+        const slot = try Net.StorageSlot.fromBytes((try sz.Felt.fromHex(args[7])).bytes());
+        const decided = try provider.getCertifiedHead(.{ .native = native, .consensus = consensus });
+        const verified = try provider.getVerifiedStorage(decided.head, decided.checkpoint, owner, &.{slot});
+        defer verified.deinit(allocator);
+        if ((verified.values[0] orelse return error.CounterStorageAbsent).value != 17) return error.WrongCounter;
+        try out.print("{d} {x} {x}\n", .{ decided.checkpoint.height, &decided.head.decision.bytes, &decided.checkpoint.root });
     } else if (std.mem.eql(u8, args[1], "fixture-genesis-proof") and args.len == 6) {
         const head = try provider.getHead();
         if (head.height != 0) return error.ExpectedGenesisHead;

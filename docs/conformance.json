@@ -4,6 +4,7 @@
     ["Address and storage derivation", "vector", "vector", "vector", "vector"],
     ["Identify network and read latest block", "live", "live", "live", "live"],
     ["Read nonce and storage", "live", "live on RPC 0.9.0 and 0.10.2", "live", "live"],
+    ["Authenticate a decided checkpoint with the pinned Ed25519 quorum", "unverified", "unverified", "scratch Zig and WASM, offline Bun and Node FFI", "scratch Zig and WASM, offline Bun and Node FFI"],
     ["Submit using a nonce proven at the pinned parent", "unverified", "unverified", "scratch Zig and WASM", "scratch Zig and WASM"],
     ["Sign and submit Invoke", "live external and local Stark signers", "live V3 Stark signer on RPC 0.10.2", "scratch P-256 and external Falcon", "scratch P-256 and external Falcon"],
     ["Falcon account Invoke", "unverified", "live external Falcon SHAKE on mixed dev profile", "scratch external Falcon BLAKE2s hint", "scratch external Falcon BLAKE2s hint"],
@@ -18,7 +19,7 @@
     ["Find and decode events", "live RPC / vector decoding", "live filtered STRK Transfer", "scratch receipt filtering", "scratch receipt filtering"],
     ["Upgrade a declared contract", "unverified", "unverified", "scratch rejected by strict dispatch", "scratch rejected by strict dispatch"],
     ["Deploy an account", "live V3 with funded account", "unverified", "scratch P-256 lifecycle via Zig, Node WASM, Bun and Node FFI", "scratch P-256 lifecycle via Zig, Node WASM, Bun and Node FFI"],
-    ["Re-derive ERC20 storage cells from slot-map/v2", "vector source slot", "unverified", "vector target cell", "vector target cell"],
+    ["Re-derive a pinned ERC20 snapshot from slot-map/v2", "vector Eliza source cells", "unverified", "vector 64 target cells", "vector 64 target cells"],
     ["TypeScript planner, signer and provider", "unverified", "unverified", "scratch WASM", "scratch WASM"]
   ]
 }

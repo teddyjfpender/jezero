@@ -32,6 +32,49 @@ test("Falcon callback accepts independent signature fixtures and rejects altered
   }
 });
 
+test("provider certifies both strict suites and rejects tampered or misreported roots", async () => {
+  for (const suite of ["blake2s", "blake3"]) {
+    const row = JSON.parse(await readFile(new URL(`vectors/perseverance/certificates/certificate-${suite}.json`, root), "utf8"));
+    const network = new Network(wasm, profile(suite, `0x${row.genesis}`));
+    const frames = { native: fromHex(row.native_genesis), consensus: fromHex(row.consensus_genesis) };
+    let state = row.root;
+    let decision = row.decision;
+    let packageBytes = row.package;
+    const fetch = async (_url, options) => {
+      const { id, method, params } = JSON.parse(options.body);
+      if (method === "perseverance_getHead") return Response.json({ jsonrpc: "2.0", id, result: {
+        height: row.height, value: decision, state, authority_id: row.authority,
+        genesis_id: row.genesis, profile: network.descriptor.slice(2),
+      } });
+      assert.equal(params.height, row.height);
+      assert.equal(params.value, decision);
+      if (method === "perseverance_getCertificate") {
+        assert.equal(params.authority, row.authority);
+        return Response.json({ jsonrpc: "2.0", id, result: row.certificate });
+      }
+      assert.equal(method, "perseverance_getBlockData");
+      assert.equal(params.part, "package");
+      assert.equal(params.offset, 0);
+      return Response.json({ jsonrpc: "2.0", id, result: { bytes: packageBytes, total: packageBytes.length / 2, offset: 0 } });
+    };
+    const provider = await Provider.open(network, "http://localhost", { authority: `0x${row.authority}`, fetch });
+    const { head, checkpoint } = await provider.getCertifiedHead(frames);
+    assert.equal(checkpoint.decision, head.decision);
+    assert.equal(checkpoint.height, BigInt(row.height));
+    assert.equal(checkpoint.root, `0x${row.root}`);
+    state = "ff".repeat(32);
+    await assert.rejects(provider.getCertifiedHead(frames), /checkpoint mismatch/);
+    state = row.root;
+    decision = "ff".repeat(48);
+    await assert.rejects(provider.getCertifiedHead(frames), /checkpoint mismatch/);
+    decision = row.decision;
+    const tampered = fromHex(row.package);
+    tampered[tampered.length - 1] ^= 1;
+    packageBytes = hex(tampered).slice(2);
+    await assert.rejects(provider.getCertifiedHead(frames), CodecError);
+  }
+});
+
 test("class proofs authenticate exact artifacts on both suites", async () => {
   for (const suite of ["blake2s", "blake3"]) {
     const fixture = JSON.parse(await readFile(new URL(`vectors/perseverance/classes/class-${suite}.json`, root), "utf8"));

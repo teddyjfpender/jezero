@@ -91,6 +91,8 @@ pub const RuntimeWire = transactions.RuntimeWire;
 
 pub const runtimeStorage = @import("state-proof").runtimeStorage;
 pub const runtimeVerifyClass = @import("state-proof").runtimeVerifyClass;
+pub const runtimeVerifyCertificate = @import("state-proof").runtimeVerifyCertificate;
+pub const GenesisFrames = @import("state-proof").GenesisFrames;
 
 pub const CairoAbi = @import("calldata-abi").Abi;
 

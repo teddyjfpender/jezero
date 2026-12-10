@@ -93,6 +93,14 @@ sz_status sz_verify_class(uint32_t suite, const uint8_t genesis[48], const uint8
                           const uint8_t *sierra, uint32_t sierra_size, const uint8_t *casm, uint32_t casm_size,
                           uint8_t out[32]);
 
+/* Authenticate a decided native checkpoint with independently pinned genesis and authority IDs.
+   Output is height_be[8], decision[48], root[32]. */
+sz_status sz_verify_checkpoint(uint32_t suite, const uint8_t genesis[48], const uint8_t authority[48],
+                               const uint8_t *native_genesis, uint32_t native_size,
+                               const uint8_t *consensus_genesis, uint32_t consensus_size,
+                               const uint8_t *package, uint32_t package_size,
+                               const uint8_t *certificate, uint32_t certificate_size, uint8_t out[88]);
+
 #ifdef __cplusplus
 }
 #endif

@@ -307,6 +307,20 @@ export fn sz_verify_class(suite: u32, genesis: *const Genesis, height_be: *const
     return .ok;
 }
 
+export fn sz_verify_checkpoint(suite: u32, genesis: *const Genesis, authority: *const Genesis, native_genesis: ?[*]const u8, native_size: u32, consensus_genesis: ?[*]const u8, consensus_size: u32, package: ?[*]const u8, package_size: u32, certificate: ?[*]const u8, certificate_size: u32, out: *[88]u8) Status {
+    const selected = parseSuite(suite) catch |err| return failure(err);
+    const native = input(native_genesis, native_size) catch |err| return failure(err);
+    const consensus = input(consensus_genesis, consensus_size) catch |err| return failure(err);
+    const context = input(package, package_size) catch |err| return failure(err);
+    const proof = input(certificate, certificate_size) catch |err| return failure(err);
+    const claims = sdk.runtimeVerifyCertificate(sdk.profiles.blakenet(selected, genesis.*), authority.*, .{ .native = native, .consensus = consensus }, context, proof) catch
+        return .invalid_witness;
+    std.mem.writeInt(u64, out[0..8], claims.height, .big);
+    out[8..56].* = claims.decision;
+    out[56..88].* = claims.root;
+    return .ok;
+}
+
 fn SizeOnly(comptime suite: sdk.Suite) type {
     return sdk.Network(sdk.profiles.blakenet(suite, @splat(0)));
 }
