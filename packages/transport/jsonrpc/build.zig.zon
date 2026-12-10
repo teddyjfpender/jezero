@@ -1,0 +1,7 @@
+.{
+    .name = .sz_jsonrpc,
+    .version = "0.0.0",
+    .fingerprint = 0xd965078e08eba105,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+}

@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Render the checked conformance evidence into the repository's Markdown matrix."""
+from pathlib import Path
+import argparse
+import json
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    evidence = json.loads((docs / "conformance.json").read_text())
+    width = len(evidence["columns"]) + 1
+    rows = [["Operation", *evidence["columns"]], ["---"] * width, *evidence["operations"]]
+    for row in rows:
+        if len(row) != width or any("|" in cell or "\n" in cell for cell in row):
+            raise ValueError(f"invalid conformance evidence row {row!r}")
+    table = "\n".join("| " + " | ".join(row) + " |" for row in rows)
+    document = """# SDK conformance
+
+This matrix records the highest verification level reached for each operation.
+
+- **Live** uses the unmodified named devnet binary. **Read** covers the tested
+  profile and read operations supported by the corresponding harness.
+- **Scratch** uses strict validators with the rebuilt OxCairo executable
+  hash explicitly pinned in a temporary node source copy. The six Cairo
+  program pins are the stock values. See the [runtime receipt](../devnets/blakenet/README.md).
+- **Vector** checks independent compatibility fixtures. **Wire-only**
+  covers record construction and local inspection. **Unverified** needs a
+  live qualification run. **RPC unavailable** describes the inspected
+  native wallet RPC surface.
+
+""" + table + "\n"
+    destination = docs / "conformance.md"
+    if args.check:
+        if destination.read_text() != document:
+            raise SystemExit("docs/conformance.md differs from scripts/conformance")
+    else:
+        destination.write_text(document)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,7 @@
+.{
+    .name = .sz_sha2,
+    .version = "0.0.0",
+    .fingerprint = 0xdb69fdf9a17000a2,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "root.zig", "build.zig", "build.zig.zon", "CONTRACT.md", "README.md" },
+}

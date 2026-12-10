@@ -1,0 +1,463 @@
+{
+  "address": {
+    "class": "0x750cd490a7cd1572411169eaa8be292325990d33c5d4733655fe6b926985062",
+    "salt": "0x18a7a329d1d85b621350f2b5fc9c64b2e57dfe708525f0aff2c90de1e5b9c8",
+    "value": "0xda27ef7c3869c3a6cc6a0f7bf07a51c3e590825adba8a51cae27d815839eec"
+  },
+  "arrays": [
+    {
+      "blake2_felt": "0x1eed01efd0d230c1ea5a12c48b6551f7c4a3542d02111e194809079307a214a",
+      "inputs": [],
+      "poseidon": "0x2272be0f580fd156823304800919530eaa97430e972d7213ee13f4fbf7a5dbc"
+    },
+    {
+      "blake2_felt": "0x547975804a3ed6eb67e246b74df8f4f219ecc09dd199d8212632b013cbb335b",
+      "inputs": [
+        "0x7fffffffffffffff",
+        "0x8000000000000000",
+        "0x800000000000011000000000000000000000000000000000000000000000000"
+      ],
+      "poseidon": "0x37c074237698fe17b000d2877c67949788ebf8fc2745065e8d47a6be1537848"
+    },
+    {
+      "blake2_felt": "0x198818c62de114d43fa87f18ad51e05c9f1e640a183d40de1285ea26be060a",
+      "inputs": [
+        "0x77a408e2b2d45375345fb1ab39b73b32d98fc9e9d7ec99440b174e684cad0f0"
+      ],
+      "poseidon": "0x37c5568f8d195b34b8f61dcfd0b3d52eac645f0a187e52c7646aaaf38b1b4ea"
+    },
+    {
+      "blake2_felt": "0x716f9ca26cb9a1c800d4124fbef486c163d8045ca1293bb5d656a99bba7b98e",
+      "inputs": [
+        "0x9fbd98eb9de43394b7fa94ce4127ef38060f492fa9be6011ce34438a6d750a",
+        "0x5e0b88ae96b686e5e8d90964c3343a722026fbc5dcf2ce070b1698aa6518ab1"
+      ],
+      "poseidon": "0x30bad7f59573dff37439c07c04714f96726b40734f5e0f946e8a99a48444089"
+    },
+    {
+      "blake2_felt": "0x7b4a53a96b219cbc7fc0c270ee6e8173b7d211e39957cd4a961f0d57cfa01b9",
+      "inputs": [
+        "0x74f116b59f0a7a8b9ab718f9cd13da3b8169736be2397182ac3f2c105351632",
+        "0x7b434bb0b8830573fd220219752077906fd3ecafa7c5d37f2eadf346ba3083a",
+        "0x5975f9b7085fca624194898fbf611a78b83a82b1d397444734d91b6048e97a5"
+      ],
+      "poseidon": "0x34e62b4def473d5b43236d132c973423a2d95f74d469d8963e7bd9d4c55392b"
+    },
+    {
+      "blake2_felt": "0x427cc9c3ee9481f0cd2adfd6d913c9f48ec3d3e82f0e2ca5bfae01c76587e4d",
+      "inputs": [
+        "0x7f2942a5ad1e062bd503c96032c428049a3a1df1860ba05d94e202a1d5c5a20",
+        "0x7fcdf2a08bc4cc736c259cdb45627184c33e43164f84d5676aac02f6110282e",
+        "0x2588ff648e99973cedc509cb3290f2af6ae9aa7ce81d7b40ad3a08e69a9b902",
+        "0x4ffb90fb165cb44bc136e7f54010d70ab922b7e2d90536ac5036a746d2ae937"
+      ],
+      "poseidon": "0x315346d9f5a14d83db999fea515c48ff9fd2371aa829c7bf0818f2ab5323540"
+    },
+    {
+      "blake2_felt": "0x307d285b4a468f00b537af384d5499be141168c2a366506d7ef4375a00dee79",
+      "inputs": [
+        "0x12058d84d5f6ef4152da80aaa6ff6c1e8171080a8c6b96c1d3595ba9128ef14",
+        "0x2fca5b5c152b8ebac7fdb0831324c329698a81eec11642a0473b15de1d10c5d",
+        "0x46a2c6e229f6e9595bf4e06c615b97cab549a5a65d9ce09e6f6d40f6581fd8",
+        "0x1f939fc11047885c2cd78b296a6d8d555659e7c816f002453fcdd1f6de15713",
+        "0x44b8dd5b89fdad015dd47a2ccee81b3245589c1c20150704182bd5c767f4eb6"
+      ],
+      "poseidon": "0x351016caac4d512151e3f47dee76801f7a63b4c4c74a47b9680d85d2dced937"
+    },
+    {
+      "blake2_felt": "0x2779ce62a84d65d7fc78572c11e7de44d5b37dc7ddb0ccb0ae114ead41e0086",
+      "inputs": [
+        "0x5ec10c0b00002938ac18d1c5fe2b7053fcf50cdef46132b55838e0d0ce335b3",
+        "0x3963ad209421ff873be9085038a5d2779c62de86004e05d12558c45904d5ecf",
+        "0x2fbc3f305a1d1bb8323cb7500b6588618d3e9d6a75fd5b7bbaca1e2e8eae7c7",
+        "0x5c34bf4c15f43e1adb58725291cdf591deeff669edc10a7924ee506a47d6134",
+        "0x5a7d9600e4d08d2f06737bfde739110cd6f73fb2b6d32324e2176d9e99d24c4",
+        "0x6c08c464fa3eaeca524787240b78b09e276956e740b065fea0b788a05cf6790"
+      ],
+      "poseidon": "0xab25170790099be645e48266fd3c81ebc822d55ab18a911de870849b35ebe6"
+    },
+    {
+      "blake2_felt": "0x25d7780521b14e25c1559644c8b9d204eac303162cdd226fc94c536bec25581",
+      "inputs": [
+        "0x497119d75d77c5992ea5cf9bd9e3467dbfe5e550c7af1cf3c5f5beac93f97d9",
+        "0x31d05a386339308b54058c9f7eb642416d4304a85813bec258a7549d28f4290",
+        "0xf91cd53f1599dfa356baec6f80c66b3607be3435ed3d27b5b3b8221c574e8e",
+        "0x38ddc806aefe5538441b029fc37e88ebe40b8f8969a64df82f20e14821987b9",
+        "0x460c4661f3480e29bbac38cb2379e1b448f698ffab917e77f07381f91e57c01",
+        "0x65a338611f8b4bd102e4e8a865a799918b6758a5caf8b2ab76c15412fe95eb9",
+        "0x41540b03a34a2796f29c76917062a078feeef864ec44793669eed66ec024bd4"
+      ],
+      "poseidon": "0x1bcfebac6be18380965d9189c99b730a541b84e448fed0020f52074a55ce60b"
+    }
+  ],
+  "class": {
+    "blake2s_v2": "0x5a37d26a66b5d11c1039eff7e186548f0a55563b0a9b320e36a09e0cd448fac",
+    "poseidon_v1": "0x51c83577f227b4c25f2dce1a54232e1b094193e3521ce7fcdc9170a1a2d963f",
+    "sierra": "0x35c44e8567bfb0fa3f438bda1ed0a25b8af3d38830311fe514283fa9d994931"
+  },
+  "ecdsa": [
+    {
+      "fixture_private_key": "0x58475d7",
+      "message": "0x0",
+      "public": "0x2eaa4a7f58c10fd39d933a697403a541798c7d87c89fb2022da02df60b44790",
+      "r": "0x7d475f02435bcee2df5cf61883ee1cf51a9d2953120211a1d86386cd2c925a1",
+      "s": "0x431366d6e0ea868163a74e3f2946006294994d202cfb9f10375c110df698e04",
+      "v": "0x0"
+    },
+    {
+      "fixture_private_key": "0x5847bf6",
+      "message": "0x34fef283",
+      "public": "0x7fb51f6272eae994a38fe83b4f5b1c96812cace203c2380b8235992e5276823",
+      "r": "0x1cca5652d27b1418c76dea3c4d4d3768c2b0e70f063a506c82e1b2ecf24aafb",
+      "s": "0x5c14d1b68d6de6d243c6d054d2994e0582693d2c05839781dc11f7ebb32bb51",
+      "v": "0x0"
+    },
+    {
+      "fixture_private_key": "0x5848215",
+      "message": "0x69fde506",
+      "public": "0x75f0481a355cb0f2539d7f48da5018b9e9501e3e915d0c969281477ac30aad7",
+      "r": "0x241c3072c47fdb55f8981700de895abc378cbff35464e2889c77f4de20ab5fd",
+      "s": "0x197493c892bf399ed5f7802cbd9b8eddd1a9fb657486a621e7e96db5b504a6b",
+      "v": "0x0"
+    },
+    {
+      "fixture_private_key": "0x5848834",
+      "message": "0x9efcd789",
+      "public": "0x4648b55c87473d11cd3ce788df9ab3cf62e12f1aba33c226e3ea90e86055ff0",
+      "r": "0x32261da974c77841e9df9392d32f3354f47937dc75e2e51313adb7d1fa0909f",
+      "s": "0x7d6512183ad85d84b2b27cbdeaced31b55000bcce04793242fb8649d68570d",
+      "v": "0x1"
+    },
+    {
+      "fixture_private_key": "0x5848e53",
+      "message": "0xd3fbca0c",
+      "public": "0x23e9ff76d2757acdc3f358daae89df41ebf8f9ff32a740709cf9ea8cf474c08",
+      "r": "0x562db7b094ff3a4adbe8645e40add52d24a316f6f275bc798c4ca9ad2e99625",
+      "s": "0x6cb4b98aaccbbd24592ec00ff40b4e572d316c720e5cb01462ad5da13d2cac7",
+      "v": "0x1"
+    },
+    {
+      "fixture_private_key": "0x5849472",
+      "message": "0x108fabc8f",
+      "public": "0x2db39fd64ed6b497ba9b91c8dd241894541784a85a913f7712472ec6a488846",
+      "r": "0x7a63d19408a2b3acb70ea1732343cf1b542ee209b9fd8551380b6e37c25b4aa",
+      "s": "0x6a86d9320bfad7e6f9e173b004d56b93b038da7918f9011e6c8a47527f92d13",
+      "v": "0x0"
+    }
+  ],
+  "pairs": [
+    {
+      "inputs": [
+        "0x0",
+        "0x0"
+      ],
+      "pedersen": "0x49ee3eba8c1600700ee1b87eb599f16716b0b1022947733551fde4050ca6804",
+      "poseidon": "0x293d3e8a80f400daaaffdd5932e2bcc8814bab8f414a75dcacf87318f8b14c5",
+      "poseidon_single": "0x60009f680a43e6f760790f76214b26243464cdd4f31fdc460baf66d32897c1b"
+    },
+    {
+      "inputs": [
+        "0x1",
+        "0x800000000000011000000000000000000000000000000000000000000000000"
+      ],
+      "pedersen": "0x183d04d207a49690d54ca7433a8fbeac18a422aa83817147ed98a0f7610cceb",
+      "poseidon": "0x198f654b96f1bfcf16972ff541192c8f070ad1c0929e4cf787ac19262194790",
+      "poseidon_single": "0x6d226d4c804cd74567f5ac59c6a4af1fe2a6eced19fb7560a9124579877da25"
+    },
+    {
+      "inputs": [
+        "0x4b9aa77f8f2eeb806925762c36cda9eaac47e0f8fd964ab2c9910fe734e9c9a",
+        "0xcecc1c5dad67b6cbe29bf8897d1509fa29bad59f4d8d6312b542560bce2ea4"
+      ],
+      "pedersen": "0x64f223009a3252386204358e92c0ae664a73015b0507b44c0fd71478918a627",
+      "poseidon": "0x4b2793f9e9feadaab8d139d8dbcc82322d123f809e4a018ca275dfd5ddd5ac9",
+      "poseidon_single": "0x7ece3fb23c92b9c91d7f8c4afd19b1669f8c29c15454124517ada4bc92ba1a5"
+    },
+    {
+      "inputs": [
+        "0x3d95f23e8cd3c1cd8112ff0247d0fdd164600323f89a2825975dcd02f40513f",
+        "0x63eacce95685e385aee8c236d1419a5e2f9efbb1c50f8d6fce253b03802ac8a"
+      ],
+      "pedersen": "0x3a5034d9667dbc177bb728d220c06d4fd1e44df821e8a51815867dbe2c3e5aa",
+      "poseidon": "0x37919356d263d87f3e84d0fc47135a891f8631eed37df79c7ef6b360e26892d",
+      "poseidon_single": "0x6ca42543ff80f5a2500509c36a6196be3c38624257d91ce1a396ea78e5a831c"
+    },
+    {
+      "inputs": [
+        "0x7cb6683cd315fa5716a7cf23008cd7e9b844d6e493c4364bc8f72e5971662d9",
+        "0x578cc7e38b2b5644f03980b8aae9a0ae5632634ee2005be61a8ee12db20ea22"
+      ],
+      "pedersen": "0x1a3c442d488a90e4a445e9926c551a202d2d8aa2f1e65f5ac8f2e2ff8b77fc2",
+      "poseidon": "0x71dc331cda09e765f08fa46989cc4ec1ba4cc3a9b756c8f2985c370458aec2b",
+      "poseidon_single": "0x57455886dc69fcbcd95a684fb8a12596ffe438c08ed8ccd358dbab261e4c52e"
+    },
+    {
+      "inputs": [
+        "0x4aa37c926a8851a91d3a91ab1c85fecd882e45e95e7b453cc1e6bd9b85d0fe4",
+        "0x5b0ed49ebd92acff75cb5d30bc4d072532094d0cc4d0552b1be443ec98e8bd3"
+      ],
+      "pedersen": "0x7de6af390677979158befbe85caa11045091476c757522ec9d31c5e31dfb402",
+      "poseidon": "0x18af2025444b090a0811ad93883f1a2f30c62866098c957cb18d64dc5fe47bd",
+      "poseidon_single": "0x723638cf97636e0791125445891159a2fd0d00764fa6b31ff83aa6e5ae4bcd7"
+    },
+    {
+      "inputs": [
+        "0x5a1e3bdc75a5f7b7725bb4a29c907ce0ed3b9caa3a0a64109d2ac69649c5739",
+        "0x31108a922ef1c5f4b5a755e3c4d8a5aa69e158bad80c7ce1910badc2991f5bd"
+      ],
+      "pedersen": "0xd276a95fee0bb9f4c14f7e1b4f3bfd43c9306d0bf7a099a7df692708e03bdc",
+      "poseidon": "0x7c7082a000986f1a43314728b8f8a4df373a7a2fd612682b6824cd8fbf21cd7",
+      "poseidon_single": "0x6a537b734a763e0797ebb32fa395daae3fa17e63e34640ee6d0ded2f6b550c"
+    },
+    {
+      "inputs": [
+        "0x5743f9ec7d385af0a66144b89bcfbe6be13666d99cfbb910286e43f072ce09b",
+        "0x21b5acf8fc04f2de4f3fbcff9db0986bb47f3494df01e154b21c61f167cdb4f"
+      ],
+      "pedersen": "0x1af16cec30ade7e7b486d5903724888197bd6cfaf75e8bc6508a34f57ca0da7",
+      "poseidon": "0x4337343b7f75e1d9144266db0817e09dec9f047ae16965a00f85e5884890c1f",
+      "poseidon_single": "0x44ddf2dc4e5fb90b724953d6942c164584fbe80dcb571c0148906f5182efbe8"
+    },
+    {
+      "inputs": [
+        "0x237b88e9d35d7290a50cb2a9fb674eef4c820fe2e87e38764ff54415452ed6a",
+        "0x706afd4cf4726f6e6a96a61f38ed0cbf7028d3136909faa628024eacb051400"
+      ],
+      "pedersen": "0x68bd9d15d340de9b10b325acb5837479f751713f54c668b7ad0bd0f972204cf",
+      "poseidon": "0x83986e3cb37c8fdaae55442e7e20a731c6baf6933e294e306b4eccb04968f6",
+      "poseidon_single": "0x2603bdafbd16e8d892a24598840a4a1e8366fa996da6b5a04913d7e9b3652f0"
+    },
+    {
+      "inputs": [
+        "0x33bdd80baeb990c51ea325b5ee994bd23e4da7bb7876b944c7e63534ec07f7",
+        "0x5228b234e8d548db2f06cfc1cb98eaedf7ac6d8d7509633b9bbdfb117a3dbd8"
+      ],
+      "pedersen": "0x56ad1f0c15d5783ebe199c63a69fa3455a1b8d1b5fff61acd35c083e0bacb87",
+      "poseidon": "0x6fb081844f33bc96d2bbda09de70528d36c0f7ef32f7d5581c7b3256b521a3f",
+      "poseidon_single": "0x2d1906250f2c36b468fb2117aaf3bf540df05b97559ac83d3e42a0a41a9c587"
+    },
+    {
+      "inputs": [
+        "0x6b6aabcf1518b9737a92db668dac2bface30ab41b1838fa09a786ba5e29760a",
+        "0x14930f60247c4d338e651b3c7a0206be11f114179fc1aeba3355eaa7768380a"
+      ],
+      "pedersen": "0x44fd8afdea40435c62ea0fd506a5e1dd152db5c17516b6a7c2d39956efdb7b5",
+      "poseidon": "0x483fbbb1dde037f3805b845bf7ad8b053ccc1a563662fdee6ed22d983f1f803",
+      "poseidon_single": "0x39a712cc38e42c3b6733b23ff1daf1b8e2002dd38797bbe3c6125aaf1d26476"
+    },
+    {
+      "inputs": [
+        "0x3e2d71a1572e891f98dd2e8641ba31ebcf8f36566f950534fdb07d0558ab5a",
+        "0x2188cddffe7211c11fa86983a1bb1fae41a27a18a8eb8193414b0b0bb64831c"
+      ],
+      "pedersen": "0x1093eae12ae37ba66e885a89ab2a1b58528d7e2105cae88cc8f708417113966",
+      "poseidon": "0x7fef5124925a156dbd42897d9b60b5e9c8ba298b6baeeff5763e4591e7da45",
+      "poseidon_single": "0x4307f40f5250661f42ab4b6402c68a02d4c6aa354c88f6b5f99a110a4812a51"
+    },
+    {
+      "inputs": [
+        "0x661843cd3899e9373a92ae7ed9548ef2fafe0f89d7db9bef7749a8c5e84ed31",
+        "0x211ae285505161dfd98c1e1f660083889c8efc020d9c6288101d6555164ff8a"
+      ],
+      "pedersen": "0x24d5785a401783f2ae6e4454746c5666844f9b279ff9e211911097ea5434630",
+      "poseidon": "0x3016e5337d32a25a9a99cc5a7af29819c86cd39b18d0a49c2a63c36a4de64a4",
+      "poseidon_single": "0x3057e9b4514e3b541a6248b9658eaf2585a3ab3c3316158fef35cfea397d179"
+    },
+    {
+      "inputs": [
+        "0x7be909b83bb5e7eca8cd82c0fca9f25c7e7a64a3020635b4855fde98a899550",
+        "0x4448f852b3c6f8ed8618216287aa415eadd9d94a63bf41df75f29533663249c"
+      ],
+      "pedersen": "0x67e0c5eef2b2904aa7a8d3c7a557d2023de84f27a4fd153a1c50e3d134802ac",
+      "poseidon": "0x12ca44f18d072873554322fe0c9eeb9fabba33624337d1e1a3178de7b3f81b1",
+      "poseidon_single": "0x71594f47de1af4ec3652e93855199b9e07bf898ea15f58b85a9c9842cdceda2"
+    },
+    {
+      "inputs": [
+        "0x517da0b3286f01352eca56956450634c2b06662b50e00335aa52f66d3820f8",
+        "0x3d4e1fb28c8704fa8239680a0f1a122107136633c3c4ae0605ed35268e08a63"
+      ],
+      "pedersen": "0x6ab7308fba9bc15a798b58cb8c12327597c98ebc770a51e947a3e416a26fbb9",
+      "poseidon": "0x157f62c9d06a1a985d0292296934c2b34bcc9632673cd49cc8a305fece0599b",
+      "poseidon_single": "0x751f22864eb66bc098a99012f0c0aad395c1c21e32303c93118897b8e6ece13"
+    },
+    {
+      "inputs": [
+        "0x5a53dc8091f7577fadc64bbf10ee08d6ff9be25e55d7e0ca99bd498d9e9c7e6",
+        "0x6db8b917a2be7a2f0ada9c92ff4406f0f4034436ee8532f9b8179a408d6a83c"
+      ],
+      "pedersen": "0x61993c85895b4a8fd91a2562667478cf159f95dace2e0ff21a83d0b5b444557",
+      "poseidon": "0x2a135bbf591b3deffb7a28e2d9a704896127792dd67aa59058c044e8451b2e7",
+      "poseidon_single": "0x7ff807ff78512edba6be1f902590efe414b1492cacfcbc984582c4f3b562bd3"
+    },
+    {
+      "inputs": [
+        "0x343d387ced6362770f2285368c36d775e10930f3fbd566d60cb5ea54b58176f",
+        "0x34a62571ae766abd6bd43e4c4b492a1cfb53c5e55c573c47ef8e79e260c8810"
+      ],
+      "pedersen": "0x12968a076127ee8f47957625ebea5207744af7aacb413d5a9f8bddb424f046f",
+      "poseidon": "0x5b54853a92787a57967a0485ccd958af30bd8b982ed9fc7c9e7bb057fd94014",
+      "poseidon_single": "0x30b3c0b0ffff0a020d2755133908b956232555315757716d8640b23d27e772c"
+    },
+    {
+      "inputs": [
+        "0xfd25d4fb80f9e2c6bc6f3e64f7e4c06202a659af4d3b09378ad0efee42433e",
+        "0x3b7d1ae399be79cb5c1ee8bbdcfe1e9f900f2e26da5246aeac2cf5c0dfe3495"
+      ],
+      "pedersen": "0x2db9abed2a778f8da6c02ac276f11a3d6b693de35fd64fc0e55d3d1ee492f59",
+      "poseidon": "0x128e32730452a40d511495a01f123c0ca22acd5312f4bc2239d4e25a82199c6",
+      "poseidon_single": "0x4fe24eddb27aab960c14196324a6f19c5b56b199cf52b7ccc83222c262dfb9f"
+    },
+    {
+      "inputs": [
+        "0x2b305874c6a9f2a3c73f37403c507cbd14c3d1e84721f0432d5fe709269ba29",
+        "0x3ca672c91f8a7572232eeef68096501c4c3eda9b736178bd5f7e0a019e4f95d"
+      ],
+      "pedersen": "0x2d5bb22160d787d7be26f302af5c0c681bb41785f95457cb5352bf71b0cbea7",
+      "poseidon": "0x569b8e9bde5221d5e2903ac32b8630ffe481c781e31cd366ba8cb008fe13c37",
+      "poseidon_single": "0x69858c3e7db1da7549f0714e699505f12b070368bc8d5bda720c1420f870a0c"
+    },
+    {
+      "inputs": [
+        "0x1075bd06ce9e8cad2aa3a10f4f29fc57d4c804fed302bba02bb803df14de561",
+        "0x6898c9f6eb583d86592cee1a3ed772cf2e40d4cf896e6c2615e3976ef183b70"
+      ],
+      "pedersen": "0x28148f55c2e679e5464d0ceb07e0986344f343492fee57d31963e947d01402e",
+      "poseidon": "0x6f52bb710105b0e0785ce89762c9dbb7a0036f965e4d761bbad7c01c929932c",
+      "poseidon_single": "0x219a0bca29fa1c5ea76bc4fb19259dae2df76f2bcef98066efd31d0b4e6a38c"
+    },
+    {
+      "inputs": [
+        "0x585822ed3c906d3ac3562b0757b942855edd925ebf169000232142ae6f8cbbd",
+        "0x4fe0e9f09f78eb4a44ac3c05aef7098a7d3b2279f6788790ea59e200ae67928"
+      ],
+      "pedersen": "0x54400ca9d37f8d37016082be5ffcf7dc70c38c8129fea1ac21c1f94fa19e533",
+      "poseidon": "0x6bb3eac66e981ebdee444051e5cbfd744c6ff4aa0002a4abf949abf195014dd",
+      "poseidon_single": "0x3ce0790a6724e957a526531d4a8aecedc429f9d331ad9137bb03492dcd4dba2"
+    },
+    {
+      "inputs": [
+        "0x49f24d3837edf9b5def1e6c69f4a4e413b66751b1c8f4ad0d7615cda20bee04",
+        "0x3cfb22637c4f762816e492b9bdc47291092ca1a98d115e73d274c00e7012df6"
+      ],
+      "pedersen": "0x2763337dd7bfc12bad6d8d81fdaa8f02f965293b3d7814a063f63d839417d5d",
+      "poseidon": "0x5796c24391ea053e69c2027b52d887fa3a0267907f948e45158d9f338999117",
+      "poseidon_single": "0x3e67d7fd1bf9d1ac1de598e9250ebfb358e3681bbc9b1134dd7fb6d5066f4df"
+    },
+    {
+      "inputs": [
+        "0x18c18cb5de52d63d962766f75e3310e1945ac285c3d74ece0587c6bc74fb4e8",
+        "0x31cc592a3d2c9b9b26f9a4fa1b0457904ee963fed2b5bb3a51e5feeb0d981ae"
+      ],
+      "pedersen": "0x329f2ad54540710f461056780ece9cd1f96f945b2d7ddc2f769b2cb309e7820",
+      "poseidon": "0x611a51e0b88e4346bbfa4df30434437a569057e4895c3b9fac48b9fee88c9a7",
+      "poseidon_single": "0x6188f408f8201d4f80b271c54ec1713b1a98cae72590a9e6a92920a74b54959"
+    },
+    {
+      "inputs": [
+        "0x3f29927ec6ec1c93151089f7f7e0f80d51edd5878cd139f7d620bf245fb8e5a",
+        "0x3f327726094e5bb0d2f2ab712d497aa9f518d3f732b9405b092e4cc71726254"
+      ],
+      "pedersen": "0x54b4e483a947dd8d0accb297a12299f668c06fcf83a12b5f0b0badc1c356dcf",
+      "poseidon": "0x22c28236d9738a0a65afd6d219be0e06a06489ed823b6df4cae9354062a3209",
+      "poseidon_single": "0x5919f2fae71c77b1b89539dede41347f986ae59283bf5f85aede9bd3569fac4"
+    },
+    {
+      "inputs": [
+        "0x5bc8ebc8297bdc714c49b523864c8d2856db99ef7ba75c385740f4749a011e6",
+        "0x3ea85abfa9c2a4460925b388da2815c6b91287de28e135e1c0b584c495418e1"
+      ],
+      "pedersen": "0x619f9164bedab967274d1a62f1a2046812bc3f50b57d4e4ca67e9a3140418c6",
+      "poseidon": "0x41b14fb241cdc6979333c108ea647466b8e64f8f9c7be2b06d982bb342a6e2b",
+      "poseidon_single": "0x2d4efaeefd978d9b70b340f6a1c21d82ebb1710b8b250472bfdbee92e364722"
+    },
+    {
+      "inputs": [
+        "0x664db7b1a4d8cfe1b0432c5c1eb8794fbbcb31b2b4d359bbeb8b8153a85a915",
+        "0x61f6202d878ed639d843b005043c73ee8058880a6954f303772e1b1f831a99f"
+      ],
+      "pedersen": "0x7309d7f2721267b9c18e2321c9330d5ab1af5eeaaf6fd4fde2d5f36a6a533c4",
+      "poseidon": "0xce14838ddc789ff27ff0acfda53f9e68c3dcc9213fa7506421bdbc7cefb4b3",
+      "poseidon_single": "0x22400bcdef686873e5c1dff9331937eacb9e88c747470952380b63e740f8fa4"
+    },
+    {
+      "inputs": [
+        "0x587123660645fe59c836ea0346d56ff7d4e4de262abd3927ef308643782209d",
+        "0x4d2c76e081ba7a555b437cf401973e75a0ca901473958c07f799917941b1a52"
+      ],
+      "pedersen": "0x25dcf1b290207a55f4388afd172ee6f737c6b451d156e0b650d8779c3751064",
+      "poseidon": "0x5a5a8a61ec3abfe745e580da934ae8248c0d690a855a620ca2ce160382d9b83",
+      "poseidon_single": "0x76edf26f5eff700f4d4c379286f11d6012f1604adf6f18d0f34c32257e998f"
+    },
+    {
+      "inputs": [
+        "0x6446034feb18e078e8c684dade25265af16de895b63af818033b393b5f2a880",
+        "0x2e230e6efbea9501d1121ce5134a4db4d24927622809b52dbc0799860410ed5"
+      ],
+      "pedersen": "0x5aed8414f33f51c5fe1b95e65d60665a3230dbfe05548e861d74cd220edf887",
+      "poseidon": "0x455aa77f66ce36e85e856f82d5213bf0375c06ab66bc93bec2cbfb90daac86f",
+      "poseidon_single": "0x2de0b292ad917013cfa040b16c07776837c5ace2ed9d7c598e13accfc7154b6"
+    },
+    {
+      "inputs": [
+        "0x3ac51460aecb3fb4b00cfedcecf32d24be80d50f0aa58376410f6d4f255e129",
+        "0x2a1198c846bfa35f0f459f943135df3b5ccda80d1ec6788dcb9b6729d295d37"
+      ],
+      "pedersen": "0x702aa2eec07c17b4ce4ba4c225b99d927c1308b651725ac875b931228f82994",
+      "poseidon": "0x5f3f1650f9d34462a6913dda86d5f3c4884bf7c41f7804b4f4286e4a69994fe",
+      "poseidon_single": "0x5c07b7f8cb54e300c0213b64376e10b08a26f3d89cd55705f309edce01376dc"
+    },
+    {
+      "inputs": [
+        "0x79b39c56596bc2e3d2868362537bc01d3dd17ec1560f339d917c249322fdc80",
+        "0x295f99a59e343b4d27b05f98ac37befca30f0236bc5e6d83d5e3500d69adb03"
+      ],
+      "pedersen": "0x4775b440b4e51fbccd93b581fec61300994c2c76214a17ad41eec31a4fb4aa5",
+      "poseidon": "0x503d4aaef41dec19e0d1a906d78508fb171677f288332c09ab28049cadfaf8c",
+      "poseidon_single": "0xfa630487959d66c473f20f6bc85138a97ecbebc8204b0a4bd1bf7b343c34ba"
+    },
+    {
+      "inputs": [
+        "0x511864b3d258b28cd5bf6aee3295834dfd589e150b787848f54eebf5c118980",
+        "0x4c82cc2474aa83698b44c2912752b080865fc4f7ec6035e21e2e811a06098d6"
+      ],
+      "pedersen": "0x6481430c5cc0e78e945662b3f7fc428d5246d1fa05bfaf5b90d35afb32d66f1",
+      "poseidon": "0x1f92cdbe8fadef74554a5d4115aac73297752aa93a3be1d6374822fa9368b10",
+      "poseidon_single": "0x26ae268f074ee95584d939e4b418b81a2f5f340f6f5e9ab40d4c30420f50fa6"
+    },
+    {
+      "inputs": [
+        "0x7520d9f57cf6f614fbcca2421aa2b76aa4f3297834d62a0be725ff5738d505d",
+        "0x4a848023738f341900298cd655ec322c681e28f9c08f624997c8ebf4259eec4"
+      ],
+      "pedersen": "0x6e068cf123c1c82104cd87ee1c06f2f793e4ea51e574faadb6d7642a7ae4054",
+      "poseidon": "0x2c877ca9317a97236fee8ba29c38be3d53ae4ba1db4d44072824bb13b76b418",
+      "poseidon_single": "0x50491df9228f84f4498d05add2d72af7769b1afe5e19d3221459dbb2c4c05d1"
+    },
+    {
+      "inputs": [
+        "0xc91ec64955ee38a301aeff6e48218b6893f2eb60bdb30811615d233bad0a61",
+        "0x2f4df8820210b3f60f1e282f786f76da20d6579cebf81c33e91dde2befaedf5"
+      ],
+      "pedersen": "0x69622def38b2f1765618473469ee1d54e71498929e74c6bbeddae990a7edcf4",
+      "poseidon": "0x427eecef579c8940dcade0b43d2d0b5ff20f7ea7874829a74430a4b52d3d207",
+      "poseidon_single": "0x57a9f141a120f5c2cba5dcaf37c3f2b38acd964034dc4944d72a4e7dc2f6f39"
+    },
+    {
+      "inputs": [
+        "0x774e0d0af449a886abcb05c879165eb6091a21b4dba5de0880dd22ffcbc5147",
+        "0x1eab11738081ea09283e98bd516e14702734057a1a67d45e4ba16ae292cc0f6"
+      ],
+      "pedersen": "0x779d667c64366cffb73535647556c3e22c7249fae053f5cb5165a1913e4d5e5",
+      "poseidon": "0x19893226e0191790cfb301a5e9ec798409881ba2d64163d75d729fe0622ea28",
+      "poseidon_single": "0x32e4b4e3ca62027271cdee15575001e0a72d6068b291c4cd55f11e8dae59526"
+    }
+  ],
+  "storage": {
+    "keys": [
+      "0x4d2"
+    ],
+    "name": "balanceOf",
+    "value": "0x7de334d65aa93d9185729b424025918b18892418c85b802775d1f0d2be30a1d"
+  }
+}

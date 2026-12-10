@@ -1,0 +1,17 @@
+name: Repository checks
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [Linux, macOS]
+    runs-on: [self-hosted, "${{ matrix.os }}"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm ci --prefix bindings/ts --ignore-scripts
+      - run: scripts/check --cross

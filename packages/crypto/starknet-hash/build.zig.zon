@@ -1,0 +1,7 @@
+.{
+    .name = .sz_starknet_hash,
+    .version = "0.0.0",
+    .fingerprint = 0x519846282975f072,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "field.zig", "curve.zig", "poseidon.zig", "pedersen.zig", "assets", "README.md", "CONTRACT.md" },
+}

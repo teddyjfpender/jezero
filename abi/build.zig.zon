@@ -1,0 +1,8 @@
+.{
+    .name = .sz_abi,
+    .version = "0.0.0",
+    .fingerprint = 0x36c84898a1070001,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "root.zig", "build.zig", "build.zig.zon", "include", "CONTRACT.md", "README.md" },
+    .dependencies = .{ .sdk = .{ .path = "../packages/sdk" } },
+}

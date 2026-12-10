@@ -1,0 +1,14 @@
+.{
+    .name = .sz_starknet_rpc,
+    .version = "0.0.0",
+    .fingerprint = 0x16f377ada3287a69,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "wire.zig", "live.zig", "test-live.py", "test-oracle", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .jsonrpc = .{ .path = "../jsonrpc" },
+        .profiles = .{ .path = "../../core/profiles" },
+        .starknet_transactions = .{ .path = "../../core/starknet-transactions" },
+        .starknet_identifiers = .{ .path = "../../core/starknet-identifiers" },
+        .primitives = .{ .path = "../../core/primitives" },
+    },
+}

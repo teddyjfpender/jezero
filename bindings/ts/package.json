@@ -1,0 +1,24 @@
+{
+  "name": "starknet-zig",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./bun": {
+      "types": "./native.d.ts",
+      "default": "./native.mjs"
+    },
+    "./node": {
+      "types": "./native.d.ts",
+      "default": "./native-node.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p tsconfig.types.json && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

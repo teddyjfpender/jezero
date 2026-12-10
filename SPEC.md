@@ -1,7 +1,8 @@
 # starknet-zig specification
 
-Status: **draft 1, 2026-12-10**. Nothing here is implemented yet. Every "must" is an acceptance
-condition; every "open" item needs an owner decision before the work that depends on it starts.
+Status **draft 2, 2026-12-10**. The initial Zig implementation covers strict Blakenet.
+The [README](README.md) records current coverage. Every "must" remains a release
+acceptance condition and open choices govern the work that depends on them.
 
 ## 1. What this is
 
@@ -32,7 +33,7 @@ a parameter, and a new suite is a registered module, not a fork.
 
 ## 2. The three network families
 
-These are the facts the profiles encode. They come from the Perseverance monorepo at `4479c8081`,
+These are the facts the profiles encode. They come from the Perseverance monorepo at `5343a76c2`,
 where cited in `docs/blakenet-facts.md`.
 
 | | **Starknet** (mainnet, Sepolia, starknet-devnet) | **Perseverance devnet** (`pv devnet up`, `starknet-node --devnet`) | **Strict Blakenet** (`perseverance-node-blake2s` / `-blake3`) |
@@ -77,7 +78,7 @@ networks are compositions, not new code paths.
 | `starknet_mainnet`, `starknet_sepolia` | starknet identifiers, `snip8_v3`, chain ID, Stark ECDSA, `starknet_rpc(0.8, 0.9, 0.10)` |
 | `starknet_devnet` | as Sepolia, chain ID `SN_SEPOLIA` or as configured, plus `devnet_rpc` |
 | `perseverance_devnet` | starknet identifiers, `snip8_v3`, `MADARA_DEVNET`, signers {Stark ECDSA, Falcon-512 SHAKE, SLH-DSA relayed}, `starknet_rpc(0.9, 0.10.2)` + `devnet_rpc`, compiled class hash V2 |
-| `blakenet(.blake2s)`, `blakenet(.blake3)` | `pvid` with that suite, `pvid_frame`, genesis ID, signers {P-256, Falcon-512 hint; SLH-DSA only with an explicit experimental flag}, wallet RPC, strict admission, `pvid_udc` |
+| `blakenet(.blake2s, genesis_id)`, `blakenet(.blake3, genesis_id)` | `pvid` with that suite, `pvid_frame`, genesis ID, signers {P-256, Falcon-512 hint; SLH-DSA only with an explicit experimental flag}, wallet RPC, strict admission, `pvid_udc` |
 
 ### 3.3 How it is used
 
@@ -88,8 +89,8 @@ Profiles exist at **compile time**, for zero-cost code with the profile in the t
 const sz = @import("starknet_zig");
 
 // Compile time: the profile is part of the type.
-const Net = sz.Network(sz.profiles.blakenet(.blake3));
-const owner: Net.Address = try Net.addressOf(.{ .deployer = .zero, .source = token_source, .salt = salt, .constructor = &.{} });
+const Net = sz.Network(sz.profiles.blakenet(.blake3, genesis_id));
+const owner: Net.Address = Net.addressOf(.{ .deployer = .zero, .source = token_source, .salt = salt, .constructor = &.{} });
 const slot: Net.StorageSlot = Net.slot("ERC20_balances", &.{owner.felt()});
 // Net.Address and sz.Network(sz.profiles.starknet_mainnet).Address are different types:
 // passing one where the other is expected does not compile.
@@ -306,6 +307,9 @@ XMSS is **stateful**: signing twice with the same one-time key breaks security. 
    - Signed records (`PVS1`), declare records (`PVDC`).
    - Reject anything the profile forbids before signing: paymaster and account deployment
      data on Blakenet.
+   - PVID-derived addresses and transaction senders are limited to 250 bits. Account call
+     targets and contract witness owners use the VM's 251-bit Patricia-key range, which
+     includes the preallocated STRK address. Conversion from a derived address is explicit.
 5. **Accounts.** A `Signer` interface (in-memory key, external signer callback, hardware later). The
    account class per scheme and profile; address derivation; signature encoding per scheme.
 6. **Contracts.** Declare from Scarb artifacts in the canonical form; deploy via UDC or
@@ -389,7 +393,7 @@ devnet with the reason; CI requires all of them.
 | **Perseverance devnet** | `pv devnet up --json --account-scheme ecdsa=2,falcon-512-shake=3,slh-dsa=1` from the pinned release (v0.1.0 bundle via `install.sh`, or `--node-bin` for a local build); keys from `<run>/config/net/accounts/*`, manifest `config/net/network.json` | `perseverance_devnet`: Stark ECDSA, Falcon and SLH accounts, declare (compiled class hash V2), UDC deploy, invoke, `devnet_*` |
 | **starknet-node devnet** | `starknet-node --devnet --no-l1-sync --devnet-contracts 16` (RPC 0.7.1 to 0.10.2 on 9944) | `starknet_devnet` against Perseverance's Starknet-compatible node |
 | **starknet-devnet** (Software Mansion, v0.12.0 pinned) | its release binary | `starknet_devnet` against the reference third-party devnet, so we never test only against ourselves |
-| **Blakenet (BLAKE2s and BLAKE3)** | `pv native-init --suite blake2s\|blake3 …`, then `native-execution … validator --wallet-rpc 127.0.0.1:<port> --fresh-start-height 1` | `blakenet(.blake2s)`, `blakenet(.blake3)`: P-256 and Falcon accounts, declare under strict admission, `PVID_UDC` deploy, invoke, upgrade, receipts, state proofs |
+| **Blakenet (BLAKE2s and BLAKE3)** | `pv native-init --suite blake2s\|blake3 …`, then `native-execution … validator --wallet-rpc 127.0.0.1:<port> --fresh-start-height 1` | `blakenet(.blake2s, genesis_id)`, `blakenet(.blake3, genesis_id)`: P-256 and Falcon accounts, declare under strict admission, `PVID_UDC` deploy, invoke, upgrade, receipts, state proofs |
 
 Known gaps from the Perseverance side, each tracked as an upstream request rather than worked
 around:
@@ -397,8 +401,8 @@ around:
   `native-init` plus the validator directly.
 - **`pv devnet down` / `reset` are not yet recommended.** Their stop/remove fixes are under review.
   The harness stops its own processes itself.
-- **No direct nonce read on Blakenet.** The client reads it through state-proof storage witnesses,
-  to be confirmed.
+- **No direct nonce RPC on Blakenet.** The client reads the nonce from an authenticated
+  contract leaf in a PSTC storage witness. Supply a trusted state root when verifying it.
 
 ### 8.5 Conformance matrix
 
@@ -465,10 +469,29 @@ needs every applicable cell passing.
 | M8 | Performance pass across packages | every tracked benchmark at or above its reference, or the gap explained |
 | M9 | Migration helpers on the slot-map format | a Starknet ERC20's state re-derived under both suites and checked on a live Blakenet |
 
+### Initial implementation boundary
+
+The [conformance matrix](docs/conformance.md) records which flows run on stock
+devnets and which require temporary strict validators. Stock strict writes
+need the audit executable pinned by the release. The scratch validators
+use the matching source and program images with the rebuilt executable pin.
+
+The current TypeScript binding targets strict Blakenet. The Starknet provider
+and connected accounts are available in Zig. Falcon-512 signing comes from
+an external signer and the client checks the returned signature. The SLH-DSA
+package starts with FIPS 205, and `-Dslh-dsa=true` enables its workspace tests.
+Local Falcon signing, additional SLH families,
+XMSS, the full feature-flag matrix and the reference benchmarks remain release
+work.
+
+The migration SDK reads independently recomputable named `slot-map/v2` rows
+and takes the target contract layout and key translations from the caller.
+The upstream ERC20 port exceeds the strict verifier's class size, factory and
+call limits. M9 still requires the live migrated-state check.
+
 ## 12. Open questions
 
-1. **Zig version.** fastslhdsa requires Zig 0.17.1. This machine has 0.15.2. Recommendation:
-   pin 0.17.1 repository-wide.
+1. **Zig pin resolved.** The workspace uses Zig 0.17.1 to match the intended fastslhdsa integration.
 2. **Which reduced SPHINCS variant** Blakenet accounts should use, if any (§5.3); and whether any
    network should accept XMSS accounts (§5.4).
 3. **Hosting and visibility** of this repository (public or private, which organisation) and its
@@ -477,5 +500,6 @@ needs every applicable cell passing.
    `bindings/ts` design, built over this core.
 5. **Upstream requests to Perseverance:** a turnkey Blakenet devnet (`pv devnet up --suite`), a
    direct nonce read in the wallet RPC, and published vectors for every PVID role transaction type.
-6. **CASM reproduction.** Whether the SDK reproduces the node compiler's exact CASM or always takes
-   the node's exported CASM (§6.7).
+6. **CASM reproduction.** The SDK currently takes the node compiler's exported CASM. The local
+   counter fixtures reproduce those bytes with the pinned `export_declared_casm` program.
+   Embedding equivalent compilation remains open (§6.7).

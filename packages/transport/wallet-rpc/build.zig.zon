@@ -1,0 +1,15 @@
+.{
+    .name = .sz_wallet_rpc,
+    .version = "0.0.0",
+    .fingerprint = 0xd25abce463b8e888,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .state_proof = .{ .path = "../../core/state-proof" },
+        .primitives = .{ .path = "../../core/primitives" },
+        .jsonrpc = .{ .path = "../jsonrpc" },
+        .profiles = .{ .path = "../../core/profiles" },
+        .identifiers = .{ .path = "../../core/identifiers" },
+        .transactions = .{ .path = "../../core/transactions" },
+    },
+}

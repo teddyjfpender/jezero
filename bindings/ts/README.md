@@ -1,0 +1,51 @@
+# Blakenet TypeScript SDK
+
+Build the WebAssembly codec with `zig build wasm -Doptimize=ReleaseSafe`.
+From the repository root run `npm ci --prefix bindings/ts --ignore-scripts`
+and `npm run build --prefix bindings/ts`. The ESM package entry is
+`bindings/ts/dist/index.js`.
+
+```ts
+import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "starknet-zig";
+
+const codec = await loadWasm(wasmBytes);
+const network = new Network(codec, profile("blake2s", trustedGenesis));
+const provider = await Provider.open(network, walletRpcUrl, { authority: trustedAuthority });
+const head = await provider.getHead();
+const owner = network.address(accountHex);
+const nonce = await provider.getNonce(head, trustedCheckpoint, owner);
+const signer = new P256Signer(codec, network, secretBytes);
+const account = new Account(provider, owner, signer);
+const counter = new Contract(network.address(counterHex), new CairoAbi(codec, counterSierra));
+
+try {
+  const submission = await counter.invoke(account, "write_read", { value: 17n, revert_after: 0n }, { nonce, bounds });
+  const included = await provider.waitForTransaction(submission.id);
+  console.log(included.receipt);
+} finally {
+  signer.destroy();
+}
+```
+
+Use operator-supplied genesis and authority pins. Authenticate a state root
+before using it as a trusted checkpoint. Resource bounds are explicit.
+`Provider` exposes head, status, receipts, classes, certificate bytes, and
+verified storage or nonce reads. `Account` exposes execute, declare,
+deploy, deploy-account and upgrade. `CairoAbi` encodes named or ordered
+arguments directly from Sierra and decodes return words and typed events.
+Use `Provider.getEvents` to scan a bounded historical range through receipts.
+
+Use `new FalconExternalSigner(codec, network, publicKey, signDigest)` when a
+remote signer controls the Falcon-512 key. Pass its standard 897-byte public key
+or the 928-byte packed account key. Return a PVS1 scheme 2 envelope from
+`signDigest(id)`. The SDK verifies the result against the full transaction digest
+and key before `Account` submits it.
+
+The same `Network`, `Provider` and `Account` types support the native C ABI.
+Run `zig build abi`, then call `loadNative(path)` from the `starknet-zig/bun`
+or `starknet-zig/node` entry. The Node native entry uses Node 26.1 or newer
+with [`--experimental-ffi`](https://nodejs.org/download/release/v26.1.0/docs/api/ffi.html).
+The WebAssembly entry uses standard WebAssembly and Fetch APIs.
+
+See [the conformance harness](../../devnets/blakenet/README.md) for live
+coverage and the strict validator's supported dispatch policy.

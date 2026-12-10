@@ -1,0 +1,19 @@
+[package]
+name = "sdk_counter"
+version = "0.1.0"
+edition = "2024_07"
+
+[dependencies]
+starknet = "=2.19.0"
+
+[features]
+starknet = []
+blake2s = []
+blake3 = []
+
+[[target.starknet-contract]]
+sierra = true
+casm = true
+
+[dev-dependencies]
+cairo_test = "=2.19.0"

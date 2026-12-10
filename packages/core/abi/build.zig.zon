@@ -1,0 +1,11 @@
+.{
+    .name = .sz_calldata_abi,
+    .version = "0.0.0",
+    .fingerprint = 0x9d15cfe65a71ab1a,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .primitives = .{ .path = "../primitives" },
+        .keccak = .{ .path = "../../crypto/keccak" },
+    },
+}

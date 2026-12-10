@@ -1,0 +1,13 @@
+.{
+    .name = .sz_starknet_identifiers,
+    .version = "0.0.0",
+    .fingerprint = 0xe973c1ed1edbe695,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "artifacts.zig", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .starknet_hash = .{ .path = "../../crypto/starknet-hash" },
+        .keccak = .{ .path = "../../crypto/keccak" },
+        .primitives = .{ .path = "../primitives" },
+        .profiles = .{ .path = "../profiles" },
+    },
+}

@@ -1,0 +1,12 @@
+.{
+    .name = .sz_identifiers,
+    .version = "0.0.0",
+    .fingerprint = 0x5468e8a426259b7c,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .blake = .{ .path = "../../crypto/blake" },
+        .primitives = .{ .path = "../primitives" },
+        .profiles = .{ .path = "../profiles" },
+    },
+}

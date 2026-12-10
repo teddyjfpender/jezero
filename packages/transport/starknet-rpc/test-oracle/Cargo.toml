@@ -1,0 +1,8 @@
+[package]
+name = "starknet-zig-devnet-sign-oracle"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+starknet-crypto = "=0.8.1"

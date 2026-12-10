@@ -1,4 +1,8 @@
 .zig-cache/
 zig-out/
+zig-pkg/
 contracts/target/
 bench/results/*.tmp
+
+bindings/ts/node_modules/
+bindings/ts/dist/

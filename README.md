@@ -1,11 +1,54 @@
 # starknet-zig
 
-A Starknet-family client SDK with a Zig core. One profile switch selects the network's rules:
-Starknet, the Starknet-compatible Perseverance devnet with post-quantum accounts, or a strict
-Blakenet (BLAKE2s or BLAKE3, and hash-neutral for whatever comes next). Fast, standalone
-cryptography packages sit underneath: BLAKE, Keccak/SHA-3/SHAKE, SHA-2, Pedersen/Poseidon, Stark
-ECDSA, P-256, Falcon, SLH-DSA/SPHINCS+ (built on fastslhdsa) and XMSS. A C ABI and bindings, in the
-manner of Voltaire, sit on top.
+A pre-release client SDK for strict Blakenet and Starknet-compatible networks.
+Select BLAKE2s or BLAKE3 and pin the genesis for Blakenet, or select a
+Starknet profile and verify its chain ID and RPC version at connection time.
 
-Status: specification only. Read [SPEC.md](SPEC.md) first, then [AGENTS.md](AGENTS.md).
-[docs/blakenet-facts.md](docs/blakenet-facts.md) records where each Blakenet rule comes from.
+## Get started
+
+Use Zig 0.17.1 and Scarb 2.19.0. TypeScript users can run
+`npm ci --prefix bindings/ts --ignore-scripts`, then `scripts/check`
+to build and test the workspace. See the [TypeScript quickstart](bindings/ts/README.md)
+or [C ABI](abi/README.md).
+
+```zig
+const sz = @import("starknet_zig");
+
+const Net = sz.Network(sz.profiles.blakenet(.blake3, trusted_genesis));
+var http = try sz.Http.init(io, allocator, wallet_url);
+defer http.deinit();
+var provider = try Net.Provider.open(allocator, http.transport(), trusted_authority);
+defer provider.deinit();
+
+const head = try provider.getHead();
+const slot = Net.slot("ERC20_balances", &.{owner.felt()});
+const checked = try provider.getVerifiedStorage(head, trusted_checkpoint, strk_address, &.{slot});
+defer checked.deinit(allocator);
+```
+
+Here `owner` is a `Net.Address` and `strk_address` is a `Net.ContractAddress`.
+Authenticate the checkpoint before trusting proven values and nonces. See the
+[Zig workflow](examples/blakenet.zig) for signed submissions and receipts.
+
+## Current coverage
+
+- Zig and TypeScript expose both strict Blakenet suites, PVID identifiers,
+  hedged P-256 and verified external Falcon-512 signers, storage and nonce proofs,
+  Sierra ABI calldata and receipt events. TypeScript uses the Zig ABI
+  through WASM, Bun FFI or Node FFI.
+- Both SDKs ran the transfer and counter lifecycle on both strict suites
+  with scratch validators that pin the rebuilt OxCairo executable. The
+  stock binaries passed live genesis reads and proof checks. The
+  [runtime receipt](devnets/blakenet/README.md) records the exact boundary.
+- The Zig Starknet provider qualified reads, calls, receipt and event
+  queries, fee estimation, simulation, V3 account deployment, declaration,
+  UDC deployment, and a counter write and revert on stock Starknet Devnet
+  v0.12.0. A Perseverance Starknet node passed compatible RPC reads on
+  versions 0.9.0 and 0.10.2.
+- Strict wallet RPC read-only calls and fee estimation depend on upstream.
+  The conformance matrix records remaining release work, including the
+  stock strict write gate, additional signers, upgrade, and the wider
+  profile and contract matrix. [Conformance](docs/conformance.md)
+
+See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), and the
+[protocol sources](docs/blakenet-facts.md).

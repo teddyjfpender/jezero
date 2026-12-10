@@ -1,0 +1,11 @@
+[package]
+name = "starknet_zig_vectors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+starknet-core = "=0.16.0"
+starknet-crypto = "=0.8.1"
+starknet-types-core = { version = "=0.2.4", features = ["hash"] }
+serde_json = "1"

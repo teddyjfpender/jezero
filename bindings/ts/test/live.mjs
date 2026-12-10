@@ -1,0 +1,77 @@
+// The Python harness gives this example its own fresh loopback network.
+import assert from "node:assert/strict";
+import { readFile, writeFile } from "node:fs/promises";
+import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "../dist/index.js";
+
+const files = new URL("../../../", import.meta.url);
+const [mode, suite, url, genesis, authority, sender, ...args] = process.argv.slice(2);
+const codec = await loadWasm(await readFile(new URL("zig-out/bin/starknet_zig.wasm", files)));
+const net = new Network(codec, profile(suite, `0x${genesis}`));
+const provider = await Provider.open(net, url, { authority: `0x${authority}` });
+const funded = net.address(sender);
+const token = net.address("0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d");
+const head = await provider.getHead();
+if (mode === "genesis") {
+  assert.equal(head.height, 0n);
+  assert.equal(head.root, `0x${args[0]}`);
+  assert.equal(await provider.getNonce(head, head, funded), 0n);
+  assert.equal(await provider.getStorageAt(head, head, token,
+    net.slot("ERC20_balances", [funded.hex])), (1n << 64n) - 1n);
+  console.log(`${suite} TypeScript live profile, nonce and storage proof verified`);
+} else if (mode === "counter") {
+  const [accountSource, sierraFile, casmFile, witnessFile, blockFile] = args;
+  const secret = new Uint8Array(32);
+  secret[31] = 1;
+  const signer = new P256Signer(codec, net, secret);
+  try {
+    assert.equal(net.deriveAddress(net.sourceId(await readFile(accountSource)), 0n, signer.constructorCalldata()).hex, funded.hex);
+    const account = new Account(provider, funded, signer);
+    async function options() {
+      const latest = await provider.getHead();
+      return {
+        nonce: await provider.getNonce(latest, latest, funded),
+        bounds: {
+          l1Gas: { amount: 60_000n, price: 10_000n },
+          l1DataGas: { amount: 60_000n, price: 60_000n },
+          l2Gas: { amount: 10_000_000_000n, price: 10_000_000n },
+        },
+      };
+    }
+    async function expectStatus(submission, reverted = false) {
+      const status = await provider.waitForTransaction(submission.id);
+      assert.equal(status.receipt.reverted, reverted, status.receipt.revertReason);
+      assert.equal((await provider.getReceipt(status.height, status.index)).id.hex, submission.id.hex);
+      return status;
+    }
+
+    const transfer = await account.execute([{ to: token, entrypoint: "transfer", calldata: [0x1234n, 10n ** 18n, 0n] }], await options());
+    const transferReceipt = await expectStatus(transfer);
+    const tokenEvents = await provider.getEvents({
+      fromBlock: transferReceipt.height, toBlock: transferReceipt.height,
+      address: token, keys: [[net.selector("Transfer")]],
+    });
+    assert(tokenEvents.events.some(event => event.transactionId.hex === transfer.id.hex));
+    const sierra = await readFile(sierraFile);
+    const declaration = await account.declare(sierra, await readFile(casmFile), await options());
+    await expectStatus(declaration);
+    assert.deepEqual(await provider.getCompiledClass(await provider.getHead(), declaration.source, declaration.compiled),
+      new Uint8Array(await readFile(casmFile)));
+    const deployment = await account.deploy(declaration.source, 7n, [], await options(), true);
+    await expectStatus(deployment);
+    const counter = new Contract(deployment.address, new CairoAbi(codec, sierra));
+    await expectStatus(await counter.invoke(account, "write_read", { value: 17n, revert_after: 0n }, await options()));
+    await expectStatus(await counter.invoke(account, "write_read", { value: 93n, revert_after: 1n }, await options()), true);
+    const verifiedHead = await provider.getHead();
+    const slot = net.slot("Counter.value");
+    const witness = await provider.getStorageProof(verifiedHead, deployment.address, [slot]);
+    assert.equal(net.verifyStorage(verifiedHead, deployment.address, slot, witness).value, 17n);
+    await writeFile(witnessFile, witness);
+    await writeFile(blockFile, await provider.getBlockData(verifiedHead, "package"));
+    console.log(`${verifiedHead.height} ${verifiedHead.decision.slice(2)} ${deployment.address.hex.slice(2)} ${slot.hex.slice(2)}`);
+  } finally {
+    signer.destroy();
+    secret.fill(0);
+  }
+} else {
+  throw new Error("unsupported live binding mode");
+}

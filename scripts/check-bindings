@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+: "${ZIG:=zig}"
+: "${CC:=cc}"
+
+"$ZIG" build abi wasm -j4 -Doptimize=ReleaseSafe --summary failures
+case "$(uname -s)" in
+    Darwin|Linux)
+        mkdir -p .zig-cache
+        "$CC" -std=c11 -Wall -Wextra -Werror abi/smoke.c -Izig-out/include \
+            -Lzig-out/lib -lstarknet_zig -Wl,-rpath,"$PWD/zig-out/lib" -o .zig-cache/c-abi-smoke
+        .zig-cache/c-abi-smoke
+        ;;
+esac
+python3 bindings/ts/generate-abi.py --check
+npm --prefix bindings/ts test
+if command -v bun >/dev/null 2>&1; then
+    bun bindings/ts/test/native.mjs
+fi
+if [ -n "${NODE_FFI:-}" ]; then
+    "$NODE_FFI" --experimental-ffi bindings/ts/test/native.mjs
+fi

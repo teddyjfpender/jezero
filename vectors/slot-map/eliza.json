@@ -1,0 +1,14 @@
+{
+  "row": {
+    "c": "0x588591ac59a2682611c89b4c1dfd9236ecc8b15007205b18b39e347ece5acee",
+    "s": "0x1483a4da5a658009e0986b013a679ee532cd6cb6638ef578093400f01a98aaf",
+    "b": "0x3a4e8ec16e258a799fe707996fd5d21d42b29adc1499a370edf7f809d8c458a",
+    "n": "ERC20_balances",
+    "p": [{"k":"0x575cc3e988c3c3f1c0c3b5798f3fea4504e9e637e41c929965d9261fb1dd63", "t":"addr"}],
+    "r": "u256.low",
+    "m": "test"
+  },
+  "target_holder": "0x5dd3d2f4429af886cd1a3b08289dbcea99a294197e9eb43b0e0325b4b",
+  "blake2s": "0x2a13844b71595df6815211d14ba84544f6663582992bfa1a2cfc69384c09307",
+  "blake3": "0x3db93864cd4822f4ff5ed185c6b279d0df22e6778e8f8e4ab6112decfb267f9"
+}

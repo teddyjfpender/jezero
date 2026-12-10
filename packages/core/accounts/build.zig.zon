@@ -1,0 +1,16 @@
+.{
+    .name = .sz_accounts,
+    .version = "0.0.0",
+    .fingerprint = 0xef2d5f2df666c74b,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .falcon = .{ .path = "../../crypto/falcon" },
+        .p256 = .{ .path = "../../crypto/p256" },
+        .identifiers = .{ .path = "../identifiers" },
+        .primitives = .{ .path = "../primitives" },
+        .profiles = .{ .path = "../profiles" },
+        .transactions = .{ .path = "../transactions" },
+        .keccak = .{ .path = "../../crypto/keccak" },
+    },
+}

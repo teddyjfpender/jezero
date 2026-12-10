@@ -1,0 +1,23 @@
+.{
+    .name = .sz_sdk,
+    .version = "0.0.0",
+    .fingerprint = 0x913ef92c28f9a28b,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "connected_account.zig", "starknet_account.zig", "live_starknet.zig", "erc20.zig", "slot_map.zig", "README.md", "CONTRACT.md" },
+    .dependencies = .{
+        .calldata_abi = .{ .path = "../core/abi" },
+        .state_proof = .{ .path = "../core/state-proof" },
+        .identifiers = .{ .path = "../core/identifiers" },
+        .primitives = .{ .path = "../core/primitives" },
+        .profiles = .{ .path = "../core/profiles" },
+        .transactions = .{ .path = "../core/transactions" },
+        .accounts = .{ .path = "../core/accounts" },
+        .keccak = .{ .path = "../crypto/keccak" },
+        .stark_ecdsa = .{ .path = "../crypto/stark-ecdsa" },
+        .starknet_hash = .{ .path = "../crypto/starknet-hash" },
+        .starknet_rpc = .{ .path = "../transport/starknet-rpc" },
+        .wallet_rpc = .{ .path = "../transport/wallet-rpc" },
+        .jsonrpc = .{ .path = "../transport/jsonrpc" },
+        .admission = .{ .path = "../core/admission" },
+    },
+}

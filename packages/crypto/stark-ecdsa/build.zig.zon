@@ -1,0 +1,10 @@
+.{
+    .name = .sz_stark_ecdsa,
+    .version = "0.0.0",
+    .fingerprint = 0xc9af3876422c63e9,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "signing.zig", "ct_probe.zig", "README.md", "CONTRACT.md", "bench" },
+    .dependencies = .{
+        .starknet_hash = .{ .path = "../starknet-hash" },
+    },
+}

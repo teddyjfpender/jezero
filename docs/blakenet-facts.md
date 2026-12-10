@@ -1,6 +1,6 @@
 # Where the Perseverance and Blakenet rules come from
 
-Recorded on 2026-12-10 from the Perseverance monorepo at commit `4479c8081` (main). Paths are
+Recorded on 2026-12-10 from the Perseverance monorepo at commit `5343a76c2c725b664b13525823ddb5e19190141b`. Paths are
 relative to that repository. Re-check each entry against its source before implementing it. If
 the source has moved on, update this file and the SPEC in the same commit.
 
@@ -34,6 +34,9 @@ the source has moved on, update this file and the SPEC in the same commit.
   8. VM class handle (source ID); low 250 bits
   9. VM compiled-class handle (compiled ID); low 250 bits
   10. Class-index trie key (the role-8 handle as 32 bytes)
+- **VM call targets and witness owners:** the inherited Patricia-key range extends to 251 bits.
+  The preallocated STRK address begins with byte `04` in the devnet preset. The PVID sender
+  codec remains limited to 250 bits.
 - **Truncation:** `byte[0] &= 3` (`src/lib.rs:106-110`).
 - **Envelope:** genesis ID (48 bytes, SHA3-384) ‖ sender ‖ nonce ‖ 3 × (u64 max amount ‖ u128 max
   price), in the order L1 gas, L1 data gas, L2 gas ‖ u64 tip ‖ paymaster words
@@ -100,9 +103,17 @@ the source has moved on, update this file and the SPEC in the same commit.
 - **Starknet-compatible PQ account classes:** OZ AccountUpgradeable 0.13.0; cairo-pq-verifiers
   `bece5c0` (Falcon/EcdsaStark); SlhDsaPlainAccount `77781f4` (`docs/operator/dev-pq-accounts.md:24-33`).
 
-## Not established
+## Network dependencies
 
-- A turnkey Blakenet devnet, with a stop procedure and startup time.
-- A direct nonce read on Blakenet.
+- `pv native-init --suite` provisions strict genesis, after which the validator starts
+  through `native-execution`. Admission and execution require the release-pinned
+  OxCairo runtime. `getHead` and the genesis storage witness were exercised on
+  fresh validators without the runtime.
+- The strict wallet RPC has no direct equivalent of `starknet_call`, fee estimation,
+  or event-filter queries in the inspected revision. Published events are available in
+  receipts. Storage values and account nonces are present in storage witnesses.
+- Direct nonce RPC is absent. An account owner nonce is available in the
+  authenticated contract leaf of a PSTC storage proof. This SDK exercises the
+  lookup on both suites at genesis.
 - Falcon DeployAccount admission on strict Blakenet.
 - Whether starknet-node's devnet still accepts V1 and V2 transactions.

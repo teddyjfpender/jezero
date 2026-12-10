@@ -1,0 +1,51 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+: "${SCARB:=scarb}"
+
+case "${1:-}" in
+    ""|--refresh) ;;
+    *) printf 'usage: contracts/check [--refresh]\n' >&2; exit 2 ;;
+esac
+expected=$(awk '$1 == "scarb" { print $2 }' .tool-versions)
+version=$("$SCARB" --version | awk 'NR == 1 { print $2 }')
+if [ "$version" != "$expected" ]; then
+    printf 'Scarb %s is required for the fixture (found %s)\n' "$expected" "$version" >&2
+    exit 1
+fi
+"$SCARB" --offline fmt --check
+for layout in starknet blake2s blake3; do
+    "$SCARB" --offline test --features "$layout"
+    "$SCARB" --offline build --features "$layout"
+    candidate="target/counter-${layout}.json"
+    jq -c 'del(.sierra_program_debug_info) | .abi |= tojson' \
+        target/dev/sdk_counter_Counter.contract_class.json > "$candidate"
+    artifact="artifacts/counter-${layout}.json"
+    case "${1:-}" in
+        --refresh) cp "$candidate" "$artifact" ;;
+        *) cmp "$candidate" "$artifact" ;;
+    esac
+    if [ "$layout" != starknet ] && [ -n "${PERSEVERANCE_CASM_EXPORTER:-}" ]; then
+        "$PERSEVERANCE_CASM_EXPORTER" "$layout" "$candidate" > "target/counter-${layout}.casm"
+        case "${1:-}" in
+            --refresh) cp "target/counter-${layout}.casm" "artifacts/counter-${layout}.casm" ;;
+            *) cmp "target/counter-${layout}.casm" "artifacts/counter-${layout}.casm" ;;
+        esac
+    fi
+done
+python3 - "${1:-}" <<'PY'
+import hashlib
+from pathlib import Path
+import sys
+
+artifacts = Path("artifacts")
+hashes = "".join(
+    f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+    for path in sorted(artifacts.glob("counter-*"))
+)
+manifest = artifacts / "SHA256SUMS"
+if sys.argv[1] == "--refresh":
+    manifest.write_text(hashes)
+elif manifest.read_text() != hashes:
+    raise SystemExit("Counter artifacts differ from SHA256SUMS")
+PY

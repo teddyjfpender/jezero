@@ -1,0 +1,33 @@
+# Starknet-family SDK
+
+`Network(profile)` exposes the profile's provider, connected account, typed identifiers and transaction codecs. The strict Blakenet provider works with PSTC witness reads and PVID transaction envelopes. For Starknet or the Starknet-compatible Perseverance devnet, select a Starknet profile. The provider exposes the standard Starknet RPC.
+
+```zig
+const Net = sz.Network(sz.profiles.starknet_devnet);
+var provider = try Net.Provider.open(allocator, http.transport());
+defer provider.deinit();
+const alice: Net.ConnectedAccount = .{
+    .address = address,
+    .provider = &provider,
+    .encoding = .cairo_1,
+    .signer = signer,
+};
+const erc20: Net.Erc20 = .{ .address = token };
+const sent = try erc20.transfer(alice, recipient, sz.U256.fromInt(amount), .{ .resource_bounds = bounds });
+var receipt = try provider.waitForTransaction(io, sent.transaction_hash, .{});
+defer receipt.deinit();
+```
+
+Choose the connected Starknet account's Cairo 0 or Cairo 1 calldata layout to match its deployed account class. The signer callback receives a branded SNIP-8 digest and returns a signature allocated with the allocator given to it. The provider can also submit an offline signed envelope directly.
+
+`Net.ConnectedAccount.LocalStark` adapts an explicitly supplied `StarknetKey` to the signer callback. Keep the key and adapter alive while the connected account uses them and call `key.deinit()` when finished.
+
+Use `account.declare` with a `ParsedSierra` class and the compiled class hash for the network. Use `account.deploy` with an explicit UDC to deploy a declared contract, or `account.deployAccount` after funding the derived account address. `Net.Erc20` also provides typed balance reads and Transfer decoding from receipts.
+
+`sz.SlotMap(source_profile, target_profile).derive(allocator, row, destination)`
+checks one named Perseverance `slot-map/v2` row by recomputing the Starknet slot.
+Pass the destination contract, member name, translated keys and cell offset from
+the target contract layout. The returned pair carries both profiles and exposes
+the target base and the actual offset cell.
+
+Build and run package tests with `zig build test` from this directory using Zig 0.17.1. The workspace conformance tests run with `scripts/check` at the repository root. See [CONTRACT.md](CONTRACT.md) for the API boundary.
