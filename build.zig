@@ -5,10 +5,12 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const falcon = b.dependency("falcon", .{ .target = target, .optimize = optimize }).module("falcon");
     const enable_slh_dsa = b.option(bool, "slh-dsa", "Include the optional SLH-DSA package in workspace tests") orelse false;
+    const enable_xmss = b.option(bool, "xmss", "Include the optional XMSS package in workspace tests") orelse false;
     const sha2 = b.dependency("sha2", .{ .target = target, .optimize = optimize }).module("sha2");
     const blake = b.dependency("blake", .{ .target = target, .optimize = optimize }).module("blake");
     const keccak = b.dependency("keccak", .{ .target = target, .optimize = optimize }).module("keccak");
     const p256 = b.dependency("p256", .{ .target = target, .optimize = optimize }).module("p256");
+    const p384 = b.dependency("p384", .{ .target = target, .optimize = optimize }).module("p384");
     const primitives = b.dependency("primitives", .{ .target = target, .optimize = optimize }).module("primitives");
     const profiles = b.dependency("profiles", .{ .target = target, .optimize = optimize }).module("profiles");
     const identifiers = b.dependency("identifiers", .{ .target = target, .optimize = optimize }).module("identifiers");
@@ -107,6 +109,14 @@ pub fn build(b: *std.Build) void {
     }) });
     test_step.dependOn(&b.addRunArtifact(falcon_tests).step);
     compile_step.dependOn(&falcon_tests.step);
+    const p384_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("p384_tests.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "p384", .module = p384 }},
+    }) });
+    test_step.dependOn(&b.addRunArtifact(p384_tests).step);
+    compile_step.dependOn(&p384_tests.step);
     if (enable_slh_dsa) {
         if (b.lazyDependency("slh_dsa", .{ .target = target, .optimize = optimize })) |dependency| {
             const slh_dsa_tests = b.addTest(.{ .root_module = b.createModule(.{
@@ -118,6 +128,17 @@ pub fn build(b: *std.Build) void {
             test_step.dependOn(&b.addRunArtifact(slh_dsa_tests).step);
             compile_step.dependOn(&slh_dsa_tests.step);
         }
+    }
+    if (enable_xmss) {
+        const xmss = b.dependency("xmss", .{ .target = target, .optimize = optimize }).module("xmss");
+        const xmss_tests = b.addTest(.{ .root_module = b.createModule(.{
+            .root_source_file = b.path("xmss_tests.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "xmss", .module = xmss }},
+        }) });
+        test_step.dependOn(&b.addRunArtifact(xmss_tests).step);
+        compile_step.dependOn(&xmss_tests.step);
     }
     for ([_]*std.Build.Module{ blake, keccak, sha2, falcon, p256, primitives, profiles, identifiers, admission, calldata_abi, state_proof, transactions, accounts, jsonrpc, wallet_rpc, stark_ecdsa, starknet_hash, starknet_identifiers, starknet_transactions, starknet_rpc, sdk }) |module| {
         const package_tests = b.addTest(.{ .root_module = module });

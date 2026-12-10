@@ -53,5 +53,12 @@ or `starknet-zig/node` entry. The Node native entry uses Node 26.1 or newer
 with [`--experimental-ffi`](https://nodejs.org/download/release/v26.1.0/docs/api/ffi.html).
 The WebAssembly entry uses standard WebAssembly and Fetch APIs.
 
+`P384Signer` exposes standalone P-384 ECDSA with SHA-384 through each codec.
+Call `sign(message)` to hash and sign bytes, or `signDigest(digest)` for an
+existing 48-byte SHA-384 digest. `verifyP384` and `verifyP384Digest` accept SEC1
+public keys and 96-byte signatures encoded as big-endian `r || s`. Call
+`destroy()` when the key is no longer used. Deployed account schemes are listed
+in the [profile specification](../../SPEC.md#32-built-in-profiles).
+
 See [the conformance harness](../../devnets/blakenet/README.md) for live
 coverage and the strict validator's supported dispatch policy.

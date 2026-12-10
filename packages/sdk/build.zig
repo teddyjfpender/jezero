@@ -11,6 +11,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "profiles", .module = b.dependency("profiles", .{ .target = target, .optimize = optimize }).module("profiles") },
         .{ .name = "transactions", .module = b.dependency("transactions", .{ .target = target, .optimize = optimize }).module("transactions") },
         .{ .name = "accounts", .module = b.dependency("accounts", .{ .target = target, .optimize = optimize }).module("accounts") },
+        .{ .name = "p384", .module = b.dependency("p384", .{ .target = target, .optimize = optimize }).module("p384") },
         .{ .name = "keccak", .module = b.dependency("keccak", .{ .target = target, .optimize = optimize }).module("keccak") },
         .{ .name = "stark-ecdsa", .module = b.dependency("stark_ecdsa", .{ .target = target, .optimize = optimize }).module("stark-ecdsa") },
         .{ .name = "starknet-hash", .module = b.dependency("starknet_hash", .{ .target = target, .optimize = optimize }).module("starknet-hash") },

@@ -8,6 +8,10 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const io = init.io;
     const args = try init.minimal.args.toSlice(init.arena.allocator());
+    if (args.len == 6 and std.mem.eql(u8, args[1], "--perseverance-falcon")) {
+        try checkPerseveranceFalcon(io, allocator, args[2], args[3], args[4], args[5]);
+        return;
+    }
     if (args.len == 6 and std.mem.eql(u8, args[1], "--perseverance")) {
         try checkPerseveranceCounter(io, allocator, args[2], args[3], args[4], args[5]);
         return;
@@ -226,4 +230,89 @@ fn report(provider: anytype, err: anyerror) anyerror {
         }
     }
     return err;
+}
+
+const FalconSigner = struct {
+    io: std.Io,
+    executable: []const u8,
+    public_key: sz.Falcon.PublicKey,
+    key_path: []const u8,
+
+    fn words(self: *const FalconSigner, allocator: std.mem.Allocator, command: []const u8, count: usize) ![]Felt {
+        const output = try std.process.run(allocator, self.io, .{
+            .argv = &.{ self.executable, command, self.key_path },
+            .stdout_limit = .limited(4096),
+            .stderr_limit = .limited(4096),
+        });
+        defer allocator.free(output.stdout);
+        defer allocator.free(output.stderr);
+        if (output.term != .exited or output.term.exited != 0) {
+            std.log.err("external signer failed: {s}", .{output.stderr});
+            return error.ExternalSignerFailed;
+        }
+        const parsed = try allocator.alloc(Felt, count);
+        errdefer allocator.free(parsed);
+        var tokens = std.mem.tokenizeAny(u8, output.stdout, " \t\r\n");
+        for (parsed) |*value| value.* = try Felt.fromHex(tokens.next() orelse return error.MissingSignatureWord);
+        if (tokens.next() != null) return error.UnexpectedSignatureWord;
+        return parsed;
+    }
+
+    fn sign(ctx: *anyopaque, allocator: std.mem.Allocator, digest: Compat.TransactionHash) ![]const Felt {
+        const self: *const FalconSigner = @ptrCast(@alignCast(ctx));
+        var digest_buffer: [66]u8 = undefined;
+        const hex = try std.fmt.bufPrint(&digest_buffer, "0x{x}", .{digest.felt().value});
+        const signature = try self.words(allocator, hex, sz.Falcon.signature_words);
+        errdefer allocator.free(signature);
+        var raw: sz.Falcon.Words = undefined;
+        for (&raw, signature) |*word, felt| word.* = felt.bytes();
+        const decoded = try sz.Falcon.Signature.fromWords(&raw);
+        try sz.Falcon.verify(&self.public_key, digest.bytes(), &decoded, .shake256);
+        return signature;
+    }
+};
+
+fn checkPerseveranceFalcon(io: std.Io, allocator: std.mem.Allocator, url: []const u8, account_hex: []const u8, executable: []const u8, key_path: []const u8) !void {
+    var http = try sz.Http.init(io, allocator, url);
+    defer http.deinit();
+    var provider = try Compat.Provider.open(allocator, http.transport());
+    defer provider.deinit();
+    const address = try Compat.Address.fromHex(account_hex);
+    const class = try provider.getClassHashAt(.latest, address);
+    const expected_class = try Compat.ClassHash.fromHex("0x06a2ec8ea4779cd8b7cb505ea5e7ae585c71a018628218b90c85372f575122ef");
+    if (class.felt().value != expected_class.felt().value) return error.ClassHashMismatch;
+    var signer: FalconSigner = .{ .io = io, .executable = executable, .key_path = key_path, .public_key = undefined };
+    const constructor = try signer.words(allocator, "constructor", 1 + sz.Falcon.packed_words);
+    defer allocator.free(constructor);
+    var packed_key: sz.Falcon.PackedPolynomial = undefined;
+    for (&packed_key, constructor[1..]) |*word, felt| word.* = felt.bytes();
+    signer.public_key = try sz.Falcon.PublicKey.fromPacked(&packed_key);
+    var public_key = try provider.call(.latest, .{ .to = address, .selector = sz.selector("get_public_key") });
+    defer public_key.deinit();
+    if (public_key.value.values.len != constructor.len) return error.WrongFixtureKey;
+    for (public_key.value.values, constructor) |actual, expected| if (actual.value != expected.value) return error.WrongFixtureKey;
+    const from: Compat.ConnectedAccount = .{ .address = address, .provider = &provider, .encoding = .cairo_1, .signer = .{ .context = &signer, .signFn = FalconSigner.sign } };
+    const recipient = try Compat.Address.fromFelt(Felt.fromSmall(0x124));
+    const token: Compat.Erc20 = .{ .address = try Compat.Address.fromHex("0x4718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d") };
+    const prior = try token.balanceOf(&provider, recipient, .latest);
+    const sender_prior = try token.balanceOf(&provider, address, .latest);
+    const first_nonce = try provider.getNonce(.latest, address);
+    var bounds = fixtureOptions(Compat);
+    bounds.resource_bounds.all.l2_gas.max_amount = 1 << 28;
+    const tx = token.transfer(from, recipient, sz.U256.fromInt(37), bounds) catch |err| return report(&provider, err);
+    var receipt = try provider.waitForTransaction(io, tx.transaction_hash, .{ .max_polls = 12 });
+    defer receipt.deinit();
+    if (receipt.value.execution_status != .SUCCEEDED) return error.TransferReverted;
+    const current = try token.balanceOf(&provider, recipient, .latest);
+    const sender_current = try token.balanceOf(&provider, address, .latest);
+    const fee = std.math.cast(u128, receipt.value.actual_fee.amount.value) orelse return error.WrongFalconFee;
+    const debit = try std.math.add(u128, fee, 37);
+    if (receipt.value.actual_fee.unit != .FRI or sender_prior.low < debit or
+        sender_current.high != sender_prior.high or sender_current.low != sender_prior.low - debit) return error.WrongFalconFee;
+    if (current.low != prior.low + 37 or current.high != prior.high or (try provider.getNonce(.latest, address)).felt().value != first_nonce.felt().value + 1) return error.WrongFalconTransfer;
+    for (receipt.value.events) |event| {
+        const item = try token.decodeTransfer(event) orelse continue;
+        if (item.from.felt().value == address.felt().value and item.to.felt().value == recipient.felt().value and item.amount.low == 37 and item.amount.high == 0) break;
+    } else return error.ExpectedErc20TransferEvent;
+    std.log.info("Mixed devnet Falcon SHAKE class 0x{x} at 0x{x} transferred 37 FRI via SDK Invoke 0x{x}, block {d}", .{ class.felt().value, address.felt().value, tx.transaction_hash.felt().value, receipt.value.block_number orelse return error.MissingBlock });
 }

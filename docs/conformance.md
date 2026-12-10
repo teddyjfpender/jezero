@@ -18,6 +18,8 @@ This matrix records the highest verification level reached for each operation.
 | Identify network and read latest block | live | live | live | live |
 | Read nonce and storage | live | live on RPC 0.9.0 and 0.10.2 | live | live |
 | Sign and submit Invoke | live external and local Stark signers | live V3 Stark signer on RPC 0.10.2 | scratch P-256 and external Falcon | scratch P-256 and external Falcon |
+| Falcon account Invoke | unverified | live external Falcon SHAKE on mixed dev profile | scratch external Falcon BLAKE2s hint | scratch external Falcon BLAKE2s hint |
+| SLH-DSA relay and account Invoke | unverified | live upstream operator reference on mixed dev profile | unverified experimental scheme | unverified experimental scheme |
 | Declare Sierra and retrieve class | live Declare and class read | live Declare with BLAKE2s V2 compiled hash | scratch with exact CASM | scratch with exact CASM |
 | Authenticate Sierra and CASM starting from a contract address | unverified | unverified | scratch with class and storage witnesses | scratch with class and storage witnesses |
 | Deploy a contract through its factory | live OZ UDC | live genesis UDC | scratch | scratch |

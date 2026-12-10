@@ -1,0 +1,7 @@
+.{
+    .name = .sz_xmss,
+    .version = "0.0.0",
+    .fingerprint = 0x738cb9c619ef4b8a,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "hash.zig", "wots.zig", "README.md", "CONTRACT.md" },
+}

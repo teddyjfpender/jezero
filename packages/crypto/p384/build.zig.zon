@@ -1,0 +1,7 @@
+.{
+    .name = .sz_p384,
+    .version = "0.0.0",
+    .fingerprint = 0x2b2fd06e2873078d,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+}

@@ -53,6 +53,12 @@ sz_status sz_inspect(uint32_t suite, const uint8_t genesis[48], const uint8_t *r
 sz_status sz_p256_constructor(const uint8_t secret[32], uint8_t out[128]);
 sz_status sz_p256_sign(const uint8_t secret[32], const uint8_t digest[32], const uint8_t entropy[32], uint8_t out[70]);
 
+/* Standalone ECDSA P-384 over a SHA-384 digest. Keys use SEC1 and signatures use raw r || s.
+   Obtain fresh secret entropy from the host CSPRNG for every call to sz_p384_sign. */
+sz_status sz_p384_public_key(const uint8_t secret[48], uint8_t out[97]);
+sz_status sz_p384_sign(const uint8_t secret[48], const uint8_t digest[48], const uint8_t entropy[48], uint8_t out[96]);
+sz_status sz_p384_verify(const uint8_t *public_key, uint32_t size, const uint8_t digest[48], const uint8_t signature[96]);
+
 /* Import a 897-byte Falcon-512 key or its 928-byte packed account representation.
    Verify the native PVS1 scheme 2 envelope using BLAKE2s hash-to-point. */
 sz_status sz_falcon_constructor(const uint8_t *public_key, uint32_t size, uint8_t out[960]);

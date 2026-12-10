@@ -1,4 +1,4 @@
-import { Account, Network, P256Signer, type Codec, type Provider, profile } from "../src/index.js";
+import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, profile } from "../src/index.js";
 
 declare const codec: Codec;
 const net = new Network(codec, profile("blake3", "0x01"));
@@ -16,3 +16,5 @@ net.deriveAddress(source, 5n, constructor);
 new Account(provider, anotherGenesis.address(20n), signer);
 // @ts-expect-error The suite participates in the SDK brand.
 net.deriveAddress(anotherSuite.sourceId(new Uint8Array()), 5n);
+// @ts-expect-error A standalone P-384 signature cannot authorize a native account transaction.
+new Account(provider, address, new P384Signer(codec, new Uint8Array(48)));

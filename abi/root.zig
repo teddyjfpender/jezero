@@ -179,6 +179,29 @@ export fn sz_p256_sign(secret: *const Digest, digest: *const Digest, entropy: *c
     return .ok;
 }
 
+export fn sz_p384_public_key(secret: *const [48]u8, out: *[97]u8) Status {
+    var key = sdk.P384.Key.fromSecret(secret.*) catch |err| return failure(err);
+    defer key.deinit();
+    out.* = key.publicKey().toUncompressedSec1();
+    return .ok;
+}
+
+export fn sz_p384_sign(secret: *const [48]u8, digest: *const [48]u8, entropy: *const [48]u8, out: *[96]u8) Status {
+    var key = sdk.P384.Key.fromSecret(secret.*) catch |err| return failure(err);
+    defer key.deinit();
+    const signature = key.signWithEntropy(digest.*, entropy.*) catch |err| return failure(err);
+    out.* = signature.toBytes();
+    return .ok;
+}
+
+export fn sz_p384_verify(public_key: ?[*]const u8, size: u32, digest: *const [48]u8, signature: *const [96]u8) Status {
+    const encoded = input(public_key, size) catch |err| return failure(err);
+    const key = sdk.P384.PublicKey.fromSec1(encoded) catch |err| return failure(err);
+    const scalars = sdk.P384.Signature.fromBytes(signature) catch |err| return failure(err);
+    sdk.P384.verify(key, digest.*, scalars) catch |err| return failure(err);
+    return .ok;
+}
+
 export fn sz_falcon_constructor(public_key: ?[*]const u8, size: u32, out: *[960]u8) Status {
     const key = falconPublicKey(public_key, size) catch |err| return failure(err);
     out.* = @bitCast(key.constructor());

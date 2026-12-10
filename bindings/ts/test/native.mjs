@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { FalconExternalSigner, Network, P256Signer, fromHex, loadWasm, profile } from "../dist/index.js";
+import { FalconExternalSigner, Network, P256Signer, P384Signer, fromHex, loadWasm, profile, verifyP384Digest } from "../dist/index.js";
 import { readFile } from "node:fs/promises";
 const { loadNative } = await import(process.versions.bun ? "../native.mjs" : "../native-node.mjs");
 
@@ -29,4 +29,15 @@ try {
   const signature = fromHex(`505653310002${row.signature}`);
   const falcon = new FalconExternalSigner(native.codec, a, key, () => signature);
   assert.deepEqual(await falcon.sign(a.transactionId(`0x${row.digest}`)), signature);
+
+  const p384Secret = new Uint8Array(48);
+  p384Secret[47] = 1;
+  const p384 = new P384Signer(native.codec, p384Secret);
+  try {
+    const digest = new Uint8Array(48).fill(0x37);
+    assert(verifyP384Digest(wasm, p384.publicKey(), digest, p384.signDigest(digest)));
+  } finally {
+    p384.destroy();
+    p384Secret.fill(0);
+  }
 } finally { native.close(); }

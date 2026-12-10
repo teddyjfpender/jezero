@@ -7,6 +7,7 @@ pub const Suite = profiles.Suite;
 pub const Felt = @import("primitives").Felt;
 pub const U256 = @import("primitives").U256;
 pub const P256Key = accounts.P256Key;
+pub const P384 = @import("p384");
 pub const Falcon = accounts.Falcon;
 pub const selector = accounts.selector;
 

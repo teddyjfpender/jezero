@@ -46,6 +46,12 @@ Authenticate the checkpoint before trusting proven values and nonces. See the
   v0.12.0. A Perseverance Starknet node accepted a V3 STRK transfer over RPC
   0.10.2 using a Zig SDK transaction and an independent Rust signer. Both
   RPC versions confirmed the receipt, nonce, event, and balance changes.
+- The mixed Perseverance PQ devnet accepted a Zig SDK transaction signed by
+  an external Falcon-512 SHAKE signer. The upstream operator also completed
+  its SLH-DSA relay and final account invocation. [Mixed devnet fixture](devnets/perseverance/README.md)
+- The standalone P-384 signer uses SHA-384 and is available in Zig and in
+  the TypeScript bindings. Its signatures use IEEE P1363 and its public keys
+  use SEC1. [P-384 signing](bindings/ts/README.md)
 - Strict wallet RPC read-only calls and fee estimation depend on upstream.
   The conformance matrix records remaining release work, including the
   stock strict write gate, additional signers, upgrade, and the wider

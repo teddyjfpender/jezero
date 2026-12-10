@@ -28,7 +28,7 @@ pub const Key = struct {
     pub fn sign(self: *const Key, io: std.Io, digest: [32]u8) !Signature {
         var noise: [Ecdsa.noise_length]u8 = undefined;
         defer std.crypto.secureZero(u8, &noise);
-        io.random(&noise);
+        try io.randomSecure(&noise);
         return self.signWithEntropy(digest, noise);
     }
 

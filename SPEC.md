@@ -285,6 +285,7 @@ XMSS is **stateful**: signing twice with the same one-time key breaks security. 
 |---|---|
 | `stark-ecdsa` | sign (RFC 6979 nonce), verify, public key from private key, recovery; matches starknet-crypto |
 | `p256` | deterministic ECDSA over a 32-byte prehash, low-s normalisation, SEC1 uncompressed keys, the PVS1 scheme-1 encoding and the 7-felt VM span (`'PVID_P256_V1'`, digest hi, digest lo, r, s); constructor limbs `[x_lo, x_hi, y_lo, y_hi]` |
+| `p384` | standalone NIST P-384 ECDSA with SHA-384, hedged signing by default, SEC1 keys and IEEE P1363 signatures. Its 192-bit classical security level is specified by [NIST SP 800-186](https://csrc.nist.gov/pubs/sp/800/186/final). Account activation requires a deployed verifier and a protocol-defined encoding. |
 | `falcon` | Falcon-512 (and 1024) sign and verify; hash-to-point over SHAKE256 (Starknet PQ accounts) and BLAKE2s(salt ‖ digest LE ‖ u32 LE counter) (Blakenet); the Perseverance hint format: 60 felts of 29 packed s1 words, 2 salt words and 29 hint words, norm bound 34,034,726; public key as 29 base-q packed felts |
 
 ## 6. Core and SDK capabilities
@@ -480,9 +481,10 @@ The current TypeScript binding targets strict Blakenet. The Starknet provider
 and connected accounts are available in Zig. Falcon-512 signing comes from
 an external signer and the client checks the returned signature. The SLH-DSA
 package starts with FIPS 205, and `-Dslh-dsa=true` enables its workspace tests.
-Local Falcon signing, additional SLH families,
-XMSS, the full feature-flag matrix and the reference benchmarks remain release
-work.
+The initial XMSS package implements XMSS-SHA2_10_256 with durable index
+reservation. `-Dxmss=true` enables its workspace tests. Local Falcon signing,
+additional SLH and XMSS families, the full feature-flag matrix and reference
+benchmarks remain release work.
 
 The migration SDK reads independently recomputable named `slot-map/v2` rows
 and takes the target contract layout and key translations from the caller.

@@ -40,7 +40,7 @@ pub const Key = struct {
     pub fn sign(self: *const Key, io: std.Io, message: u252) !public.Signature {
         var entropy: [32]u8 = undefined;
         defer std.crypto.secureZero(u8, &entropy);
-        io.random(&entropy);
+        try io.randomSecure(&entropy);
         return self.signWithEntropy(message, entropy);
     }
 

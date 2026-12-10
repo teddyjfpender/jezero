@@ -100,6 +100,17 @@ test "P-256 RFC6979 produces both independent signed invoke fixtures byte for by
     }
 }
 
+test "hedged P-256 and Stark signers reject unavailable operating system entropy" {
+    const secret = @as([31]u8, @splat(0)) ++ [1]u8{1};
+    var p256 = try sdk.P256Key.fromSecret(secret);
+    defer p256.deinit();
+    try std.testing.expectError(error.EntropyUnavailable, p256.sign(.failing, @splat(0)));
+
+    var stark = try sdk.StarknetKey.fromSecret(secret);
+    defer stark.deinit();
+    try std.testing.expectError(error.EntropyUnavailable, stark.sign(.failing, 1));
+}
+
 test "wire reproduces Invoke, Declare and DeployAccount role digests with the framing-only fixture" {
     const allocator = std.testing.allocator;
     const fixtures = try std.json.parseFromSlice(std.json.Value, allocator, @embedFile("vectors/perseverance/identifiers.json"), .{});

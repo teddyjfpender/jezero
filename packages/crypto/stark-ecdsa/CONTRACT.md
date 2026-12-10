@@ -15,3 +15,6 @@ candidate and validates the completed signature through the public verification
 implementation. Unusable candidates and a failed signature check return typed
 errors. Side-channel evidence and target limits are recorded with the audit
 commands.
+
+Hedged signing calls the operating system entropy source and propagates entropy
+errors. Host bindings may supply fresh entropy through `signWithEntropy`.

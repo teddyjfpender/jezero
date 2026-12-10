@@ -12,6 +12,7 @@
         .profiles = .{ .path = "../core/profiles" },
         .transactions = .{ .path = "../core/transactions" },
         .accounts = .{ .path = "../core/accounts" },
+        .p384 = .{ .path = "../crypto/p384" },
         .keccak = .{ .path = "../crypto/keccak" },
         .stark_ecdsa = .{ .path = "../crypto/stark-ecdsa" },
         .starknet_hash = .{ .path = "../crypto/starknet-hash" },
