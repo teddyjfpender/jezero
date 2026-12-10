@@ -43,8 +43,9 @@ Authenticate the checkpoint before trusting proven values and nonces. See the
 - The Zig Starknet provider qualified reads, calls, receipt and event
   queries, fee estimation, simulation, V3 account deployment, declaration,
   UDC deployment, and a counter write and revert on stock Starknet Devnet
-  v0.12.0. A Perseverance Starknet node passed compatible RPC reads on
-  versions 0.9.0 and 0.10.2.
+  v0.12.0. A Perseverance Starknet node accepted a V3 STRK transfer over RPC
+  0.10.2 using a Zig SDK transaction and an independent Rust signer. Both
+  RPC versions confirmed the receipt, nonce, event, and balance changes.
 - Strict wallet RPC read-only calls and fee estimation depend on upstream.
   The conformance matrix records remaining release work, including the
   stock strict write gate, additional signers, upgrade, and the wider

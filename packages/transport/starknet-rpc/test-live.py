@@ -47,14 +47,15 @@ def wait_for_local_endpoint(process, log_path, pattern=r"listening on 127\.0\.0\
     raise TimeoutError("temporary devnet did not publish its loopback endpoint")
 
 
-def test_live(signed, local_signed, counter, perseverance_node):
+def test_live(signed, local_signed, counter, perseverance_node, perseverance_signed):
     subprocess.run([DEVNET, "--version"], check=True)
     with tempfile.TemporaryDirectory(prefix="starknet-zig-rpc-") as directory:
         scratch = Path(directory)
         out_dir = scratch / "zig-out"
         subprocess.run([ZIG, "build", "-p", out_dir], cwd=PACKAGE, check=True)
         oracle = scratch / "oracle"
-        if signed:
+        oracle_executable = oracle / "debug/starknet-zig-devnet-sign-oracle"
+        if signed or perseverance_signed:
             subprocess.run(
                 [
                     "cargo", "build", "--locked", "--manifest-path",
@@ -102,7 +103,7 @@ def test_live(signed, local_signed, counter, perseverance_node):
                 if signed:
                     digest = subprocess.check_output([executable, account], text=True).strip()
                     signature = subprocess.check_output(
-                        [oracle / "debug/starknet-zig-devnet-sign-oracle", digest],
+                        [oracle_executable, digest],
                         input=predeployed["private_key"], text=True,
                     ).split()
                 subprocess.run(
@@ -119,7 +120,10 @@ def test_live(signed, local_signed, counter, perseverance_node):
             finally:
                 stop(process)
         if perseverance_node is not None:
-            test_perseverance_node(perseverance_node, scratch, executable)
+            test_perseverance_node(
+                perseverance_node, scratch, executable,
+                oracle_executable if perseverance_signed else None,
+            )
 
 
 def build_counter(scratch):
@@ -149,14 +153,15 @@ def stop(process):
             process.wait(timeout=5)
 
 
-def test_perseverance_node(node, scratch, executable):
+def test_perseverance_node(node, scratch, executable, oracle):
     log_path = scratch / "starknet-node.log"
+    overrides = ["--chain-config-override=block_time=2s"] if oracle is not None else []
     with log_path.open("w") as log:
         process = subprocess.Popen(
             [
                 str(node.resolve()), "--devnet", "--devnet-contracts", "1",
                 "--l1-sync-disabled", "--rpc-port", "0", "--rpc-admin-port", "0",
-                "--base-path", scratch / "perseverance-node",
+                "--base-path", scratch / "perseverance-node", *overrides,
             ],
             cwd=scratch,
             stdout=log,
@@ -166,19 +171,30 @@ def test_perseverance_node(node, scratch, executable):
             base = wait_for_local_endpoint(
                 process, log_path, pattern=r"JSON-RPC[^\n]+127\.0\.0\.1:(\d+)"
             )
-            account = perseverance_account(process, log_path)
-            subprocess.run([executable, "--perseverance", base, account], check=True, timeout=60)
+            fixture = perseverance_account(process, log_path, include_private_key=oracle is not None)
+            account = fixture[0]
+            signature = []
+            if oracle is not None:
+                digest = subprocess.check_output(
+                    [executable, "--perseverance-digest", account], text=True,
+                ).strip()
+                signature = subprocess.check_output(
+                    [oracle, digest], input=fixture[1], text=True,
+                ).split()
+            subprocess.run([executable, "--perseverance", base, account, *signature], check=True, timeout=60)
         finally:
             stop(process)
 
 
-def perseverance_account(process, log_path):
+def perseverance_account(process, log_path, include_private_key):
     deadline = time.monotonic() + 15
     pattern = r"\(#1\) Address: (0x[0-9a-fA-F]{1,64})\b"
+    if include_private_key:
+        pattern += r"\s+Private key: (0x[0-9a-fA-F]{1,64})\b"
     while time.monotonic() < deadline:
         account = re.search(pattern, log_path.read_text())
         if account:
-            return account[1]
+            return account.groups()
         if process.poll() is not None:
             break
         time.sleep(0.05)
@@ -191,5 +207,14 @@ if __name__ == "__main__":
     parser.add_argument("--local-signed", action="store_true", help="also run the opt-in Zig signer and connected-account UDC deployment")
     parser.add_argument("--counter", action="store_true", help="also declare and execute the Scarb-built Starknet counter fixture with the local signer")
     parser.add_argument("--perseverance-node", type=Path, help="also verify 0.9.0 and 0.10.2 on this Starknet node executable")
+    parser.add_argument(
+        "--perseverance-signed", action="store_true",
+        help="also submit and verify a signed V3 STRK transfer on the supplied Starknet node",
+    )
     args = parser.parse_args()
-    test_live(args.signed, args.local_signed or args.counter, args.counter, args.perseverance_node)
+    if args.perseverance_signed and args.perseverance_node is None:
+        parser.error("--perseverance-signed requires --perseverance-node")
+    test_live(
+        args.signed, args.local_signed or args.counter, args.counter,
+        args.perseverance_node, args.perseverance_signed,
+    )
