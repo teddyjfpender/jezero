@@ -47,8 +47,9 @@ Authenticate the checkpoint before trusting proven values and nonces. See the
   0.10.2 using a Zig SDK transaction and an independent Rust signer. Both
   RPC versions confirmed the receipt, nonce, event, and balance changes.
 - The mixed Perseverance PQ devnet accepted a Zig SDK transaction signed by
-  an external Falcon-512 SHAKE signer. The upstream operator also completed
-  its SLH-DSA relay and final account invocation. [Mixed devnet fixture](devnets/perseverance/README.md)
+  an external Falcon-512 SHAKE signer. Jezero also drove the two-part
+  SLH-DSA account Invoke and three-part outside execution flows using an
+  external witness signer. [Mixed devnet fixture](devnets/perseverance/README.md)
 - The standalone P-384 signer uses SHA-384 and is available in Zig and in
   the TypeScript bindings. Its signatures use IEEE P1363 and its public keys
   use SEC1. [P-384 signing](bindings/ts/README.md)

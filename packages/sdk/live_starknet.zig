@@ -8,6 +8,10 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const io = init.io;
     const args = try init.minimal.args.toSlice(init.arena.allocator());
+    if (args.len == 11 and std.mem.eql(u8, args[1], "--perseverance-slh")) {
+        try checkPerseveranceSlh(io, allocator, args[2..]);
+        return;
+    }
     if (args.len == 6 and std.mem.eql(u8, args[1], "--perseverance-falcon")) {
         try checkPerseveranceFalcon(io, allocator, args[2], args[3], args[4], args[5]);
         return;
@@ -270,6 +274,21 @@ const FalconSigner = struct {
         try sz.Falcon.verify(&self.public_key, digest.bytes(), &decoded, .shake256);
         return signature;
     }
+
+    fn checkKey(self: *FalconSigner, provider: *Compat.Provider, address: Compat.Address) !void {
+        const allocator = provider.allocator;
+        const constructor = try self.words(allocator, "constructor", 1 + sz.Falcon.packed_words);
+        defer allocator.free(constructor);
+        var packed_key: sz.Falcon.PackedPolynomial = undefined;
+        for (&packed_key, constructor[1..]) |*word, felt| word.* = felt.bytes();
+        self.public_key = try sz.Falcon.PublicKey.fromPacked(&packed_key);
+        var response = try provider.call(.latest, .{ .to = address, .selector = sz.selector("get_public_key") });
+        defer response.deinit();
+        if (response.value.values.len != constructor.len) return error.WrongFixtureKey;
+        for (response.value.values, constructor) |actual, expected| {
+            if (actual.value != expected.value) return error.WrongFixtureKey;
+        }
+    }
 };
 
 fn checkPerseveranceFalcon(io: std.Io, allocator: std.mem.Allocator, url: []const u8, account_hex: []const u8, executable: []const u8, key_path: []const u8) !void {
@@ -282,15 +301,7 @@ fn checkPerseveranceFalcon(io: std.Io, allocator: std.mem.Allocator, url: []cons
     const expected_class = try Compat.ClassHash.fromHex("0x06a2ec8ea4779cd8b7cb505ea5e7ae585c71a018628218b90c85372f575122ef");
     if (class.felt().value != expected_class.felt().value) return error.ClassHashMismatch;
     var signer: FalconSigner = .{ .io = io, .executable = executable, .key_path = key_path, .public_key = undefined };
-    const constructor = try signer.words(allocator, "constructor", 1 + sz.Falcon.packed_words);
-    defer allocator.free(constructor);
-    var packed_key: sz.Falcon.PackedPolynomial = undefined;
-    for (&packed_key, constructor[1..]) |*word, felt| word.* = felt.bytes();
-    signer.public_key = try sz.Falcon.PublicKey.fromPacked(&packed_key);
-    var public_key = try provider.call(.latest, .{ .to = address, .selector = sz.selector("get_public_key") });
-    defer public_key.deinit();
-    if (public_key.value.values.len != constructor.len) return error.WrongFixtureKey;
-    for (public_key.value.values, constructor) |actual, expected| if (actual.value != expected.value) return error.WrongFixtureKey;
+    try signer.checkKey(&provider, address);
     const from: Compat.ConnectedAccount = .{ .address = address, .provider = &provider, .encoding = .cairo_1, .signer = .{ .context = &signer, .signFn = FalconSigner.sign } };
     const recipient = try Compat.Address.fromFelt(Felt.fromSmall(0x124));
     const token: Compat.Erc20 = .{ .address = try Compat.Address.fromHex("0x4718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d") };
@@ -315,4 +326,117 @@ fn checkPerseveranceFalcon(io: std.Io, allocator: std.mem.Allocator, url: []cons
         if (item.from.felt().value == address.felt().value and item.to.felt().value == recipient.felt().value and item.amount.low == 37 and item.amount.high == 0) break;
     } else return error.ExpectedErc20TransferEvent;
     std.log.info("Mixed devnet Falcon SHAKE class 0x{x} at 0x{x} transferred 37 FRI via SDK Invoke 0x{x}, block {d}", .{ class.felt().value, address.felt().value, tx.transaction_hash.felt().value, receipt.value.block_number orelse return error.MissingBlock });
+}
+
+const SlhWitnessSigner = struct {
+    const Relay = Compat.SlhRelay;
+    io: std.Io,
+    allocator: std.mem.Allocator,
+    executable: []const u8,
+    key_path: []const u8,
+    cut: []const u8,
+
+    const JsonCheckpoint = struct {
+        layer: u32,
+        tree: u64,
+        leaf: u32,
+        node: []const u8,
+
+        fn decode(self: @This()) !Relay.Checkpoint {
+            var node: [16]u8 = undefined;
+            try decodeHex(&node, self.node);
+            return .{ .layer = self.layer, .tree = self.tree, .leaf = self.leaf, .node = node };
+        }
+    };
+
+    fn cutWitness(context: *anyopaque, digest: Relay.ApprovalDigest, key: [32]u8, witness: *Relay.Witness) !bool {
+        const self: *const SlhWitnessSigner = @ptrCast(@alignCast(context));
+        const digest_hex = "0x" ++ std.fmt.bytesToHex(digest.bytes(), .lower);
+        const public_hex = "0x" ++ std.fmt.bytesToHex(key, .lower);
+        const output = try std.process.run(self.allocator, self.io, .{
+            .argv = &.{ self.executable, digest_hex, public_hex, self.key_path, self.cut },
+            .stdout_limit = .limited(32 * 1024),
+            .stderr_limit = .limited(4096),
+        });
+        defer self.allocator.free(output.stdout);
+        defer self.allocator.free(output.stderr);
+        if (output.term != .exited or output.term.exited != 0) {
+            std.log.err("SLH witness signer failed: {s}", .{output.stderr});
+            return error.ExternalSignerFailed;
+        }
+        const JsonWitness = struct {
+            signature: []const u8,
+            first_cut: JsonCheckpoint,
+            second_cut: ?JsonCheckpoint,
+            sha256_blocks: [3]u16,
+        };
+        var parsed = try std.json.parseFromSlice(?JsonWitness, self.allocator, output.stdout, .{});
+        defer parsed.deinit();
+        const value = parsed.value orelse return false;
+        try decodeHex(&witness.signature, value.signature);
+        witness.first_cut = try value.first_cut.decode();
+        witness.second_cut = if (value.second_cut) |second| try second.decode() else null;
+        witness.sha256_blocks = value.sha256_blocks;
+        return true;
+    }
+
+    fn decodeHex(buffer: []u8, hex: []const u8) !void {
+        if (hex.len != 2 + buffer.len * 2 or !std.mem.startsWith(u8, hex, "0x")) return error.InvalidWitnessHex;
+        _ = try std.fmt.hexToBytes(buffer, hex[2..]);
+    }
+};
+
+fn checkPerseveranceSlh(io: std.Io, allocator: std.mem.Allocator, args: []const []const u8) !void {
+    const Relay = Compat.SlhRelay;
+    var http = try sz.Http.init(io, allocator, args[0]);
+    defer http.deinit();
+    var provider = try Compat.Provider.open(allocator, http.transport());
+    defer provider.deinit();
+    const account = try Compat.Address.fromHex(args[1]);
+    var slh: SlhWitnessSigner = .{ .io = io, .allocator = allocator, .executable = args[2], .key_path = args[3], .cut = args[8] };
+    const address = try Compat.Address.fromHex(args[4]);
+    var falcon: FalconSigner = .{ .io = io, .executable = args[5], .key_path = args[6], .public_key = undefined };
+    try falcon.checkKey(&provider, address);
+    const relayer: Compat.ConnectedAccount = .{ .address = address, .provider = &provider, .encoding = .cairo_1, .signer = .{ .context = &falcon, .signFn = FalconSigner.sign } };
+    const form = std.meta.stringToEnum(Relay.Form, args[7]) orelse return error.InvalidRelayForm;
+    const recipient = try Compat.Address.fromFelt(Felt.fromSmall(0x124));
+    const token: Compat.Erc20 = .{ .address = try Compat.Address.fromHex("0x4718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d") };
+    const amount = 41;
+    const prior = try token.balanceOf(&provider, recipient, .latest);
+    const sender_before = try token.balanceOf(&provider, account, .latest);
+    const relayer_before = try token.balanceOf(&provider, address, .latest);
+    const nonce_before = try provider.getNonce(.latest, account);
+    var progress: Relay.Progress = .{};
+    const result = Relay.execute(io, account, relayer, .{ .context = &slh, .witnessFn = SlhWitnessSigner.cutWitness }, &.{.{
+        .to = token.address,
+        .selector = sz.selector("transfer"),
+        .calldata = &.{ recipient.felt(), Felt.fromSmall(amount), .zero },
+    }}, .{ .form = form, .pq_only = true, .wait = .{ .max_polls = 12 } }, &progress) catch |err| {
+        for (progress.attempted()) |stage| std.log.err("SLH relay stage {s} {s} 0x{x}", .{ @tagName(stage.kind), @tagName(stage.state), stage.transaction_hash.felt().value });
+        return report(&provider, err);
+    };
+    var account_fee: u128 = 0;
+    var relayer_fees: u128 = 0;
+    var last_block: u64 = 0;
+    for (progress.attempted()) |stage| {
+        const block = stage.block_number orelse return error.MissingBlock;
+        if (stage.state != .succeeded or block <= last_block) return error.WrongRelayStageOrder;
+        last_block = block;
+        var receipt = try provider.getReceipt(stage.transaction_hash);
+        defer receipt.deinit();
+        const fee = std.math.cast(u128, receipt.value.actual_fee.amount.value) orelse return error.WrongSlhFee;
+        if (receipt.value.actual_fee.unit != .FRI) return error.WrongSlhFee;
+        if (stage.kind == .account_invoke) account_fee += fee else relayer_fees += fee;
+        std.log.info("SDK SLH {s} 0x{x} block {d}", .{ @tagName(stage.kind), stage.transaction_hash.felt().value, block });
+    }
+    const current = try token.balanceOf(&provider, recipient, .latest);
+    const sender_after = try token.balanceOf(&provider, account, .latest);
+    const relayer_after = try token.balanceOf(&provider, address, .latest);
+    const expected_nonce = nonce_before.felt().value + @intFromBool(form == .transaction);
+    if (current.low != prior.low + amount or current.high != prior.high or
+        sender_after.low != sender_before.low - result.refund_paid - amount - account_fee or sender_after.high != sender_before.high or
+        relayer_after.low != relayer_before.low + result.refund_paid - relayer_fees or relayer_after.high != relayer_before.high or
+        result.refund_paid != Relay.refund_fri or (try provider.getNonce(.latest, account)).felt().value != expected_nonce)
+        return error.WrongSlhBalances;
+    std.log.info("SDK SLH {s} verified 41 FRI transfer 0x{x} and exact 1 STRK refund", .{ @tagName(form), result.transaction_hash.felt().value });
 }

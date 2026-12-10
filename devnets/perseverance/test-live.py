@@ -52,7 +52,7 @@ def verified_bundle(directory, manifest):
     return binaries
 
 
-def build_signer(source, scratch):
+def build_signers(source, scratch, with_slh):
     archive = subprocess.check_output(["git", "-C", source, "archive", SOURCE_COMMIT, SIGNER])
     with tarfile.open(fileobj=io.BytesIO(archive)) as tree:
         tree.extractall(scratch, filter="data")
@@ -60,17 +60,28 @@ def build_signer(source, scratch):
     examples = signer / "examples"
     examples.mkdir(exist_ok=True)
     shutil.copyfile(FIXTURE / "falcon-signature.rs", examples / "zig_falcon_signature.rs")
+    targets = ["--example", "zig_falcon_signature"]
+    if with_slh:
+        shutil.copyfile(FIXTURE / "slh-witness.rs", examples / "zig_slh_witness.rs")
+        targets.extend(["--example", "zig_slh_witness"])
     out = scratch / "rust-out"
     subprocess.run(
         ["cargo", "+1.96.1", "build", "--locked", "--offline", "--manifest-path", signer / "Cargo.toml",
-         "--target-dir", out, "--example", "zig_falcon_signature"],
+         "--target-dir", out, *targets],
         check=True,
     )
-    return out / "debug/examples/zig_falcon_signature"
+    return out / "debug/examples"
+
+
+def fixture_key(run, filename):
+    key = Path(filename).resolve(strict=True)
+    if not key.is_relative_to(run.resolve()) or key.stat().st_mode & 0o777 != 0o600:
+        raise RuntimeError("key file is outside this fixture or lacks mode 0600")
+    return key
 
 
 def test_mixed(args, scratch, run, node, genesis):
-    signer = build_signer(args.perseverance_source, scratch)
+    signers = build_signers(args.perseverance_source, scratch, args.slh_sdk)
     zig_out = scratch / "zig-out"
     subprocess.run(
         [os.environ.get("ZIG", "zig"), "build", "live-starknet", "-p", zig_out],
@@ -89,17 +100,25 @@ def test_mixed(args, scratch, run, node, genesis):
             manifest["relayer"]["scheme"] != "falcon-512-shake" or
             int(falcon["class_hash"], 16) != FALCON_CLASS or int(slh["class_hash"], 16) != SLH_CLASS):
         raise RuntimeError("operator returned an unexpected mixed PQ manifest")
-    key = Path(falcon["key_file"]).resolve(strict=True)
-    if not key.is_relative_to(run.resolve()) or key.stat().st_mode & 0o777 != 0o600:
-        raise RuntimeError("Falcon key is outside this fixture or lacks mode 0600")
+    key = fixture_key(run, falcon["key_file"])
     url = manifest["validators"][0]["rpc"]
     if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+", url):
         raise RuntimeError("mixed devnet left loopback")
+    sdk = zig_out / "bin/starknet-account-live"
+    url += "/rpc/v0_10"
     subprocess.run(
-        [zig_out / "bin/starknet-account-live", "--perseverance-falcon",
-         url + "/rpc/v0_10", falcon["address"], signer, key],
+        [sdk, "--perseverance-falcon", url, falcon["address"], signers / "zig_falcon_signature", key],
         check=True, timeout=60,
     )
+    if args.slh_sdk:
+        slh_key = fixture_key(run, slh["key_file"])
+        relayer_key = fixture_key(run, run / "config/net/accounts/relayer")
+        for form, cut in [("transaction", "auto"), ("outside", "three")]:
+            subprocess.run(
+                [sdk, "--perseverance-slh", url, slh["address"], signers / "zig_slh_witness", slh_key,
+                 manifest["relayer"]["address"], signers / "zig_falcon_signature", relayer_key, form, cut],
+                check=True, timeout=90,
+            )
     if args.slh_reference:
         operator_slh_reference(args, run, slh["index"])
 
@@ -127,6 +146,7 @@ def main():
     parser.add_argument("--dev-bundle", type=Path, required=True, help="directory containing the dev-profile node and genesis binaries")
     parser.add_argument("--bundle-manifest", type=Path, help="SHA256 manifest, defaults to SHA256SUMS in the bundle")
     parser.add_argument("--operator", type=Path, required=True, help="compatible Perseverance operator CLI")
+    parser.add_argument("--slh-sdk", action="store_true", help="also run SDK-owned SLH transaction and outside relays")
     parser.add_argument("--slh-reference", action="store_true", help="also run the operator's external SLH relay workflow")
     parser.add_argument("--wallet", type=Path, help="network-wallet binary for --slh-reference")
     args = parser.parse_args()

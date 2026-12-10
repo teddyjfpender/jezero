@@ -22,6 +22,8 @@ The verified Apple Silicon bundle used these pins:
 
 The verified Falcon account used class `0x06a2ec8ea4779cd8b7cb505ea5e7ae585c71a018628218b90c85372f575122ef` and accepted Invoke `0x2bacdd7c90c68c8c6e8caddd5478717462948e63227bb1f2ec4aed01af49c70`.
 
-Add `--slh-reference --wallet /path/to/network-wallet` to exercise the upstream operator's SLH relay after the Zig SDK Falcon transfer. This checks the operator's successful relay part receipts and the final account Invoke, with a 1 STRK refund. The operator and its wallet prepare and submit the SLH approval transactions.
+Add `--slh-sdk` to exercise the SDK-owned SLH-DSA relay. The Rust witness process signs and checks the message and computes the cut checkpoints. The SDK owns the expiry, tip, refund, Cairo calldata, and transaction preparation and submission. The fixture runs the transaction form and the outside form with a forced three-part cut. Both paths verify a 41 FRI transfer and the exact 1 STRK refund and receipt fees.
+
+Add `--slh-reference --wallet /path/to/network-wallet` to exercise the upstream operator's separate SLH relay. This checks the operator's successful relay part receipts and the final account Invoke, with a 1 STRK refund. The operator and its wallet prepare and submit those SLH approval transactions.
 
 The standalone devnet checks remain available separately in the [Starknet RPC live harness](../../packages/transport/starknet-rpc/README.md).

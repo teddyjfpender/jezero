@@ -10,6 +10,10 @@ explicit nonce.
 
 Network selection takes an explicit Starknet or Blakenet profile. Identifiers, account signers and signed records stay associated with their selected profile. A caller can use a provider directly for read-only work and for submitting previously signed transactions.
 
+`Network(profiles.perseverance_devnet).SlhRelay` prepares the transaction and outside forms for the pinned SLH-DSA-SHA2-128s account class. Its witness signer receives a profile-branded approval digest and the account's public key. The signer is responsible for verifying the signature and computing its cut checkpoints and SHA-256 counts. The SDK checks the cut shape, builds and signs all transaction envelopes, then waits for each successful relayer receipt before submitting the next stage.
+
+Keep the `SlhRelay.Progress` passed to `execute` if a call fails. It contains the expiry and the expected transaction hash of each attempted stage. A stage recorded as `attempted` can have reached the node if a transport failure hid the response. Resolve ambiguous hashes with the provider's transaction status and receipt methods before starting a new relay. A progress record with attempted stages cannot be reused to submit. Start with a fresh progress record only after reconciling those hashes and the account and relayer nonces. The transaction form reuses a still-valid approval and skips previously expired approval hashes by increasing the tip within the upstream retry range.
+
 Slot migration checks the selector names and the original slot for named `slot-map/v2` paths and ByteArray words. The caller supplies the target layout, translates typed keys and values, and verifies the row's membership in the upstream manifest. Unsupported derivations, mismatched source slots and invalid destination keys fail before returning a pair.
 
 The package has version 0.0.0 and its public API may change before the first release.

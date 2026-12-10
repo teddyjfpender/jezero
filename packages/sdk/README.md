@@ -20,6 +20,8 @@ defer receipt.deinit();
 
 Choose the connected Starknet account's Cairo 0 or Cairo 1 calldata layout to match its deployed account class. The signer callback receives a branded SNIP-8 digest and returns a signature allocated with the allocator given to it. The provider can also submit an offline signed envelope directly.
 
+`Network(profiles.perseverance_devnet).SlhRelay` prepares and executes the two relay forms for the pinned SLH-DSA account. Supply an SLH witness signer and a connected relayer. The SDK constructs the signed approval message and Cairo calldata, checks balances and simulation, and submits each stage in order. Keep `SlhRelay.Progress` to recover the expiry and transaction hashes after a partial failure. See the [mixed Perseverance fixture](../../devnets/perseverance/README.md).
+
 `Net.ConnectedAccount.LocalStark` adapts an explicitly supplied `StarknetKey` to the signer callback. Keep the key and adapter alive while the connected account uses them and call `key.deinit()` when finished.
 
 Use `account.declare` with a `ParsedSierra` class and the compiled class hash for the network. Use `account.deploy` with an explicit UDC to deploy a declared contract, or `account.deployAccount` after funding the derived account address. `Net.Erc20` also provides typed balance reads and Transfer decoding from receipts.

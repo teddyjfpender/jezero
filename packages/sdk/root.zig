@@ -32,6 +32,7 @@ fn StarknetNetwork(comptime profile: profiles.Starknet) type {
         pub const ParsedSierra = Rpc.ParsedSierra;
         pub const ParsedCasm = Rpc.ParsedCasm;
         pub const Erc20 = @import("erc20.zig").Contract(profile);
+        pub const SlhRelay = @import("slh_relay.zig").Relay(profile);
         pub const ConnectedAccount = @import("starknet_account.zig").Account(profile);
         pub const Address = Id.Address;
         pub const StorageKey = Id.StorageKey;
@@ -95,4 +96,5 @@ pub const SlotMap = @import("slot_map.zig").SlotMap;
 test {
     _ = @import("starknet_account.zig");
     _ = @import("erc20.zig");
+    _ = @import("slh_relay.zig");
 }

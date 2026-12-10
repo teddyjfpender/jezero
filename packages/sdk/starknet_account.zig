@@ -70,7 +70,7 @@ pub fn Account(comptime profile: profiles.Starknet) type {
                 .sender_address = self.address,
                 .calldata = calldata,
             };
-            const signature = try self.sign(invoke.digest());
+            const signature = try self.signDigest(invoke.digest());
             defer allocator.free(signature);
             var signed = try invoke.signed(allocator, signature);
             defer signed.deinit();
@@ -106,7 +106,7 @@ pub fn Account(comptime profile: profiles.Starknet) type {
                 .class_hash = class_hash,
                 .compiled_class_hash = compiled,
             };
-            const signature = try self.sign(transaction.digest());
+            const signature = try self.signDigest(transaction.digest());
             defer allocator.free(signature);
             var signed = try transaction.signed(allocator, signature, class);
             defer signed.deinit();
@@ -153,7 +153,7 @@ pub fn Account(comptime profile: profiles.Starknet) type {
             if (transaction.address().felt().value != self.address.felt().value)
                 return error.DeployAccountAddressMismatch;
             const allocator = self.provider.allocator;
-            const signature = try self.sign(transaction.digest());
+            const signature = try self.signDigest(transaction.digest());
             defer allocator.free(signature);
             var signed = try transaction.signed(allocator, signature);
             defer signed.deinit();
@@ -174,7 +174,8 @@ pub fn Account(comptime profile: profiles.Starknet) type {
             };
         }
 
-        fn sign(self: Self, hash: Net.TransactionHash) ![]const Felt {
+        /// Sign a profile-branded digest. The caller owns the signature using the provider allocator.
+        pub fn signDigest(self: Self, hash: Net.TransactionHash) ![]const Felt {
             const allocator = self.provider.allocator;
             const signature = try self.signer.signFn(self.signer.context, allocator, hash);
             errdefer allocator.free(signature);

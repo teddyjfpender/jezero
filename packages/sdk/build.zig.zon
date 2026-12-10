@@ -3,7 +3,7 @@
     .version = "0.0.0",
     .fingerprint = 0x913ef92c28f9a28b,
     .minimum_zig_version = "0.17.1",
-    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "connected_account.zig", "starknet_account.zig", "live_starknet.zig", "erc20.zig", "slot_map.zig", "README.md", "CONTRACT.md" },
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "connected_account.zig", "starknet_account.zig", "live_starknet.zig", "erc20.zig", "slh_relay.zig", "slot_map.zig", "README.md", "CONTRACT.md" },
     .dependencies = .{
         .calldata_abi = .{ .path = "../core/abi" },
         .state_proof = .{ .path = "../core/state-proof" },
