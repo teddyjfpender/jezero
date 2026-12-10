@@ -2,6 +2,15 @@ const std = @import("std");
 const Felt = @import("primitives").Felt;
 const Allocator = std.mem.Allocator;
 
+const executable = @import("executable.zig");
+pub const ExecutableError = executable.Error;
+pub const ExecutableImage = executable.Image;
+pub const checkExecutable = executable.check;
+
+test {
+    _ = executable;
+}
+
 pub const Limits = struct {
     class_bytes: usize,
     sierra_words: usize,

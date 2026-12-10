@@ -18,4 +18,10 @@ Slot migration checks the selector names and the original slot for named `slot-m
 
 `migrateErc20` consumes the exact `blake-migration/scan-input/v1` bytes and a decompressed selection of `slot-map/v2` JSONL rows. The caller authenticates the digests independently. The SDK requires a complete match to the scan's recorded cells at the pinned block and checks each source slot, every `u256` limb, named felt252 text, recorded nonzero balances, and total supply. The supported layout is an 18-decimal OZ ERC20 with felt252 name and symbol at source and native Cairo ByteArray fields at destination. Address translation is an explicit caller policy. The result is an off-chain batch of target cells for the supplied contract, with links to the source cells and provenance.
 
+`checkExecutable` reports image eligibility and the selected offset of a
+declared strict Blakenet call. `ExecutableError` identifies failed structural
+checks, and `ExecutableImage` records the selected offset, word count and
+presence of syscall hints. Declaration, transaction composition and
+submission continue through their existing APIs. See the [admission contract](../core/admission/CONTRACT.md).
+
 The package has version 0.0.0 and its public API may change before the first release.

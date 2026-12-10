@@ -38,4 +38,18 @@ For strict Blakenet, `try account.optionsAt(checkpoint, bounds, tip)` verifies
 the deployed sender's nonce and produces options for `execute`, `declare`, or
 `deploy` with the head pinned. Pass an independently authenticated checkpoint.
 
+Before a strict Blakenet declared call, you can check the contract's executable
+and chosen selector against the pinned verifier's class image format.
+
+```zig
+const artifacts = try provider.getClassAt(head, checkpoint, contract_address, 4 * 1024 * 1024);
+defer artifacts.deinit(allocator);
+_ = try sz.checkExecutable(allocator, artifacts.casm, sz.selector("write_read"));
+```
+
+Run this optional check on local compiler-exact CASM or on authenticated bytes
+from the provider. It reports typed errors such as `CasmTextBound` and
+`UnsupportedHintOperand` before you submit the call. Declaration admission
+uses `checkClass`. The validator still checks call execution and the proof.
+
 Build and run package tests with `zig build test` from this directory using Zig 0.17.1. The workspace conformance tests run with `scripts/check` at the repository root. See [CONTRACT.md](CONTRACT.md) for the API boundary.

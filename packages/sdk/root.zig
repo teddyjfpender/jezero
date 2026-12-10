@@ -83,6 +83,9 @@ pub const Http = @import("jsonrpc").Http;
 pub const Transport = @import("jsonrpc").Transport;
 pub const AdmissionLimits = @import("admission").Limits;
 pub const checkClass = @import("admission").check;
+pub const ExecutableError = @import("admission").ExecutableError;
+pub const ExecutableImage = @import("admission").ExecutableImage;
+pub const checkExecutable = @import("admission").checkExecutable;
 
 pub const RuntimeWire = transactions.RuntimeWire;
 

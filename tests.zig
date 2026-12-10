@@ -389,6 +389,10 @@ test "both strict counter artifacts pass preflight and use the Zig-derived count
         const sierra = @embedFile(prefix ++ ".json");
         const casm = @embedFile(prefix ++ ".casm");
         try sdk.checkClass(std.testing.allocator, sierra, casm, limits);
+        const executable: sdk.ExecutableImage = try sdk.checkExecutable(std.testing.allocator, casm, sdk.selector("write_read"));
+        try std.testing.expect(executable.entry_offset < executable.bytecode_words);
+        try std.testing.expect(executable.has_syscall_hints);
+        try std.testing.expectError(error.MissingEntrypoint, sdk.checkExecutable(std.testing.allocator, casm, sdk.selector("missing")));
         const slot = std.fmt.bytesToHex(Net.slot("Counter.value", &.{}).bytes, .lower);
         try std.testing.expect(std.mem.indexOf(u8, contract_source, &slot) != null);
     }
