@@ -20,3 +20,10 @@ Point `PERSEVERANCE_CASM_EXPORTER` at the executable when running
 `contracts/check`. The gate then compares current compiler output directly
 with the committed CASM. Pass `--refresh` when intentionally updating the
 fixture artifacts and their checksums.
+
+`storage_maps` exercises a felt key, a nested felt key pair and a `ByteArray`
+key. The text map uses a key wrapper whose Pedersen path includes the full
+Cairo `ByteArray` serialization. The live SDK harness writes six independent
+entries and compares every getter with a raw read from the SDK-derived slot.
+`contracts/check` builds the map contract with Scarb. The live harness builds
+its declaration artifacts in its own temporary directory.

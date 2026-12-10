@@ -26,6 +26,7 @@ This matrix records the highest verification level reached for each operation.
 | Authenticate Sierra and CASM starting from a contract address | unverified | unverified | scratch with class and storage witnesses | scratch with class and storage witnesses |
 | Deploy a contract through its factory | live OZ UDC | live genesis UDC | scratch | scratch |
 | Invoke a declared storage contract and observe rollback | live counter, event, call and storage | live counter, event, call and storage | scratch | scratch |
+| Write single, nested and ByteArray maps and verify SDK-derived slots | live six slots and typed getters | live six slots and typed getters | unverified | unverified |
 | Invoke a map with a dynamically derived PVID slot | unverified | unverified | scratch invoke rejected by CASM size and hint limits | scratch invoke rejected by CASM size limit |
 | Read-only call and fee estimation | live | read-only live | RPC unavailable | RPC unavailable |
 | Read transaction receipts | live | live on RPC 0.9.0 and 0.10.2 | scratch | scratch |

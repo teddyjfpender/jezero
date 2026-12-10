@@ -15,8 +15,8 @@ if [ "$version" != "$expected" ]; then
 fi
 "$SCARB" --offline fmt --check
 for layout in starknet blake2s blake3; do
-    "$SCARB" --offline test --features "$layout"
-    "$SCARB" --offline build --features "$layout"
+    "$SCARB" --offline test --package sdk_counter --features "$layout"
+    "$SCARB" --offline build --package sdk_counter --features "$layout"
     candidate="target/counter-${layout}.json"
     jq -c 'del(.sierra_program_debug_info) | .abi |= tojson' \
         target/dev/sdk_counter_Counter.contract_class.json > "$candidate"
@@ -33,6 +33,7 @@ for layout in starknet blake2s blake3; do
         esac
     fi
 done
+"$SCARB" --offline build --package sdk_storage_maps
 python3 - "${1:-}" <<'PY'
 import hashlib
 from pathlib import Path

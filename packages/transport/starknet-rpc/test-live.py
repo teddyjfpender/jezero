@@ -47,7 +47,7 @@ def wait_for_local_endpoint(process, log_path, pattern=r"listening on 127\.0\.0\
     raise TimeoutError("temporary devnet did not publish its loopback endpoint")
 
 
-def test_live(signed, local_signed, counter, perseverance_node, perseverance_signed, perseverance_counter):
+def test_live(args):
     subprocess.run([DEVNET, "--version"], check=True)
     with tempfile.TemporaryDirectory(prefix="starknet-zig-rpc-") as directory:
         scratch = Path(directory)
@@ -55,7 +55,7 @@ def test_live(signed, local_signed, counter, perseverance_node, perseverance_sig
         subprocess.run([ZIG, "build", "-p", out_dir], cwd=PACKAGE, check=True)
         oracle = scratch / "oracle"
         oracle_executable = oracle / "debug/starknet-zig-devnet-sign-oracle"
-        if signed or perseverance_signed:
+        if args.signed or args.perseverance_signed:
             subprocess.run(
                 [
                     "cargo", "build", "--locked", "--manifest-path",
@@ -65,15 +65,13 @@ def test_live(signed, local_signed, counter, perseverance_node, perseverance_sig
             )
         executable = out_dir / "bin/starknet-rpc-live"
         local_executable = out_dir / "bin/starknet-account-live"
-        artifacts = []
-        if local_signed or perseverance_counter:
+        if args.local_signed or args.counter or args.maps or args.perseverance_counter or args.perseverance_maps:
             subprocess.run(
                 [ZIG, "build", "live-starknet", "-p", out_dir],
                 cwd=PACKAGE.parents[1] / "sdk",
                 check=True,
             )
-        if counter or perseverance_counter:
-            artifacts = build_counter(scratch)
+        artifacts = build_contracts(scratch, args.counter or args.perseverance_counter, args.maps or args.perseverance_maps)
         log_path = scratch / "devnet.log"
         with log_path.open("w") as log:
             process = subprocess.Popen(
@@ -100,7 +98,7 @@ def test_live(signed, local_signed, counter, perseverance_node, perseverance_sig
                     {"contract_address": account, "key": "0x0", "block_id": "latest"},
                 )
                 signature = []
-                if signed:
+                if args.signed:
                     digest = subprocess.check_output([executable, account], text=True).strip()
                     signature = subprocess.check_output(
                         [oracle_executable, digest],
@@ -112,37 +110,53 @@ def test_live(signed, local_signed, counter, perseverance_node, perseverance_sig
                     check=True,
                     timeout=60,
                 )
-                if local_signed:
-                    stock_artifacts = artifacts if counter else []
+                if args.local_signed or args.counter:
+                    stock_artifacts = artifacts["counter"] if args.counter else []
                     subprocess.run(
                         [local_executable, rpc_url, account, predeployed["public_key"], *stock_artifacts],
                         input=predeployed["private_key"], text=True, check=True, timeout=60,
                     )
+                if args.maps:
+                    subprocess.run(
+                        [local_executable, "--maps", rpc_url, account, predeployed["public_key"], *artifacts["maps"]],
+                        input=predeployed["private_key"], text=True, check=True, timeout=60,
+                    )
             finally:
                 stop(process)
-        if perseverance_node is not None:
+        if args.perseverance_node is not None:
+            fixtures = {}
+            if args.perseverance_counter:
+                fixtures["--perseverance"] = artifacts["counter"]
+            if args.perseverance_maps:
+                fixtures["--perseverance-maps"] = artifacts["maps"]
             test_perseverance_node(
-                perseverance_node, scratch, executable,
-                oracle_executable if perseverance_signed else None,
-                (local_executable, artifacts) if perseverance_counter else None,
+                args.perseverance_node, scratch, executable,
+                oracle_executable if args.perseverance_signed else None,
+                local_executable, fixtures,
             )
 
 
-def build_counter(scratch):
+def build_contracts(scratch, counter, maps):
+    if not (counter or maps):
+        return {}
     source = PACKAGE.parents[2] / "contracts"
-    counter = scratch / "contracts"
-    counter.mkdir()
+    contracts = scratch / "contracts"
+    contracts.mkdir()
     for name in ("Scarb.toml", "Scarb.lock", ".tool-versions"):
-        shutil.copyfile(source / name, counter / name)
-    shutil.copytree(source / "counter", counter / "counter")
-    subprocess.run(
-        [os.environ.get("SCARB", "scarb"), "--offline", "build", "--features", "starknet"],
-        cwd=counter, check=True,
-    )
-    return [
-        counter / "target/dev/sdk_counter_Counter.contract_class.json",
-        counter / "target/dev/sdk_counter_Counter.compiled_contract_class.json",
-    ]
+        shutil.copyfile(source / name, contracts / name)
+    for member in ("counter", "storage_maps"):
+        shutil.copytree(source / member, contracts / member)
+    scarb = os.environ.get("SCARB", "scarb")
+    artifacts = {}
+    for enabled, name, package, contract, features in (
+        (counter, "counter", "sdk_counter", "Counter", ["--features", "starknet"]),
+        (maps, "maps", "sdk_storage_maps", "StorageMaps", []),
+    ):
+        if enabled:
+            subprocess.run([scarb, "--offline", "build", "--package", package, *features], cwd=contracts, check=True)
+            prefix = contracts / "target/dev" / f"{package}_{contract}"
+            artifacts[name] = [prefix.with_suffix(".contract_class.json"), prefix.with_suffix(".compiled_contract_class.json")]
+    return artifacts
 
 
 def stop(process):
@@ -155,9 +169,9 @@ def stop(process):
             process.wait(timeout=5)
 
 
-def test_perseverance_node(node, scratch, executable, oracle, counter):
+def test_perseverance_node(node, scratch, executable, oracle, local_executable, fixtures):
     log_path = scratch / "starknet-node.log"
-    signed = oracle is not None or counter is not None
+    signed = oracle is not None or bool(fixtures)
     overrides = ["--chain-config-override=block_time=2s"] if signed else []
     with log_path.open("w") as log:
         process = subprocess.Popen(
@@ -185,10 +199,9 @@ def test_perseverance_node(node, scratch, executable, oracle, counter):
                     [oracle, digest], input=fixture[1], text=True,
                 ).split()
             subprocess.run([executable, "--perseverance", base, account, *signature], check=True, timeout=60)
-            if counter is not None:
-                sdk, artifacts = counter
+            for option, artifacts in fixtures.items():
                 subprocess.run(
-                    [sdk, "--perseverance", base + "/rpc/v0_10", account, *artifacts],
+                    [local_executable, option, base + "/rpc/v0_10", account, *artifacts],
                     input=fixture[1], text=True, check=True, timeout=60,
                 )
         finally:
@@ -215,6 +228,7 @@ if __name__ == "__main__":
     parser.add_argument("--signed", action="store_true", help="also submit a V3 Invoke signed by the test-only oracle")
     parser.add_argument("--local-signed", action="store_true", help="also run the opt-in Zig signer and connected-account UDC deployment")
     parser.add_argument("--counter", action="store_true", help="also declare and execute the Scarb-built Starknet counter fixture with the local signer")
+    parser.add_argument("--maps", action="store_true", help="also declare and exercise the Starknet storage maps with the local signer")
     parser.add_argument("--perseverance-node", type=Path, help="also verify 0.9.0 and 0.10.2 on this Starknet node executable")
     parser.add_argument(
         "--perseverance-signed", action="store_true",
@@ -224,10 +238,8 @@ if __name__ == "__main__":
         "--perseverance-counter", action="store_true",
         help="also declare and exercise the Scarb counter on the supplied Starknet node",
     )
+    parser.add_argument("--perseverance-maps", action="store_true", help="also exercise the storage maps on the supplied Starknet node")
     args = parser.parse_args()
-    if (args.perseverance_signed or args.perseverance_counter) and args.perseverance_node is None:
+    if (args.perseverance_signed or args.perseverance_counter or args.perseverance_maps) and args.perseverance_node is None:
         parser.error("Perseverance write tests require --perseverance-node")
-    test_live(
-        args.signed, args.local_signed or args.counter, args.counter,
-        args.perseverance_node, args.perseverance_signed, args.perseverance_counter,
-    )
+    test_live(args)

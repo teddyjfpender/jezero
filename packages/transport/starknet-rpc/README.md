@@ -35,3 +35,14 @@ Pass `--perseverance-node /path/to/starknet-node` to boot the supplied node in s
 Add `--perseverance-signed` to submit a V3 Invoke that transfers 37 FRI from the disposable devnet account over RPC 0.10.2. The runner sets a two-second block interval and uses the locked test oracle via stdin. It checks the accepted status and receipt, archived block, fee, nonce, STRK Transfer event and storage balances over both RPC releases. The live test exercises the standalone Stark ECDSA account. Perseverance PQ accounts use a separate admission path.
 
 Add `--perseverance-counter` to use the SDK's opt-in Stark signer and the Scarb artifacts on that node. The runner uses BLAKE2s V2 for the CASM hash, declares the Sierra class over RPC 0.10.2 and deploys through the genesis UDC's `deployContract` entry point. It verifies the deployed class, increment event and state after a reverted write. The counter flow can run alongside `--perseverance-signed` and the stock `--counter` test.
+
+Use `--maps` on Starknet Devnet and `--perseverance-maps` on the compatible
+Perseverance node. The runner deploys the same fixture to each selected chain,
+encodes six writes from the Sierra ABI, derives the raw storage slots, and
+checks both `starknet_getStorageAt` and the contract getters. The text cases
+cover an exact 31-byte word and a full word followed by pending bytes.
+
+```sh
+python3 -B packages/transport/starknet-rpc/test-live.py --maps \
+  --perseverance-node /path/to/starknet-node --perseverance-maps
+```

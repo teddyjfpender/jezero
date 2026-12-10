@@ -1,2 +1,2 @@
 [workspace]
-members = ["counter"]
+members = ["counter", "storage_maps"]

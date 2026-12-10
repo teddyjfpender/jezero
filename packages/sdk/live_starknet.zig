@@ -3,6 +3,7 @@ const sz = @import("root.zig");
 const Net = sz.Network(sz.profiles.starknet_devnet);
 const Compat = sz.Network(sz.profiles.perseverance_devnet);
 const Felt = sz.Felt;
+const Fixture = enum { account, counter, maps };
 
 pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
@@ -17,11 +18,19 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
     if (args.len == 6 and std.mem.eql(u8, args[1], "--perseverance")) {
-        try checkPerseveranceCounter(io, allocator, args[2], args[3], args[4], args[5]);
+        try checkPerseveranceContract(io, allocator, args[2..], .counter);
+        return;
+    }
+    if (args.len == 6 and std.mem.eql(u8, args[1], "--perseverance-maps")) {
+        try checkPerseveranceContract(io, allocator, args[2..], .maps);
+        return;
+    }
+    if (args.len == 7 and std.mem.eql(u8, args[1], "--maps")) {
+        try checkStock(io, allocator, args[2..], .maps);
         return;
     }
     if (args.len != 4 and args.len != 6) return error.ExpectedUrlAddressAndPublicKey;
-    try checkStock(io, allocator, args[1..]);
+    try checkStock(io, allocator, args[1..], if (args.len == 6) .counter else .account);
 }
 
 fn fixtureKey(io: std.Io, allocator: std.mem.Allocator) !sz.StarknetKey {
@@ -36,7 +45,7 @@ fn fixtureKey(io: std.Io, allocator: std.mem.Allocator) !sz.StarknetKey {
     return sz.StarknetKey.fromSecret((try Felt.fromHex(std.mem.trim(u8, secret, "\r\n"))).bytes());
 }
 
-fn checkStock(io: std.Io, allocator: std.mem.Allocator, args: []const []const u8) !void {
+fn checkStock(io: std.Io, allocator: std.mem.Allocator, args: []const []const u8, fixture: Fixture) !void {
     const address = try Net.Address.fromHex(args[1]);
     const public_key = try Felt.fromHex(args[2]);
     var key = try fixtureKey(io, allocator);
@@ -54,15 +63,15 @@ fn checkStock(io: std.Io, allocator: std.mem.Allocator, args: []const []const u8
         .encoding = .cairo_1,
         .signer = signer.signer(),
     };
-    try checkAccount(io, account, public_key);
-    if (args.len == 5) try checkCounter(Net, io, account, Net.ConnectedAccount.udc_modern, args[3], args[4]);
+    if (fixture != .maps) try checkAccount(io, account, public_key);
+    if (fixture != .account) try checkContract(Net, io, account, Net.ConnectedAccount.udc_modern, args[3], args[4], fixture);
 }
 
-fn checkPerseveranceCounter(io: std.Io, allocator: std.mem.Allocator, url: []const u8, account_hex: []const u8, sierra: []const u8, casm: []const u8) !void {
-    const address = try Compat.Address.fromHex(account_hex);
+fn checkPerseveranceContract(io: std.Io, allocator: std.mem.Allocator, args: []const []const u8, fixture: Fixture) !void {
+    const address = try Compat.Address.fromHex(args[1]);
     var key = try fixtureKey(io, allocator);
     defer key.deinit();
-    var http = try sz.Http.init(io, allocator, url);
+    var http = try sz.Http.init(io, allocator, args[0]);
     defer http.deinit();
     var provider = try Compat.Provider.open(allocator, http.transport());
     defer provider.deinit();
@@ -70,12 +79,12 @@ fn checkPerseveranceCounter(io: std.Io, allocator: std.mem.Allocator, url: []con
     defer public_key.deinit();
     if (public_key.value.values.len != 1 or public_key.value.values[0].value != key.publicKey()) return error.WrongFixtureKey;
     var signer: Compat.ConnectedAccount.LocalStark = .{ .key = &key, .io = io };
-    try checkCounter(Compat, io, .{
+    try checkContract(Compat, io, .{
         .provider = &provider,
         .address = address,
         .encoding = .cairo_1,
         .signer = signer.signer(),
-    }, Compat.ConnectedAccount.udc_legacy, sierra, casm);
+    }, Compat.ConnectedAccount.udc_legacy, args[2], args[3], fixture);
 }
 
 fn checkAccount(io: std.Io, account: Net.ConnectedAccount, public_key: Felt) !void {
@@ -157,7 +166,7 @@ fn checkDeployAccount(io: std.Io, donor: Net.ConnectedAccount, class: Net.ClassH
     std.log.info("SDK ERC20 prefund, Transfer event, V3 DeployAccount and charged balance passed at 0x{x}", .{address.felt().value});
 }
 
-fn checkCounter(comptime Chain: type, io: std.Io, account: Chain.ConnectedAccount, udc: Chain.ConnectedAccount.Udc, sierra_path: []const u8, casm_path: []const u8) !void {
+fn checkContract(comptime Chain: type, io: std.Io, account: Chain.ConnectedAccount, udc: Chain.ConnectedAccount.Udc, sierra_path: []const u8, casm_path: []const u8, fixture: Fixture) !void {
     const provider = account.provider;
     const allocator = provider.allocator;
     const sierra_bytes = try std.Io.Dir.cwd().readFileAlloc(io, sierra_path, allocator, .limited(8 * 1024 * 1024));
@@ -189,21 +198,34 @@ fn checkCounter(comptime Chain: type, io: std.Io, account: Chain.ConnectedAccoun
     var deployed = try provider.waitForTransaction(io, deployment.transaction_hash, .{ .max_polls = 5 });
     defer deployed.deinit();
     if (deployed.value.execution_status != .SUCCEEDED) {
-        std.log.err("counter deployment reverted: {s}", .{deployed.value.revert_reason orelse "unknown"});
+        std.log.err("fixture deployment reverted: {s}", .{deployed.value.revert_reason orelse "unknown"});
         return error.DeploymentReverted;
     }
     if ((try provider.getClassHashAt(.latest, deployment.address)).felt().value != declaration.class_hash.felt().value)
         return error.WrongDeployedClass;
+    std.log.info("SDK V3 Declare 0x{x} installed class 0x{x}, BLAKE2s V2 compiled hash 0x{x}", .{ declaration.transaction_hash.felt().value, declaration.class_hash.felt().value, compiled.felt().value });
+    std.log.info("{s} UDC class 0x{x} at 0x{x} deployed {s} at 0x{x}", .{
+        @tagName(udc.interface), udc_class.felt().value, udc.address.felt().value, @tagName(fixture), deployment.address.felt().value,
+    });
+    switch (fixture) {
+        .counter => try checkCounter(Chain, io, account, deployment.address, options),
+        .maps => try checkMaps(Chain, io, account, deployment.address, sierra_bytes, options),
+        .account => unreachable,
+    }
+}
+
+fn checkCounter(comptime Chain: type, io: std.Io, account: Chain.ConnectedAccount, contract: Chain.Address, options: Chain.ConnectedAccount.Options) !void {
+    const provider = account.provider;
     const calls = [_]Chain.Call{
-        .{ .to = deployment.address, .selector = sz.selector("increment"), .calldata = &.{Felt.fromSmall(7)} },
-        .{ .to = deployment.address, .selector = sz.selector("increment_and_revert"), .calldata = &.{Felt.fromSmall(3)} },
+        .{ .to = contract, .selector = sz.selector("increment"), .calldata = &.{Felt.fromSmall(7)} },
+        .{ .to = contract, .selector = sz.selector("increment_and_revert"), .calldata = &.{Felt.fromSmall(3)} },
     };
     const increment = account.execute(calls[0..1], options) catch |err| return report(provider, err);
     var accepted = try provider.waitForTransaction(io, increment.transaction_hash, .{ .max_polls = 5 });
     defer accepted.deinit();
     if (accepted.value.execution_status != .SUCCEEDED) return error.CounterIncrementReverted;
     for (accepted.value.events) |event| {
-        if (event.from_address.felt().value == deployment.address.felt().value and event.keys.len == 1 and
+        if (event.from_address.felt().value == contract.felt().value and event.keys.len == 1 and
             event.keys[0].value == sz.selector("Incremented").value and event.data.len == 2 and
             event.data[0].value == 7 and event.data[1].value == 7) break;
     } else return error.CounterEventMissing;
@@ -213,15 +235,57 @@ fn checkCounter(comptime Chain: type, io: std.Io, account: Chain.ConnectedAccoun
     if (reverted.value.execution_status != .REVERTED or reverted.value.revert_reason == null)
         return error.CounterRevertMissing;
     const slot = try Chain.storageKey("value", &.{});
-    const storage = try provider.getStorageAt(.latest, deployment.address, slot);
-    var result = try provider.call(.latest, .{ .to = deployment.address, .selector = sz.selector("get") });
+    const storage = try provider.getStorageAt(.latest, contract, slot);
+    var result = try provider.call(.latest, .{ .to = contract, .selector = sz.selector("get") });
     defer result.deinit();
     if (storage.value != 7 or result.value.values.len != 1 or result.value.values[0].value != 7)
         return error.CounterRollbackMismatch;
-    std.log.info("SDK V3 Declare 0x{x} installed class 0x{x}, BLAKE2s V2 compiled hash 0x{x}", .{ declaration.transaction_hash.felt().value, declaration.class_hash.felt().value, compiled.felt().value });
-    std.log.info("{s} UDC class 0x{x} at 0x{x} deployed counter 0x{x}. Event, revert, storage and contract read passed", .{
-        @tagName(udc.interface), udc_class.felt().value, udc.address.felt().value, deployment.address.felt().value,
-    });
+    std.log.info("Counter event, revert, storage and contract read passed", .{});
+}
+
+fn checkMaps(comptime Chain: type, io: std.Io, account: Chain.ConnectedAccount, contract: Chain.Address, sierra: []const u8, options: Chain.ConnectedAccount.Options) !void {
+    const provider = account.provider;
+    var scratch = std.heap.ArenaAllocator.init(provider.allocator);
+    defer scratch.deinit();
+    const allocator = scratch.allocator();
+    var abi = try sz.CairoAbi.parse(allocator, sierra, .{});
+    defer abi.deinit();
+
+    const Case = struct { member: []const u8, setter: []const u8, getter: []const u8, args: []const u8, value: u128 };
+    const cases: []const Case = &.{
+        .{ .member = "single", .setter = "set_single", .getter = "get_single", .args = "[5,17]", .value = 17 },
+        .{ .member = "single", .setter = "set_single", .getter = "get_single", .args = "[8,23]", .value = 23 },
+        .{ .member = "nested", .setter = "set_nested", .getter = "get_nested", .args = "[5,8,43]", .value = 43 },
+        .{ .member = "nested", .setter = "set_nested", .getter = "get_nested", .args = "[8,5,71]", .value = 71 },
+        .{ .member = "text", .setter = "set_text", .getter = "get_text", .args = "[\"abcdefghijklmnopqrstuvwxyzABCDE\",83]", .value = 83 },
+        .{ .member = "text", .setter = "set_text", .getter = "get_text", .args = "[\"abcdefghijklmnopqrstuvwxyzABCDE-tail\",97]", .value = 97 },
+    };
+    var calls: [cases.len]Chain.Call = undefined;
+    var slots: [cases.len]Chain.StorageKey = undefined;
+    for (cases, &calls, &slots, 0..) |sample, *call, *slot, i| {
+        const words = try abi.encode(allocator, sample.setter, sample.args);
+        call.* = .{ .to = contract, .selector = sz.selector(sample.setter), .calldata = words };
+        slot.* = try Chain.storageKey(sample.member, words[0 .. words.len - 1]);
+        for (slots[0..i]) |previous| {
+            if (previous.felt().value == slot.felt().value) return error.DuplicateFixtureStorageKey;
+        }
+        if ((try provider.getStorageAt(.latest, contract, slot.*)).value != 0) return error.ExpectedEmptyMapSlot;
+    }
+    const sent = account.execute(&calls, options) catch |err| return report(provider, err);
+    var receipt = try provider.waitForTransaction(io, sent.transaction_hash, .{ .max_polls = 5 });
+    defer receipt.deinit();
+    if (receipt.value.execution_status != .SUCCEEDED) {
+        std.log.err("map writes reverted: {s}", .{receipt.value.revert_reason orelse "unknown"});
+        return error.MapWritesReverted;
+    }
+    for (cases, calls, slots) |sample, call, slot| {
+        const storage = try provider.getStorageAt(.latest, contract, slot);
+        var result = try provider.call(.latest, .{ .to = contract, .selector = sz.selector(sample.getter), .calldata = call.calldata[0 .. call.calldata.len - 1] });
+        defer result.deinit();
+        if (storage.value != sample.value or result.value.values.len != 1 or result.value.values[0].value != sample.value)
+            return error.MapSlotMismatch;
+    }
+    std.log.info("SDK derived six distinct slots and matched single, nested and ByteArray map getters after Invoke 0x{x}", .{sent.transaction_hash.felt().value});
 }
 
 fn report(provider: anytype, err: anyerror) anyerror {
