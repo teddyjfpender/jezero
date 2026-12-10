@@ -77,6 +77,16 @@ sz_status sz_verify_storage(uint32_t suite, const uint8_t genesis[48], const uin
                             const uint8_t root[32], const uint8_t owner[32], const uint8_t slot[32],
                             const uint8_t *witness, uint32_t size, uint8_t out[65]);
 
+/* Verify a storage witness for the zero slot. Output is a presence byte and the native source ID. */
+sz_status sz_verify_owner(uint32_t suite, const uint8_t genesis[48], const uint8_t height_be[8], const uint8_t root[32],
+                          const uint8_t owner[32], const uint8_t *witness, uint32_t size, uint8_t out[33]);
+
+/* Verify a class witness and the exact artifact bytes. Output is the native compiled ID. */
+sz_status sz_verify_class(uint32_t suite, const uint8_t genesis[48], const uint8_t height_be[8], const uint8_t root[32],
+                          const uint8_t source[32], const uint8_t *witness, uint32_t witness_size,
+                          const uint8_t *sierra, uint32_t sierra_size, const uint8_t *casm, uint32_t casm_size,
+                          uint8_t out[32]);
+
 #ifdef __cplusplus
 }
 #endif

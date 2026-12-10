@@ -66,8 +66,8 @@ pub fn main(init: std.process.Init) !void {
         try out.print("{x} {x}\n", .{ &token.bytes, &slot.bytes });
     } else if (std.mem.eql(u8, args[1], "fixture-transfer") and args.len == 5) {
         try transfer(io, allocator, &provider, args[4], out);
-    } else if (std.mem.eql(u8, args[1], "fixture-counter") and args.len == 9) {
-        counter(io, allocator, &provider, args[4..9], out) catch |err| {
+    } else if (std.mem.eql(u8, args[1], "fixture-counter") and args.len == 10) {
+        counter(io, allocator, &provider, args[4..10], out) catch |err| {
             logRemote(&provider);
             return err;
         };
@@ -151,9 +151,11 @@ fn counter(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, pa
     }, transactionOptions(1));
     try expectExecution(provider, io, declared.transaction.id, false);
     const after_declare = try provider.getHead();
-    const exported = try provider.getCompiledClass(after_declare, declared.source, declared.compiled, casm.len);
-    defer allocator.free(exported);
-    if (!std.mem.eql(u8, exported, casm)) return error.CompiledArtifactMismatch;
+    const declaration_checkpoint: Net.StateProof.Checkpoint = .{ .height = after_declare.height, .root = after_declare.root.bytes };
+    const exported = try provider.getVerifiedClass(after_declare, declaration_checkpoint, declared.source, @max(casm.len, sierra.len));
+    defer exported.deinit(allocator);
+    if (!std.mem.eql(u8, exported.casm, casm) or !std.mem.eql(u8, exported.sierra, sierra) or
+        !std.mem.eql(u8, &declared.compiled.bytes, &exported.compiled_id.bytes)) return error.CompiledArtifactMismatch;
     const deployed = try account.deploy(declared.source, sz.Felt.fromSmall(7), true, &.{}, transactionOptions(2));
     try expectExecution(provider, io, deployed.transaction.id, false);
     const address = Net.contractAddress(deployed.address);
@@ -166,6 +168,9 @@ fn counter(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, pa
     const witness = try provider.getStorageProof(head, address, &.{slot});
     defer allocator.free(witness);
     const checkpoint: Net.StateProof.Checkpoint = .{ .height = head.height, .root = head.root.bytes };
+    const deployed_class = try provider.getClassAt(head, checkpoint, address, @max(casm.len, sierra.len));
+    defer deployed_class.deinit(allocator);
+    if (!std.mem.eql(u8, &deployed_class.source_id.bytes, &declared.source.bytes)) return error.DeployedClassMismatch;
     const verified = try Net.StateProof.storage(allocator, witness, checkpoint, address, &.{slot}, .{});
     defer verified.deinit(allocator);
     if ((verified.values[0] orelse return error.MissingCounterValue).value != 17) return error.WrongCounterValue;
@@ -173,7 +178,12 @@ fn counter(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, pa
     defer allocator.free(package);
     try cwd.writeFile(io, .{ .sub_path = paths[3], .data = witness });
     try cwd.writeFile(io, .{ .sub_path = paths[4], .data = package });
-    try out.print("{d} {x} {x} {x}\n", .{ head.height, &head.decision.bytes, &address.bytes, &slot.bytes });
+    const class_proof = try provider.getClassProof(head, &.{deployed_class.source_id});
+    defer allocator.free(class_proof);
+    try cwd.writeFile(io, .{ .sub_path = paths[5], .data = class_proof });
+    try out.print("{d} {x} {x} {x} {x} {x}\n", .{
+        head.height, &head.decision.bytes, &address.bytes, &slot.bytes, &deployed_class.source_id.bytes, &deployed_class.compiled_id.bytes,
+    });
 }
 
 fn expectExecution(provider: *Net.Provider, io: std.Io, id: Net.TransactionId, reverts: bool) !void {

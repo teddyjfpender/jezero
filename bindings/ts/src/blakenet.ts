@@ -163,6 +163,21 @@ export class Network<P extends Profile> {
     return { nonce: flags & 1 ? integer(result.slice(1, 33)) : null, value: flags & 2 ? integer(result.slice(33)) : null };
   }
 
+  verifyOwnerClass(checkpoint: TrustedCheckpoint, owner: Address<P>, witness: Uint8Array): SourceId<P> | null {
+    const result = this.codec.scope(mem => mem.fixed("sz_verify_owner", 33, this.#suite,
+      mem.copy(this.#genesis), mem.copy(uint(checkpoint.height, 8)), mem.copy(fromHex(checkpoint.root, width)),
+      mem.copy(this.require(owner, "address")), mem.copy(witness), witness.length));
+    return result[0] ? this.wrap(result.subarray(1), "source") : null;
+  }
+
+  verifyClass(checkpoint: TrustedCheckpoint, source: SourceId<P>, witness: Uint8Array, sierra: Uint8Array, casm: Uint8Array): CompiledId<P> {
+    const id = this.require(source, "source");
+    const result = this.codec.scope(mem => mem.fixed("sz_verify_class", width, this.#suite,
+      mem.copy(this.#genesis), mem.copy(uint(checkpoint.height, 8)), mem.copy(fromHex(checkpoint.root, width)),
+      mem.copy(id), mem.copy(witness), witness.length, mem.copy(sierra), sierra.length, mem.copy(casm), casm.length));
+    return this.wrap(result, "compiled");
+  }
+
   require<K extends string>(value: Value<P, K>, kind: K): Uint8Array<ArrayBuffer> {
     const marker = value[tag];
     if (!marker || marker.kind !== kind || marker.profile.suite !== this.settings.suite ||

@@ -25,4 +25,6 @@ export const signatures = {
   sz_encode_calldata: api([p, n, p, n, p, n, p, n, p]),
   sz_decode_calldata: api([p, n, p, n, n, p, n, p, n, p, n, p]),
   sz_verify_storage: api([n, p, p, p, p, p, p, n, p]),
+  sz_verify_owner: api([n, p, p, p, p, p, n, p]),
+  sz_verify_class: api([n, p, p, p, p, p, n, p, n, p, n, p]),
 };

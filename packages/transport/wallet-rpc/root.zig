@@ -74,6 +74,17 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
                 self.document.deinit();
             }
         };
+        pub const ClassArtifacts = struct {
+            source_id: Net.SourceId,
+            compiled_id: Net.CompiledId,
+            sierra: []u8,
+            casm: []u8,
+
+            pub fn deinit(self: ClassArtifacts, allocator: Allocator) void {
+                allocator.free(self.sierra);
+                allocator.free(self.casm);
+            }
+        };
         pub const Wait = struct {
             max_polls: usize = 60,
             poll_interval: std.Io.Duration = .fromSeconds(1),
@@ -224,8 +235,7 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
 
         /// Authenticate a storage witness under an independently obtained checkpoint root.
         pub fn getVerifiedStorage(self: *Self, head: Head, checkpoint: Proof.Checkpoint, address: Net.ContractAddress, keys: []const Net.StorageSlot) !Proof.Storage {
-            if (head.height != checkpoint.height or !std.mem.eql(u8, &head.root.bytes, &checkpoint.root))
-                return error.WitnessBinding;
+            try checkCheckpoint(head, checkpoint);
             const bytes = try self.getStorageProof(head, address, keys);
             defer self.allocator.free(bytes);
             return Proof.storage(self.allocator, bytes, checkpoint, address, keys, .{});
@@ -263,6 +273,36 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
             if (!std.mem.eql(u8, &Net.compiledId(owned).bytes, &compiled.bytes))
                 return error.ArtifactIdMismatch;
             return owned;
+        }
+
+        /// Authenticate the exact Sierra and CASM bytes for a native source ID.
+        pub fn getVerifiedClass(self: *Self, head: Head, checkpoint: Proof.Checkpoint, source: Net.SourceId, max_bytes: usize) !ClassArtifacts {
+            try checkCheckpoint(head, checkpoint);
+            const witness = try self.getClassProof(head, &.{source});
+            defer self.allocator.free(witness);
+            const leaf = try Proof.class(self.allocator, witness, checkpoint, source, .{}) orelse return error.ClassNotFound;
+            const sierra = try self.getClass(head, source, max_bytes);
+            errdefer self.allocator.free(sierra);
+            const casm = try self.archive("perseverance_getClassData", head, .{
+                .key = std.fmt.bytesToHex(source.bytes, .lower),
+                .kind = "executable",
+            }, max_bytes);
+            errdefer self.allocator.free(casm);
+            const compiled = try leaf.verifyArtifacts(sierra, casm);
+            return .{ .source_id = source, .compiled_id = compiled, .sierra = sierra, .casm = casm };
+        }
+
+        /// Resolve the class from the authenticated owner and read its verified artifacts.
+        pub fn getClassAt(self: *Self, head: Head, checkpoint: Proof.Checkpoint, address: Net.ContractAddress, max_bytes: usize) !ClassArtifacts {
+            const storage = try self.getVerifiedStorage(head, checkpoint, address, &.{.zero});
+            defer storage.deinit(self.allocator);
+            const owner = storage.owner orelse return error.ContractNotFound;
+            return self.getVerifiedClass(head, checkpoint, owner.class_id, max_bytes);
+        }
+
+        fn checkCheckpoint(head: Head, checkpoint: Proof.Checkpoint) !void {
+            if (head.height != checkpoint.height or !std.mem.eql(u8, &head.root.bytes, &checkpoint.root))
+                return error.WitnessBinding;
         }
 
         pub fn getBlockData(self: *Self, head: Head, part: BlockPart, max_bytes: usize) ![]u8 {

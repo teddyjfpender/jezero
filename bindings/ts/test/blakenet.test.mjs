@@ -32,6 +32,21 @@ test("Falcon callback accepts independent signature fixtures and rejects altered
   }
 });
 
+test("class proofs authenticate exact artifacts on both suites", async () => {
+  for (const suite of ["blake2s", "blake3"]) {
+    const fixture = JSON.parse(await readFile(new URL(`vectors/perseverance/classes/class-${suite}.json`, root), "utf8"));
+    const [sierra, casm] = await Promise.all(["json", "casm"].map(ext => readFile(new URL(`contracts/artifacts/counter-${suite}.${ext}`, root))));
+    const network = new Network(wasm, profile(suite, `0x${fixture.genesis}`));
+    const checkpoint = { height: BigInt(fixture.height), root: `0x${fixture.root}` };
+    const id = network.sourceId(sierra);
+    const witness = fromHex(fixture.class_proof);
+    assert.equal(id.hex, `0x${fixture.source_id}`);
+    assert.equal(network.verifyClass(checkpoint, id, witness, sierra, casm).hex, `0x${fixture.compiled_id}`);
+    assert.throws(() => network.verifyClass(checkpoint, id, witness, casm, sierra), CodecError);
+    assert.throws(() => network.verifyClass({ ...checkpoint, height: checkpoint.height - 1n }, id, witness, sierra, casm), CodecError);
+  }
+});
+
 for (const suite of ["blake2s", "blake3"]) {
   test(`${suite} checks signed records, deployed addresses, and offline proofs`, async () => {
     const network = new Network(wasm, profile(suite, genesis));

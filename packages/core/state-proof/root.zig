@@ -1,4 +1,4 @@
-//! Verification of PSTC v1 storage witnesses against an independently trusted root.
+//! Verification of PSTC v1 storage and class witnesses against an independently trusted root.
 const std = @import("std");
 const profiles = @import("profiles");
 const identifiers = @import("identifiers");
@@ -9,7 +9,9 @@ const Digest = [32]u8;
 pub const Limits = struct { max_bytes: usize = 8 * 1024 * 1024, max_nodes: usize = 8192 };
 const Context = [33]u8;
 const contracts_context: Context = .{2} ++ @as([32]u8, @splat(0));
+const classes_context: Context = .{3} ++ @as([32]u8, @splat(0));
 const state_context: Context = .{4} ++ @as([32]u8, @splat(0));
+const classes_query: Context = .{2} ++ @as([32]u8, @splat(0));
 
 pub fn Verifier(comptime profile: profiles.Blakenet) type {
     const Net = identifiers.Network(profile);
@@ -37,33 +39,56 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
             }
         };
 
+        pub const Class = struct {
+            pub const network = profile;
+            source_id: Net.SourceId,
+            source_commitment: Digest,
+            executable_commitment: Digest,
+
+            pub fn verifyArtifacts(self: Class, sierra: []const u8, casm: []const u8) !Net.CompiledId {
+                if (sierra.len > std.math.maxInt(u32) or casm.len > std.math.maxInt(u32))
+                    return error.WitnessLimit;
+                if (!equal(frame(classes_context, 7, sierra), self.source_commitment) or
+                    !equal(frame(classes_context, 8, casm), self.executable_commitment) or
+                    !equal(Net.sourceId(sierra).bytes, self.source_id.bytes)) return error.ArtifactIdMismatch;
+                return Net.compiledId(casm);
+            }
+        };
+
+        /// Authenticate one native class leaf under the supplied checkpoint. Null proves absence.
+        pub fn class(allocator: Allocator, bytes: []const u8, checkpoint: Checkpoint, id: Net.SourceId, limits: Limits) !?Class {
+            return classForGenesis(allocator, profile.genesis_id, bytes, checkpoint, id, limits);
+        }
+
+        fn classForGenesis(allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, checkpoint: Checkpoint, id: Net.SourceId, limits: Limits) !?Class {
+            const witness = try envelope(genesis_id, bytes, checkpoint, classes_query, limits);
+            if (witness.secondary.len != 0) return error.InvalidWitness;
+            var class_paths = try decode(allocator, witness.primary, classes_context, limits.max_nodes);
+            defer class_paths.deinit(allocator);
+            if (!equal(frame(state_context, 6, &(witness.sibling ++ class_paths.root)), checkpoint.root))
+                return error.WitnessBinding;
+            const leaf = try path(&class_paths, id.bytes);
+            try class_paths.requireAllUsed();
+            return if (leaf) |data| .{
+                .source_id = id,
+                .source_commitment = data[32..64].*,
+                .executable_commitment = data[64..96].*,
+            } else null;
+        }
+
         /// Authenticate the owner and storage cells. A null value proves absence at this checkpoint.
         pub fn storage(allocator: Allocator, bytes: []const u8, checkpoint: Checkpoint, owner: Net.ContractAddress, keys: []const Net.StorageSlot, limits: Limits) !Storage {
             return storageForGenesis(allocator, profile.genesis_id, bytes, checkpoint, owner, keys, limits);
         }
 
         fn storageForGenesis(allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, checkpoint: Checkpoint, owner: Net.ContractAddress, keys: []const Net.StorageSlot, limits: Limits) !Storage {
-            if (limits.max_nodes == 0 or bytes.len > limits.max_bytes or keys.len == 0 or keys.len > 64)
-                return error.WitnessLimit;
+            if (keys.len == 0 or keys.len > 64) return error.WitnessLimit;
             _ = try Net.ContractAddress.fromBytes(owner.bytes);
             const owned_context: Context = .{1} ++ owner.bytes;
-            var input: Cursor = .{ .remaining = bytes };
-            try input.expect("PSTC/WIT\x00\x01");
-            try input.expect(&profile.suite.descriptor());
-            try input.expect(&genesis_id);
-            if (try input.int(u64) != checkpoint.height) return error.WitnessBinding;
-            try input.expect(&checkpoint.root);
-            try input.expect(&owned_context);
-            const sibling = try input.digest();
-            const first = try input.int(u32);
-            const second = try input.int(u32);
-            const primary = try input.take(first);
-            const secondary = try input.take(second);
-            if (input.remaining.len != 0) return error.InvalidWitness;
-
-            var contract_paths = try decode(allocator, primary, contracts_context, limits.max_nodes);
+            const witness = try envelope(genesis_id, bytes, checkpoint, owned_context, limits);
+            var contract_paths = try decode(allocator, witness.primary, contracts_context, limits.max_nodes);
             defer contract_paths.deinit(allocator);
-            if (!equal(frame(state_context, 6, &(contract_paths.root ++ sibling)), checkpoint.root))
+            if (!equal(frame(state_context, 6, &(contract_paths.root ++ witness.sibling)), checkpoint.root))
                 return error.WitnessBinding;
             const leaf = try path(&contract_paths, owner.bytes);
             const contract: ?Storage.Owner = if (leaf) |data| .{
@@ -73,7 +98,7 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
             } else null;
             try contract_paths.requireAllUsed();
 
-            var slots = try decode(allocator, secondary, owned_context, limits.max_nodes - contract_paths.nodes.len);
+            var slots = try decode(allocator, witness.secondary, owned_context, limits.max_nodes - contract_paths.nodes.len);
             defer slots.deinit(allocator);
             const expected = if (contract) |state| state.storage_root else empty(owned_context, 256);
             if (!equal(slots.root, expected)) return error.WitnessBinding;
@@ -85,6 +110,24 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
             }
             try slots.requireAllUsed();
             return .{ .owner = contract, .values = values };
+        }
+
+        fn envelope(genesis_id: [48]u8, bytes: []const u8, checkpoint: Checkpoint, query: Context, limits: Limits) !Envelope {
+            if (limits.max_nodes == 0 or bytes.len > limits.max_bytes) return error.WitnessLimit;
+            var input: Cursor = .{ .remaining = bytes };
+            try input.expect("PSTC/WIT\x00\x01");
+            try input.expect(&profile.suite.descriptor());
+            try input.expect(&genesis_id);
+            if (try input.int(u64) != checkpoint.height) return error.WitnessBinding;
+            try input.expect(&checkpoint.root);
+            try input.expect(&query);
+            const sibling = try input.digest();
+            const first = try input.int(u32);
+            const second = try input.int(u32);
+            const primary = try input.take(first);
+            const secondary = try input.take(second);
+            if (input.remaining.len != 0) return error.InvalidWitness;
+            return .{ .sibling = sibling, .primary = primary, .secondary = secondary };
         }
 
         fn decode(allocator: Allocator, bytes: []const u8, context: Context, max_nodes: usize) !Proof {
@@ -144,6 +187,8 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
                     if (nonce.value == 0 and equal(payload[32..64].*, @splat(0)) and
                         equal(payload[96..128].*, empty(.{1} ++ payload[0..32].*, 256))) return error.InvalidWitness;
                 },
+                5 => if (context[0] != 3 or payload.len != 96 or equal(payload[0..32].*, @splat(0)))
+                    return error.InvalidWitness,
                 else => return error.InvalidWitness,
             }
         }
@@ -214,15 +259,28 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
     };
 }
 
-pub fn runtimeStorage(comptime suite: profiles.Suite, allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, height: u64, root: Digest, address: Digest, slot: Digest, limits: Limits) !struct { nonce: ?Felt, value: ?Felt } {
+pub fn runtimeStorage(comptime suite: profiles.Suite, allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, height: u64, root: Digest, address: Digest, slot: Digest, limits: Limits) !struct { nonce: ?Felt, class_id: ?Digest, value: ?Felt } {
     const profile = comptime profiles.blakenet(suite, @splat(0));
     const Net = identifiers.Network(profile);
     const address_value = try Net.ContractAddress.fromBytes(address);
     const slot_value = try Net.StorageSlot.fromBytes(slot);
     const proof = try Verifier(profile).storageForGenesis(allocator, genesis_id, bytes, .{ .height = height, .root = root }, address_value, &.{slot_value}, limits);
     defer proof.deinit(allocator);
-    return .{ .nonce = if (proof.owner) |owner| owner.nonce else null, .value = proof.values[0] };
+    return .{
+        .nonce = if (proof.owner) |owner| owner.nonce else null,
+        .class_id = if (proof.owner) |owner| owner.class_id.bytes else null,
+        .value = proof.values[0],
+    };
 }
+
+pub fn runtimeVerifyClass(comptime suite: profiles.Suite, allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, height: u64, root: Digest, source_id: Digest, sierra: []const u8, casm: []const u8, limits: Limits) !Digest {
+    const profile = comptime profiles.blakenet(suite, @splat(0));
+    const leaf = try Verifier(profile).classForGenesis(allocator, genesis_id, bytes, .{ .height = height, .root = root }, .{ .bytes = source_id }, limits) orelse
+        return error.ClassNotFound;
+    return (try leaf.verifyArtifacts(sierra, casm)).bytes;
+}
+
+const Envelope = struct { sibling: Digest, primary: []const u8, secondary: []const u8 };
 
 fn bit(bytes: []const u8, index: usize) bool {
     return bytes[index / 8] & (@as(u8, 0x80) >> @as(u3, @truncate(index))) != 0;

@@ -67,3 +67,34 @@ python3 -B devnets/blakenet/falcon.py \
 
 Use `--suite blake2s` or `--suite blake3` to exercise one validator. Set
 `ZIG` if Zig 0.17.1 is outside your `PATH`.
+
+## P-256 account deployment
+
+Run the dedicated DeployAccount smoke test with the same validator and OxCairo
+environment. It uses public development keys funded only on temporary chains.
+
+```sh
+python3 -B devnets/blakenet/deploy-account.py
+```
+
+The fixture derives a counterfactual P-256 address with a nonzero salt, proves
+the account is absent, and sends it 3 STRK. The new key signs DeployAccount at
+nonce 0, then spends 1 STRK at nonce 1. The SDK checks the deployed address, the
+authenticated class and nonces, and the balances after fees. The native verifier
+independently checks the recipient's 1 STRK credit. Use `--suite` to select one
+validator.
+
+## Contract replacement
+
+The SDK encodes the native replacement call with `PVID_REPLACE_V1`, two
+source-ID limbs, and the VM class handle. The pinned strict validator's
+declared-call verifier accepts two calldata words for a direct nonfactory
+Invoke. It rejects the four-word replacement with RPC `-32000` and
+`unsupported native Invoke at index 0`.
+[Replacement identity check](https://github.com/starknet-innovation/perseverance/blob/5343a76c2c725b664b13525823ddb5e19190141b/domains/execution/pq-blockifier/src/deployment.rs#L59-L87)
+· [Strict declared-call selection](https://github.com/starknet-innovation/perseverance/blob/5343a76c2c725b664b13525823ddb5e19190141b/apps/node/perseverance/src/validator/commitment/declared_plan.rs#L32-L46)
+
+On both local scratch validators, the Zig SDK declared the original and
+replacement classes and deployed the original at height 3. After rejection,
+the head stayed at height 3 and authenticated state proofs confirmed the
+original class ID and sender nonce 3.

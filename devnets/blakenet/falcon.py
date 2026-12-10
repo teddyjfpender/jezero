@@ -75,7 +75,7 @@ def run_suite(suite, source, pv, binaries, bundle, python, script, library):
         words = signer_words(response["publicKey"], 29)
         public_key.write_bytes(b"".join(word.to_bytes(32, "big") for word in words))
         account = source / "protocol/cairo/pq-falcon-account/artifacts/account.sierra.json"
-        placeholder = build(suite, "0" * 96, scratch / "example", falcon=True)
+        placeholder = build(suite, "0" * 96, scratch / "example", client="falcon")
         sender = subprocess.check_output(
             [placeholder, "fixture-address", account, public_key], text=True, timeout=15,
         ).strip()
@@ -85,7 +85,7 @@ def run_suite(suite, source, pv, binaries, bundle, python, script, library):
         })
         pins = json.loads((network / "pins.json").read_text())
         genesis, authority = pins["genesis_id"], pins["authority_id"]
-        client = build(suite, genesis, scratch / "example", falcon=True)
+        client = build(suite, genesis, scratch / "example", client="falcon")
         artifacts = ROOT / "contracts/artifacts"
         proof, package = scratch / "recipient.pstc", scratch / "final.package"
         with validator(node, network, scratch, bundle, genesis, authority) as (url, _):

@@ -35,6 +35,12 @@ deploy, deploy-account and upgrade. `CairoAbi` encodes named or ordered
 arguments directly from Sierra and decodes return words and typed events.
 Use `Provider.getEvents` to scan a bounded historical range through receipts.
 
+Use `provider.getClassAt(head, trustedCheckpoint, contractAddress)` to verify the
+contract's Sierra and CASM against the same independently authenticated state
+root. The result includes the native source and compiled IDs. Use
+`provider.getVerifiedClass(head, trustedCheckpoint, sourceId)` when you already
+have the source ID.
+
 Use `new FalconExternalSigner(codec, network, publicKey, signDigest)` when a
 remote signer controls the Falcon-512 key. Pass its standard 897-byte public key
 or the 928-byte packed account key. Return a PVS1 scheme 2 envelope from

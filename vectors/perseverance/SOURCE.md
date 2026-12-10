@@ -34,3 +34,10 @@ See the accompanying LICENSE.
   balance of the public development account. Regenerate through
   `python3 devnets/blakenet/run.py --genesis-only --capture-genesis <new-directory>`
   with the environment in the [harness README](../../devnets/blakenet/README.md).
+- `classes/class-{blake2s,blake3}.json` were captured from strict scratch
+  validators at the counter's final block. The validators used the rebuilt
+  OxCairo pin documented in the harness. Each proof was checked with
+  Perseverance's `native-verify class-input` against the exact counter Sierra
+  and CASM in `contracts/artifacts`. Run
+  `python3 devnets/blakenet/run.py --capture-class <new-directory>` to regenerate.
+  The genesis, checkpoint and witness bytes vary between runs.

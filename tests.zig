@@ -328,6 +328,44 @@ fn fixtureGenesis(comptime fixture: []const u8) [48]u8 {
     return decodeHex(48, fixture[start..][0..96]) catch unreachable;
 }
 
+test "upstream class witnesses bind both artifacts to a trusted checkpoint" {
+    const allocator = std.testing.allocator;
+    const Fixture = struct {
+        genesis: []const u8,
+        height: u64,
+        root: []const u8,
+        source_id: []const u8,
+        compiled_id: []const u8,
+        class_proof: []const u8,
+    };
+    inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
+        const name = @tagName(suite);
+        const fixture = try std.json.parseFromSlice(Fixture, allocator, @embedFile("vectors/perseverance/classes/class-" ++ name ++ ".json"), .{ .ignore_unknown_fields = true });
+        defer fixture.deinit();
+        const row = fixture.value;
+        var genesis_id: [48]u8 = undefined;
+        var root: [32]u8 = undefined;
+        var source: [32]u8 = undefined;
+        _ = try std.fmt.hexToBytes(&genesis_id, row.genesis);
+        _ = try std.fmt.hexToBytes(&root, row.root);
+        _ = try std.fmt.hexToBytes(&source, row.source_id);
+        const witness = try allocator.alloc(u8, row.class_proof.len / 2);
+        defer allocator.free(witness);
+        _ = try std.fmt.hexToBytes(witness, row.class_proof);
+        const sierra = @embedFile("contracts/artifacts/counter-" ++ name ++ ".json");
+        const casm = @embedFile("contracts/artifacts/counter-" ++ name ++ ".casm");
+        const compiled = try sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, sierra, casm, .{});
+        try checkHex(row.compiled_id, compiled);
+        try std.testing.expectError(error.ArtifactIdMismatch, sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, sierra, casm[1..], .{}));
+        try std.testing.expectError(error.ArtifactIdMismatch, sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, casm, sierra, .{}));
+        root[0] ^= 1;
+        try std.testing.expectError(error.WitnessBinding, sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, sierra, casm, .{}));
+        root[0] ^= 1;
+        witness[24] ^= 1;
+        try std.testing.expectError(error.WitnessBinding, sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, sierra, casm, .{}));
+    }
+}
+
 test "Cairo calldata follows Sierra declaration order and Serde representations" {
     const allocator = std.testing.allocator;
     const artifact = @embedFile("contracts/artifacts/counter-blake2s.json");

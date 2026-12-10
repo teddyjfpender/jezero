@@ -85,6 +85,7 @@ pub const checkClass = @import("admission").check;
 pub const RuntimeWire = transactions.RuntimeWire;
 
 pub const runtimeStorage = @import("state-proof").runtimeStorage;
+pub const runtimeVerifyClass = @import("state-proof").runtimeVerifyClass;
 
 pub const CairoAbi = @import("calldata-abi").Abi;
 

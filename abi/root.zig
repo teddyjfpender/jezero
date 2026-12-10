@@ -256,6 +256,34 @@ export fn sz_verify_storage(suite: u32, genesis: *const Genesis, height_be: *con
     return .ok;
 }
 
+export fn sz_verify_owner(suite: u32, genesis: *const Genesis, height_be: *const [8]u8, root: *const Digest, owner: *const Digest, witness: ?[*]const u8, size: u32, out: *[33]u8) Status {
+    const selected = parseSuite(suite) catch |err| return failure(err);
+    const encoded = input(witness, size) catch |err| return failure(err);
+    const height = std.mem.readInt(u64, height_be, .big);
+    const class_id = switch (selected) {
+        inline else => |value| blk: {
+            const report = sdk.runtimeStorage(value, allocator, genesis.*, encoded, height, root.*, owner.*, @splat(0), .{}) catch |err|
+                return if (err == error.OutOfMemory) .out_of_memory else .invalid_witness;
+            break :blk report.class_id;
+        },
+    };
+    out.* = if (class_id) |id| [1]u8{1} ++ id else @splat(0);
+    return .ok;
+}
+
+export fn sz_verify_class(suite: u32, genesis: *const Genesis, height_be: *const [8]u8, root: *const Digest, source: *const Digest, witness: ?[*]const u8, witness_size: u32, sierra: ?[*]const u8, sierra_size: u32, casm: ?[*]const u8, casm_size: u32, out: *Digest) Status {
+    const selected = parseSuite(suite) catch |err| return failure(err);
+    const encoded = input(witness, witness_size) catch |err| return failure(err);
+    const source_bytes = input(sierra, sierra_size) catch |err| return failure(err);
+    const executable_bytes = input(casm, casm_size) catch |err| return failure(err);
+    const height = std.mem.readInt(u64, height_be, .big);
+    out.* = switch (selected) {
+        inline else => |value| sdk.runtimeVerifyClass(value, allocator, genesis.*, encoded, height, root.*, source.*, source_bytes, executable_bytes, .{}) catch |err|
+            return if (err == error.OutOfMemory) .out_of_memory else .invalid_witness,
+    };
+    return .ok;
+}
+
 fn SizeOnly(comptime suite: sdk.Suite) type {
     return sdk.Network(sdk.profiles.blakenet(suite, @splat(0)));
 }

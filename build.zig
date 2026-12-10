@@ -40,15 +40,23 @@ pub fn build(b: *std.Build) void {
     const suite_option = b.option(enum { blake2s, blake3 }, "example-suite", "Suite for the Blakenet example");
     const genesis_option = b.option([]const u8, "example-genesis", "Trusted 96-digit genesis pin for the Blakenet example");
     const falcon_example = b.option(bool, "example-falcon", "Build the external Falcon Blakenet smoke client") orelse false;
-    if (suite_option != null or genesis_option != null or falcon_example) {
+    const deploy_account_example = b.option(bool, "example-deploy-account", "Build the Blakenet DeployAccount smoke client") orelse false;
+    if (suite_option != null or genesis_option != null or falcon_example or deploy_account_example) {
         if (suite_option == null or genesis_option == null or genesis_option.?.len != 96)
             @panic("the example requires both the suite and a 96-digit genesis pin");
+        if (falcon_example and deploy_account_example) @panic("choose one Blakenet smoke client");
         const options = b.addOptions();
         // Use a string so the runtime example can resolve the exported Suite type.
         options.addOption([]const u8, "suite", @tagName(suite_option.?));
         options.addOption([]const u8, "genesis", genesis_option.?);
-        const example = b.addExecutable(.{ .name = if (falcon_example) "blakenet-falcon" else "blakenet", .root_module = b.createModule(.{
-            .root_source_file = b.path(if (falcon_example) "devnets/blakenet/falcon.zig" else "examples/blakenet.zig"),
+        const client: struct { []const u8, []const u8 } = if (falcon_example)
+            .{ "blakenet-falcon", "devnets/blakenet/falcon.zig" }
+        else if (deploy_account_example)
+            .{ "blakenet-deploy-account", "devnets/blakenet/deploy-account.zig" }
+        else
+            .{ "blakenet", "examples/blakenet.zig" };
+        const example = b.addExecutable(.{ .name = client[0], .root_module = b.createModule(.{
+            .root_source_file = b.path(client[1]),
             .target = target,
             .optimize = optimize,
             .imports = &.{.{ .name = "starknet_zig", .module = sdk }},

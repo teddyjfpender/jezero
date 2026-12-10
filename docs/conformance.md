@@ -18,13 +18,14 @@ This matrix records the highest verification level reached for each operation.
 | Identify network and read latest block | live | live | live | live |
 | Read nonce and storage | live | live on RPC 0.9.0 and 0.10.2 | live | live |
 | Sign and submit Invoke | live external and local Stark signers | live V3 Stark signer on RPC 0.10.2 | scratch P-256 and external Falcon | scratch P-256 and external Falcon |
-| Declare Sierra and retrieve class | live Declare and class read | unverified | scratch with exact CASM | scratch with exact CASM |
-| Deploy a contract through its factory | live OZ UDC | unverified | scratch | scratch |
-| Invoke a declared storage contract and observe rollback | live counter, event, call and storage | unverified | scratch | scratch |
+| Declare Sierra and retrieve class | live Declare and class read | live Declare with BLAKE2s V2 compiled hash | scratch with exact CASM | scratch with exact CASM |
+| Authenticate Sierra and CASM starting from a contract address | unverified | unverified | scratch with class and storage witnesses | scratch with class and storage witnesses |
+| Deploy a contract through its factory | live OZ UDC | live genesis UDC | scratch | scratch |
+| Invoke a declared storage contract and observe rollback | live counter, event, call and storage | live counter, event, call and storage | scratch | scratch |
 | Read-only call and fee estimation | live | read-only live | RPC unavailable | RPC unavailable |
 | Read transaction receipts | live | live on RPC 0.9.0 and 0.10.2 | scratch | scratch |
 | Find and decode events | live RPC / vector decoding | live filtered STRK Transfer | scratch receipt filtering | scratch receipt filtering |
-| Upgrade a declared contract | unverified | unverified | wire-only | wire-only |
-| Deploy an account | live V3 with funded account | unverified | wire-only | wire-only |
+| Upgrade a declared contract | unverified | unverified | scratch rejected by strict dispatch | scratch rejected by strict dispatch |
+| Deploy an account | live V3 with funded account | unverified | scratch P-256 prefund, deploy and spend | scratch P-256 prefund, deploy and spend |
 | Re-derive ERC20 storage cells from slot-map/v2 | vector source slot | unverified | vector target cell | vector target cell |
 | TypeScript planner, signer and provider | unverified | unverified | scratch WASM | scratch WASM |

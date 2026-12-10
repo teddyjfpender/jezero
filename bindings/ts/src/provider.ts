@@ -26,6 +26,12 @@ export interface Submission<P extends Profile> {
   height: bigint;
   parent: Hex;
 }
+export interface ClassArtifacts<P extends Profile> {
+  source: SourceId<P>;
+  compiled: CompiledId<P>;
+  sierra: Uint8Array<ArrayBuffer>;
+  casm: Uint8Array<ArrayBuffer>;
+}
 export type Status<P extends Profile> =
   | { status: "pending" | "rejected"; parentHeight: bigint }
   | { status: "unknown" }
@@ -236,6 +242,31 @@ export class Provider<P extends Profile> {
     return bytes;
   }
 
+  async getClassProof(head: Head, source: SourceId<P>): Promise<Uint8Array<ArrayBuffer>> {
+    const key = this.network.require(source, "source");
+    const result = await this.request("perseverance_getStateProof", {
+      ...blockReference(head), query: "classes", keys: [bare(hex(key))],
+    });
+    return fromHex(string(result));
+  }
+
+  async getVerifiedClass(head: Head, checkpoint: TrustedCheckpoint, source: SourceId<P>, maxBytes = 4 * 1024 * 1024): Promise<ClassArtifacts<P>> {
+    checkCheckpoint(head, checkpoint);
+    const witness = await this.getClassProof(head, source);
+    const sierra = await this.getClass(head, source, maxBytes);
+    const casm = await this.archive("perseverance_getClassData", head, { key: bare(source.hex), kind: "executable" }, maxBytes);
+    const compiled = this.network.verifyClass(checkpoint, source, witness, sierra, casm);
+    return { source, compiled, sierra, casm };
+  }
+
+  async getClassAt(head: Head, checkpoint: TrustedCheckpoint, owner: Address<P>, maxBytes = 4 * 1024 * 1024): Promise<ClassArtifacts<P>> {
+    checkCheckpoint(head, checkpoint);
+    const witness = await this.getStorageProof(head, owner, [this.network.storageSlot(0n)]);
+    const source = this.network.verifyOwnerClass(checkpoint, owner, witness);
+    if (!source) throw new Error("Blakenet contract absent at checkpoint");
+    return this.getVerifiedClass(head, checkpoint, source, maxBytes);
+  }
+
   async getBlockData(head: Head, part: "payload" | "package", maxBytes = 16 * 1024 * 1024): Promise<Uint8Array<ArrayBuffer>> {
     return this.archive("perseverance_getBlockData", head, { part }, maxBytes);
   }
@@ -249,9 +280,7 @@ export class Provider<P extends Profile> {
   }
 
   private async verifiedStorage(head: Head, checkpoint: TrustedCheckpoint, owner: Address<P>, slot: Slot<P>) {
-    if (head.height !== checkpoint.height || head.root !== wireHex(checkpoint.root, 32)) {
-      throw new Error("State proof checkpoint mismatch");
-    }
+    checkCheckpoint(head, checkpoint);
     return this.network.verifyStorage(checkpoint, owner, slot, await this.getStorageProof(head, owner, [slot]));
   }
 
@@ -396,6 +425,12 @@ function bare(value: Hex): string { return value.slice(2); }
 
 function blockReference(head: Head) {
   return { height: safeHeight(head.height), value: bare(wireHex(head.decision, 48)) };
+}
+
+function checkCheckpoint(head: Head, checkpoint: TrustedCheckpoint): void {
+  if (head.height !== checkpoint.height || head.root !== wireHex(checkpoint.root, 32)) {
+    throw new Error("State proof checkpoint mismatch");
+  }
 }
 
 async function limitedText(response: Response, limit: number): Promise<string> {

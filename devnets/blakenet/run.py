@@ -21,14 +21,14 @@ VOTER_KEY = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
 VOTER_PUBLIC = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
 
 
-def build(suite, genesis, prefix, *, falcon=False):
-    flags = ["-Dexample-falcon"] if falcon else []
+def build(suite, genesis, prefix, *, client=None):
+    flags = [f"-Dexample-{client}"] if client else []
     subprocess.run(
         [ZIG, "build", "--prefix", prefix, "-j4",
          f"-Dexample-suite={suite}", f"-Dexample-genesis={genesis}", *flags],
         cwd=ROOT, check=True, timeout=90,
     )
-    return prefix / "bin" / ("blakenet-falcon" if falcon else "blakenet")
+    return prefix / "bin" / (f"blakenet-{client}" if client else "blakenet")
 
 
 def port():
@@ -138,7 +138,7 @@ def validator(node, network, scratch, bundle, genesis, authority):
                     child.wait(timeout=5)
 
 
-def run(suite, source, pv, binaries, bundle, capture, binding):
+def run(suite, source, pv, binaries, bundle, capture, capture_class, binding):
     node = binaries / f"perseverance-node-{suite}"
     with node.open("rb") as executable:
         digest = hashlib.file_digest(executable, "sha256").hexdigest()
@@ -180,10 +180,12 @@ def run(suite, source, pv, binaries, bundle, capture, binding):
             if bundle is not None:
                 counter_proof = scratch / "counter.pstc"
                 counter_package = scratch / "counter.package"
+                class_proof = scratch / "class.pstc"
                 artifacts = ROOT / "contracts/artifacts"
+                sierra_file = artifacts / f"counter-{suite}.json"
+                casm_file = artifacts / f"counter-{suite}.casm"
                 arguments = [
-                    account, artifacts / f"counter-{suite}.json", artifacts / f"counter-{suite}.casm",
-                    counter_proof, counter_package,
+                    account, sierra_file, casm_file, counter_proof, counter_package, class_proof,
                 ]
                 if binding == "ts":
                     command = [
@@ -193,23 +195,39 @@ def run(suite, source, pv, binaries, bundle, capture, binding):
                 else:
                     subprocess.run([example, "fixture-transfer", url, authority, account], check=True, timeout=90)
                     command = [example, "fixture-counter", url, authority, *arguments]
-                height, decision, address, slot = subprocess.check_output(
+                height, decision, address, slot, class_id, compiled_id = subprocess.check_output(
                     command, timeout=360, text=True,
                 ).split()
+                verify = [node, "native-verify", "--genesis-dir", "frames", "--genesis-id", genesis,
+                          "--height", height, "--decided", decision, "--package", counter_package]
                 receipt = json.loads(subprocess.check_output(
-                    [node, "native-verify", "--genesis-dir", "frames", "--genesis-id", genesis,
-                     "--height", height, "--decided", decision, "--package", counter_package,
-                     "storage", counter_proof, address, slot], cwd=network, timeout=15, text=True,
+                    [*verify, "storage", counter_proof, address, slot], cwd=network, timeout=15, text=True,
                 ))
                 if len(receipt["entries"]) != 1 or int(receipt["entries"][0]["value"], 16) != 17:
                     raise RuntimeError("counter witness did not establish a value of 17 after revert")
-                print(f"{suite} verified counter after declare, deploy, invoke and revert", flush=True)
+                class_check = json.loads(subprocess.check_output(
+                    [*verify, "class-input", class_proof, class_id, sierra_file, casm_file],
+                    cwd=network, timeout=15, text=True,
+                ))
+                if class_check["class"] != class_id or class_check["state"] != receipt["state"]:
+                    raise RuntimeError("unexpected class witness checkpoint")
+                if capture_class:
+                    record = {
+                        "genesis": genesis, "height": int(height), "root": class_check["state"],
+                        "source_id": class_id, "compiled_id": compiled_id, "address": address,
+                        "class_proof": class_proof.read_bytes().hex(), "node_sha256": digest,
+                    }
+                    with (capture_class / f"class-{suite}.json").open("x") as output:
+                        json.dump(record, output, indent=2, sort_keys=True)
+                        output.write("\n")
+                print(f"{suite} verified counter storage and class after declare, deploy, invoke and revert", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--genesis-only", action="store_true", help="run head and storage proof checks only")
     parser.add_argument("--capture-genesis", type=Path, help="record proof vectors in a new directory")
+    parser.add_argument("--capture-class", type=Path, help="record verified counter class witnesses in a new directory")
     parser.add_argument("--binding", choices=("zig", "ts"), default="zig", help="choose the transaction client")
     parser.add_argument("--suite", choices=("blake2s", "blake3"), help="exercise a single suite")
     args = parser.parse_args()
@@ -217,6 +235,10 @@ if __name__ == "__main__":
         if not args.genesis_only:
             parser.error("--capture-genesis requires --genesis-only")
         args.capture_genesis.mkdir()
+    if args.capture_class:
+        if args.genesis_only:
+            parser.error("--capture-class requires the live counter flow")
+        args.capture_class.mkdir()
     source = Path(os.environ["PERSEVERANCE_SOURCE"]).resolve()
     binaries = Path(os.environ["PERSEVERANCE_BIN_DIR"]).resolve()
     pv = Path(os.environ["PV"]).resolve()
@@ -229,4 +251,4 @@ if __name__ == "__main__":
         with (bundle / "audit").open("rb") as runtime:
             print(f"oxcairo_audit_sha3_384={hashlib.file_digest(runtime, 'sha3_384').hexdigest()}", flush=True)
     for suite in ((args.suite,) if args.suite else ("blake2s", "blake3")):
-        run(suite, source, pv, binaries, bundle, args.capture_genesis, args.binding)
+        run(suite, source, pv, binaries, bundle, args.capture_genesis, args.capture_class, args.binding)
