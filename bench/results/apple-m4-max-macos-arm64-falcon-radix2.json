@@ -1,0 +1,458 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-10T19:10:37.738131+00:00",
+  "git_commit": "a00c5b5dbae99f79dda5990fad92100183d682c5",
+  "library_worktree_status": [
+    "M packages/crypto/falcon/CONTRACT.md",
+    " M packages/crypto/falcon/root.zig"
+  ],
+  "machine": {
+    "model": "Apple M4 Max",
+    "platform": "macOS-15.3.1-arm64-arm-64bit-Mach-O",
+    "logical_cores": 14,
+    "pinned_cpu": null,
+    "physical_cores": 14,
+    "performance_cores": 10,
+    "efficiency_cores": 4
+  },
+  "toolchain": {
+    "zig": {
+      "version": "0.17.1",
+      "flags": [
+        "-OReleaseFast",
+        "-mcpu=native"
+      ]
+    },
+    "rust": {
+      "version": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "flags": "-C target-cpu=native"
+    },
+    "c": {
+      "version": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ]
+    },
+    "openssl": "4.0.3",
+    "PQClean": {
+      "commit": "0586a824fc0d49df0b6b6e9179d8d15d06d0974f",
+      "flags": [
+        "-O3",
+        "-march=native"
+      ],
+      "implementation": "falcon-512/clean"
+    }
+  },
+  "workload": {
+    "rounds": 8,
+    "samples_per_round": 5,
+    "warmup_calls_per_worker": 128,
+    "sha256": {
+      "falcon_shake": "cad2e7766eeb3634065aac2a6360f6a5ee86818a1a8ddabb4d4c2152d822ae65"
+    }
+  },
+  "jezero_before_commit": "a00c5b5dbae99f79dda5990fad92100183d682c5",
+  "candidate_source_sha256": "bf7f6f8766be259918bff02643d6969a03eb0d6abcc8010e31583c21e7fdffd3",
+  "load_average_before": [
+    2.1455078125,
+    2.546875,
+    3.189453125
+  ],
+  "results": {
+    "falcon_shake_verify": {
+      "calls_per_sample": 128,
+      "reference": "PQClean-C",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              8701500,
+              7564583,
+              6979875,
+              6580792,
+              6168625
+            ],
+            "PQClean-C": [
+              5168000,
+              4625000,
+              4355000,
+              3862000,
+              3794000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              2324000,
+              2261000,
+              2301000,
+              2334000,
+              2324000
+            ],
+            "Jezero": [
+              4593083,
+              4608417,
+              4676709,
+              4806208,
+              4633875
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              4643292,
+              4587375,
+              4586291,
+              4685375,
+              4772917
+            ],
+            "PQClean-C": [
+              2257000,
+              2271000,
+              2289000,
+              2322000,
+              2318000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              2196000,
+              2271000,
+              2270000,
+              2269000,
+              2296000
+            ],
+            "Jezero": [
+              5469000,
+              5020042,
+              5269166,
+              5140667,
+              4985125
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              4986084,
+              5136666,
+              5069084,
+              5047292,
+              4996417
+            ],
+            "PQClean-C": [
+              2393000,
+              2384000,
+              2360000,
+              2372000,
+              2415000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              2229000,
+              2264000,
+              2329000,
+              2293000,
+              2320000
+            ],
+            "Jezero": [
+              4760542,
+              4837750,
+              4746916,
+              4710959,
+              4705708
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              4736500,
+              4753292,
+              4697584,
+              4748959,
+              4707416
+            ],
+            "PQClean-C": [
+              2246000,
+              2276000,
+              2338000,
+              2334000,
+              2425000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              2412000,
+              2398000,
+              2329000,
+              2347000,
+              2359000
+            ],
+            "Jezero": [
+              4644958,
+              4691500,
+              4741708,
+              4786625,
+              4765917
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000080",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 37064.938,
+          "minimum": 35830.398
+        },
+        "PQClean-C": {
+          "median": 18195.312,
+          "minimum": 17156.25
+        }
+      }
+    },
+    "falcon_shake_verify_before": {
+      "calls_per_sample": 128,
+      "reference": "Jezero-before",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              6674625,
+              6273083,
+              6005583,
+              5714750,
+              5557750
+            ],
+            "Jezero-before": [
+              179084958,
+              179085417,
+              178896583,
+              179153792,
+              178997958
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              179295167,
+              178950000,
+              178856167,
+              179089667,
+              179042875
+            ],
+            "Jezero": [
+              4601917,
+              4600583,
+              4579583,
+              4599125,
+              4630583
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              4588750,
+              4824959,
+              4750208,
+              4703042,
+              4670917
+            ],
+            "Jezero-before": [
+              179241666,
+              179100583,
+              179117000,
+              179093542,
+              179383125
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              178847167,
+              179227708,
+              179142250,
+              178904916,
+              179093125
+            ],
+            "Jezero": [
+              4601125,
+              4723833,
+              4712792,
+              4678500,
+              4678833
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              5002375,
+              5008500,
+              4797666,
+              4748250,
+              4730292
+            ],
+            "Jezero-before": [
+              179782417,
+              179007833,
+              179358084,
+              179079333,
+              178909041
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              179044375,
+              178917375,
+              179161292,
+              179120625,
+              178869708
+            ],
+            "Jezero": [
+              4609125,
+              4634209,
+              4860208,
+              4698042,
+              4727416
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              4665875,
+              4607917,
+              4589333,
+              4659500,
+              4725209
+            ],
+            "Jezero-before": [
+              179031709,
+              179027209,
+              179040041,
+              179184375,
+              179246667
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              179247542,
+              181431833,
+              181013583,
+              179811417,
+              179143875
+            ],
+            "Jezero": [
+              4664375,
+              4601208,
+              4650125,
+              4657625,
+              4681792
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000080",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 36628.418,
+          "minimum": 35777.992
+        },
+        "Jezero-before": {
+          "median": 1399079.262,
+          "minimum": 1397243.492
+        }
+      }
+    }
+  },
+  "load_average_after": [
+    2.20947265625,
+    2.54541015625,
+    3.1806640625
+  ]
+}

@@ -16,6 +16,10 @@
   hash-to-point on both transaction hash suites. The verifier checks the
   multiplication hint on all 512 roots of the Falcon ring and the joint
   squared-norm bound of 34,034,726.
+- Standard-key import and hint verification use a radix-2 transform in the
+  account's square-root ordering. Tests compare every monomial and dense
+  polynomials against direct modular evaluation. The packed key and signature
+  encodings are stable across the transform.
 - Verification and conversion use fixed-size storage and work on public data.
   Callers integrating private keys supply their own signer.
 

@@ -143,9 +143,15 @@ signing.
 Use `JEZERO_PQCLEAN_REFERENCE=/path/to/PQClean` to supply a local checkout
 at the pin. Otherwise the harness fetches the source into scratch. The
 [M4 Max receipt](results/apple-m4-max-macos-arm64-falcon.json) records all
-times. It shows a substantial gap in the full verification paths. Jezero
-checks the supplied hint by evaluating the polynomials at all roots, while
-PQClean computes the product with an NTT.
+times for the initial direct root evaluation. To compare an earlier Jezero
+revision with the current radix-2 transform in the same run, use
+`bench/run --suite falcon --falcon-before a00c5b5 --rounds 8`.
+
+In the interleaved M4 Max before and after pairs, median verification fell
+from 1,399.08 µs (1,397.24 µs minimum) to 36.63 µs (35.78 µs minimum).
+The paired speedup was 38.2×. The second comparison in the same run measured
+37.06 µs (35.83 µs minimum) for Jezero and 18.20 µs (17.16 µs minimum)
+for PQClean. [Raw pairs](results/apple-m4-max-macos-arm64-falcon-radix2.json)
 
 `scripts/check --bench` runs the repository gate, then compares against the
 checked-in Apple M4 Max baseline. Set `JEZERO_BENCH_BASELINE` to a matching

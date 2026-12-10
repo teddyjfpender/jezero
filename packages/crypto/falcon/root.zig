@@ -45,8 +45,7 @@ pub const PublicKey = struct {
             coefficients[index] = @intCast(coefficient);
             index += 1;
         }
-        var transformed: Polynomial = undefined;
-        for (&transformed, roots) |*value, root| value.* = evaluate(&coefficients, root);
+        const transformed = evaluateAtRoots(&coefficients);
         return .{ .words = pack(&transformed) catch unreachable };
     }
 
@@ -151,9 +150,10 @@ pub fn verify(
     }
     if (norm > norm_bound) return error.InvalidSignature;
 
-    for (roots, key) |root, h| {
-        const product = @as(u32, evaluate(&s1, root)) * h % modulus;
-        if (product != evaluate(&hint, root)) return error.InvalidSignature;
+    const signature_values = evaluateAtRoots(&s1);
+    const hint_values = evaluateAtRoots(&hint);
+    for (signature_values, key, hint_values) |coefficient, h, expected| {
+        if (multiplyModulo(coefficient, h) != expected) return error.InvalidSignature;
     }
 }
 
@@ -217,6 +217,42 @@ fn centeredSquare(value: u16) u32 {
     return reduced * reduced;
 }
 
+fn multiplyModulo(left: u16, right: u16) u16 {
+    return @intCast(@as(u32, left) * right % modulus);
+}
+
+/// The even and odd sub-polynomials are evaluated at each parent root w.
+/// The two child evaluations are E(w) ± sqrt(w) O(w), in the account's root order.
+fn evaluateAtRoots(polynomial: *const Polynomial) Polynomial {
+    var input: Polynomial = undefined;
+    var output: Polynomial = undefined;
+    for (polynomial, 0..) |coefficient, index| {
+        input[@bitReverse(@as(u9, @intCast(index)))] = coefficient;
+    }
+    var from = &input;
+    var to = &output;
+    var half: usize = 1;
+    while (half < dimension) : (half *= 2) {
+        const width = half * 2;
+        const twiddles = root_table.twiddles[half..][0..half];
+        var offset: usize = 0;
+        while (offset < dimension) : (offset += width) {
+            const even_values = from[offset..][0..half];
+            const odd_values = from[offset + half ..][0..half];
+            const children = to[offset..][0..width];
+            for (even_values, odd_values, twiddles, 0..) |even, odd, twiddle, index| {
+                const product = multiplyModulo(odd, twiddle);
+                const sum = even + product;
+                const difference = even + modulus - product;
+                children[2 * index] = if (sum >= modulus) sum - modulus else sum;
+                children[2 * index + 1] = if (difference >= modulus) difference - modulus else difference;
+            }
+        }
+        std.mem.swap(*Polynomial, &from, &to);
+    }
+    return from.*;
+}
+
 fn evaluate(poly: *const Polynomial, root: u16) u16 {
     var acc: u32 = 0;
     var iter = std.mem.reverseIterator(poly[0..]);
@@ -225,11 +261,14 @@ fn evaluate(poly: *const Polynomial, root: u16) u16 {
 }
 
 // Each root doubles into its smaller square root and that root's negation.
-const roots = blk: {
+const root_table: struct { roots: Polynomial, twiddles: Polynomial } = blk: {
     @setEvalBranchQuota(80_000);
     var smaller: [modulus]u16 = @splat(0);
     for (1..modulus / 2 + 1) |candidate| smaller[(candidate * candidate) % modulus] = @intCast(candidate);
     var out: [dimension]u16 = undefined;
+    var twiddles: [dimension]u16 = undefined;
+    twiddles[0] = 0;
+    twiddles[1] = 1479;
     out[0] = 1479;
     out[1] = modulus - 1479;
     var level_size: usize = 2;
@@ -238,9 +277,36 @@ const roots = blk: {
         while (index != 0) {
             index -= 1;
             const root = smaller[out[index]];
+            twiddles[level_size + index] = root;
             out[index * 2] = root;
             out[index * 2 + 1] = modulus - root;
         }
     }
-    break :blk out;
+    break :blk .{ .roots = out, .twiddles = twiddles };
 };
+
+test "Falcon transform preserves every monomial in the account root ordering" {
+    var powers: Polynomial = @splat(1);
+    var basis: Polynomial = @splat(0);
+    for (0..dimension) |degree| {
+        basis[degree] = 1;
+        try std.testing.expectEqual(powers, evaluateAtRoots(&basis));
+        basis[degree] = 0;
+        for (&powers, root_table.roots) |*power, root| power.* = multiplyModulo(power.*, root);
+    }
+}
+
+test "Falcon transform matches portable Horner evaluation at every root" {
+    var polynomial: Polynomial = undefined;
+    for ([_]u32{ 1, 11, 229 }) |seed| {
+        var state = seed;
+        for (&polynomial) |*coefficient| {
+            state = state *% 1_664_525 +% 1_013_904_223;
+            coefficient.* = @intCast(state % modulus);
+        }
+        const actual = evaluateAtRoots(&polynomial);
+        for (actual, root_table.roots) |value, root| {
+            try std.testing.expectEqual(evaluate(&polynomial, root), value);
+        }
+    }
+}

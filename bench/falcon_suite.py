@@ -74,13 +74,27 @@ def inputs(directory):
             {"falcon_shake": target})
 
 
+def build_jezero(zig, zig_flags, source, binary):
+    subprocess.run([zig, "build-exe", *zig_flags, "--dep", "falcon", "-Mroot=bench/falcon.zig",
+                    *zig_flags, f"-Mfalcon={source}", f"-femit-bin={binary}"],
+                   cwd=ROOT, check=True)
+
+
+def build_before(directory, zig, zig_flags, revision):
+    commit = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"],
+                                     cwd=ROOT, text=True).strip()
+    source = directory / "falcon-before.zig"
+    source.write_bytes(subprocess.check_output(["git", "show", f"{commit}:packages/crypto/falcon/root.zig"], cwd=ROOT))
+    binary = directory / "jezero-falcon-before"
+    build_jezero(zig, zig_flags, source, binary)
+    return binary, commit
+
+
 def build(directory, zig, cc, zig_flags, cc_flags):
     candidate = directory / "jezero-falcon"
     reference = directory / "pqclean-falcon"
     adapter = directory / "falcon-adapter.o"
-    subprocess.run([zig, "build-exe", *zig_flags, "--dep", "falcon", "-Mroot=bench/falcon.zig",
-                    *zig_flags, "-Mfalcon=packages/crypto/falcon/root.zig", f"-femit-bin={candidate}"],
-                   cwd=ROOT, check=True)
+    build_jezero(zig, zig_flags, "packages/crypto/falcon/root.zig", candidate)
     source = checkout(directory, "PQClean", "JEZERO_PQCLEAN_REFERENCE", REFERENCE_URL, REFERENCE_COMMIT)
     clean = source / "crypto_sign" / "falcon-512" / "clean"
     common = source / "common"

@@ -178,11 +178,14 @@ def main():
     parser.add_argument("--output", type=Path, help="write result JSON here")
     parser.add_argument("--baseline", type=Path, help="fail on a relative median regression above 3 percent")
     parser.add_argument("--suite", choices=("crypto", "hash", "xmss", "falcon"), default="crypto")
+    parser.add_argument("--falcon-before", metavar="REVISION", help="also time an earlier Jezero Falcon verifier")
     args = parser.parse_args()
     if args.rounds < 2 or args.rounds % 2 or args.samples < 3 or args.samples % 2 == 0:
         parser.error("rounds must be even and at least 2, samples must be odd and at least 3")
     if args.cpu is not None and (platform.system() != "Linux" or args.cpu < 0):
         parser.error("--cpu requires Linux and a nonnegative CPU index")
+    if args.falcon_before is not None and args.suite != "falcon":
+        parser.error("--falcon-before requires --suite falcon")
     zig, cc, cargo = [os.getenv(key, key.lower()) for key in ("ZIG", "CC", "CARGO")]
     libraries = {
         "crypto": ("p384", "starknet-hash"),
@@ -224,6 +227,11 @@ def main():
             paths, reference = falcon_suite.build(scratch, zig, cc, ZIG_FLAGS, CC_FLAGS)
             info["toolchain"]["PQClean"] = reference
             scenarios, cases = falcon_suite.inputs(scratch)
+            if args.falcon_before is not None:
+                paths["Jezero-before"], info["jezero_before_commit"] = falcon_suite.build_before(scratch, zig, ZIG_FLAGS, args.falcon_before)
+                info["candidate_source_sha256"] = hashlib.sha256(Path("packages/crypto/falcon/root.zig").read_bytes()).hexdigest()
+                _, calls, command, workload = scenarios["falcon_shake_verify"]
+                scenarios["falcon_shake_verify_before"] = ("Jezero-before", calls, command, workload)
         else:
             paths = compile_workers(scratch, zig, cc, cargo)
             cases = workloads(scratch)
