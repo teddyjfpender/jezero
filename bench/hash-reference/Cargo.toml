@@ -1,0 +1,9 @@
+[package]
+name = "jezero_hash_bench_reference"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+blake2 = "=0.10.6"
+blake3 = "=1.8.7"
