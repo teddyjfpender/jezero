@@ -29,6 +29,7 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
             root: StateRoot,
             authority_id: [48]u8,
         };
+        pub const Checkpoint = Proof.Checkpoint;
         pub const Submission = struct {
             id: Net.TransactionId,
             target_height: u64,
@@ -131,9 +132,21 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
         }
 
         pub fn submit(self: *Self, record: Tx.Signed) !Submission {
+            return self.submitForParent(record, null);
+        }
+
+        /// Pin a submission to the exact head that supplied the transaction nonce.
+        pub fn submitAt(self: *Self, record: Tx.Signed, parent: Head) !Submission {
+            return self.submitForParent(record, parent);
+        }
+
+        fn submitForParent(self: *Self, record: Tx.Signed, parent: ?Head) !Submission {
             const id = try Tx.inspect(record.bytes);
             if (!std.mem.eql(u8, &id.bytes, &record.id.bytes)) return error.TransactionIdMismatch;
             const head = try self.getHead();
+            if (parent) |expected| {
+                if (!std.meta.eql(expected, head)) return error.SubmissionHeadChanged;
+            }
             const target = try std.math.add(u64, head.height, 1);
             const transaction_hex = try self.allocator.alloc(u8, try std.math.mul(usize, record.bytes.len, 2));
             defer self.allocator.free(transaction_hex);
@@ -145,10 +158,10 @@ pub fn Client(comptime profile: profiles.Blakenet) type {
             defer response.deinit();
             const value = response.outcome.result;
             const returned_id = try transactionId(value);
-            const parent = try hexField(48, value, "parent");
+            const returned_parent = try hexField(48, value, "parent");
             const height = try unsigned(u64, try field(value, "height"));
             if (!std.mem.eql(u8, &returned_id.bytes, &id.bytes)) return error.TransactionIdMismatch;
-            if (height != target or !std.mem.eql(u8, &parent, &head.decision.bytes)) return error.SubmissionParentMismatch;
+            if (height != target or !std.mem.eql(u8, &returned_parent, &head.decision.bytes)) return error.SubmissionParentMismatch;
             return .{ .id = id, .target_height = height, .parent = head.decision };
         }
 

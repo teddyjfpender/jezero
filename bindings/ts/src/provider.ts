@@ -13,6 +13,16 @@ export class RpcError extends Error {
 
 type Json = Record<string, unknown>;
 export type Head = TrustedCheckpoint & { decision: Hex; authority: Hex };
+export class HeadChangedError extends Error {
+  constructor(public readonly expected: Head, public readonly observed: Head) {
+    super("Blakenet head changed before submission");
+    this.name = "HeadChangedError";
+  }
+}
+
+export type AccountOptions =
+  | (TransactionOptions & { checkpoint?: never })
+  | (Omit<TransactionOptions, "nonce"> & { checkpoint: TrustedCheckpoint; nonce?: never });
 export interface Receipt<P extends Profile> {
   id: TransactionId<P>;
   kind: string;
@@ -109,11 +119,13 @@ export class Provider<P extends Profile> {
     };
   }
 
-  async submit(signed: Signed<P>): Promise<Submission<P>> {
+  async submit(signed: Signed<P>, expectedHead?: Head): Promise<Submission<P>> {
     const record = this.network.exportRecord(signed);
     const id = this.network.inspect(record);
     if (id.hex !== signed.id.hex) throw new Error("Signed transaction ID mismatch");
+    const expected = expectedHead && { ...expectedHead };
     const head = await this.getHead();
+    if (expected) checkHead(expected, head);
     const result = object(await this.request("perseverance_submitTransaction", {
       parent: bare(head.decision),
       transaction: bare(hex(record)),
@@ -345,19 +357,22 @@ export class Account<P extends Profile> {
     provider.network.require(address, "address");
   }
 
-  async execute(calls: readonly Call<P>[], options: TransactionOptions): Promise<Submission<P>> {
-    return this.send(this.provider.network.prepareInvoke(this.address, calls, options));
+  async execute(calls: readonly Call<P>[], options: AccountOptions): Promise<Submission<P>> {
+    const planned = options.checkpoint === undefined ? calls : calls.map(call => ({ ...call, calldata: call.calldata?.slice() }));
+    return this.authorize(options, tx => this.provider.network.prepareInvoke(this.address, planned, tx));
   }
 
-  async declare(sierra: Uint8Array, casm: Uint8Array, options: TransactionOptions): Promise<Submission<P> & { source: SourceId<P>; compiled: CompiledId<P> }> {
+  async declare(sierra: Uint8Array, casm: Uint8Array, options: AccountOptions): Promise<Submission<P> & { source: SourceId<P>; compiled: CompiledId<P> }> {
     const net = this.provider.network;
-    const source = net.sourceId(sierra);
-    const compiled = net.compiledId(casm);
-    const submission = await this.send(net.prepareDeclare(this.address, sierra, casm, options));
+    const sourceBytes = options.checkpoint === undefined ? sierra : new Uint8Array(sierra);
+    const executableBytes = options.checkpoint === undefined ? casm : new Uint8Array(casm);
+    const source = net.sourceId(sourceBytes);
+    const compiled = net.compiledId(executableBytes);
+    const submission = await this.authorize(options, tx => net.prepareDeclare(this.address, sourceBytes, executableBytes, tx));
     return { ...submission, source, compiled };
   }
 
-  async deploy(source: SourceId<P>, salt: Felt, constructor: readonly Felt[], options: TransactionOptions, unique = false): Promise<Submission<P> & { address: Address<P> }> {
+  async deploy(source: SourceId<P>, salt: Felt, constructor: readonly Felt[], options: AccountOptions, unique = false): Promise<Submission<P> & { address: Address<P> }> {
     const net = this.provider.network;
     const address = net.deriveAddress(source, salt, constructor, unique ? this.address : net.address(0n));
     const submission = await this.execute([net.deployment(source, salt, constructor, unique)], options);
@@ -368,14 +383,26 @@ export class Account<P extends Profile> {
     return this.send(this.provider.network.prepareDeployAccount(this.address, source, salt, constructor, options));
   }
 
-  async upgrade(address: Address<P>, entrypoint: string, source: SourceId<P>, options: TransactionOptions): Promise<Submission<P>> {
+  async upgrade(address: Address<P>, entrypoint: string, source: SourceId<P>, options: AccountOptions): Promise<Submission<P>> {
     return this.execute([this.provider.network.upgrade(address, entrypoint, source)], options);
   }
 
-  private async send(prepared: Prepared<P>): Promise<Submission<P>> {
-    await this.provider.getHead();
+  private async authorize(options: AccountOptions, prepare: (tx: TransactionOptions) => Prepared<P>): Promise<Submission<P>> {
+    if (options.checkpoint === undefined) return this.send(prepare(options));
+    if (options.nonce !== undefined) throw new TypeError("Choose a checkpoint or an explicit nonce");
+    const checkpoint = { ...options.checkpoint };
+    const tip = options.tip;
+    const bounds = { l1Gas: { ...options.bounds.l1Gas }, l1DataGas: { ...options.bounds.l1DataGas }, l2Gas: { ...options.bounds.l2Gas } };
+    const head = await this.provider.getHead();
+    const nonce = await this.provider.getNonce(head, checkpoint, this.address);
+    return this.send(prepare({ nonce, bounds, tip }), head);
+  }
+
+  private async send(prepared: Prepared<P>, parent?: Head): Promise<Submission<P>> {
+    const head = await this.provider.getHead();
+    if (parent) checkHead(parent, head);
     const signature = await this.signer.sign(prepared.id);
-    return this.provider.submit(this.provider.network.attachSignature(prepared, signature));
+    return this.provider.submit(this.provider.network.attachSignature(prepared, signature), parent);
   }
 }
 
@@ -431,6 +458,11 @@ function checkCheckpoint(head: Head, checkpoint: TrustedCheckpoint): void {
   if (head.height !== checkpoint.height || head.root !== wireHex(checkpoint.root, 32)) {
     throw new Error("State proof checkpoint mismatch");
   }
+}
+
+function checkHead(expected: Head, observed: Head): void {
+  if (expected.height !== observed.height || expected.decision !== observed.decision ||
+      expected.root !== observed.root || expected.authority !== observed.authority) throw new HeadChangedError(expected, observed);
 }
 
 async function limitedText(response: Response, limit: number): Promise<string> {

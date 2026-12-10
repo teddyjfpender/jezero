@@ -177,6 +177,7 @@ def run(suite, source, pv, binaries, bundle, capture, capture_class, binding):
                 with (capture / f"{suite}.json").open("x") as output:
                     json.dump(record, output, indent=2, sort_keys=True)
                     output.write("\n")
+                capture_nonce(capture, suite, node, network, scratch, url, head, address, digest)
             if bundle is not None:
                 counter_proof = scratch / "counter.pstc"
                 counter_package = scratch / "counter.package"
@@ -221,6 +222,32 @@ def run(suite, source, pv, binaries, bundle, capture, capture_class, binding):
                         json.dump(record, output, indent=2, sort_keys=True)
                         output.write("\n")
                 print(f"{suite} verified counter storage and class after declare, deploy, invoke and revert", flush=True)
+
+
+def capture_nonce(capture, suite, node, network, scratch, url, head, address, digest):
+    owner = address.removeprefix("0x")
+    slot = "00" * 32
+    genesis = head["genesis_id"]
+    request = urllib.request.Request(url, json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "perseverance_getStateProof",
+        "params": {"height": 0, "value": genesis, "query": {"storage": owner}, "keys": [slot]},
+    }).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        witness = json.load(response)["result"]
+    proof = scratch / "nonce.pstc"
+    proof.write_bytes(bytes.fromhex(witness))
+    verified = json.loads(subprocess.check_output(
+        [node, "native-verify", "--genesis-dir", "frames", "--genesis-id", genesis,
+         "--height", "0", "--decided", genesis, "storage", proof, owner, slot],
+        cwd=network, timeout=15, text=True,
+    ))
+    if int(verified["contract"]["nonce"], 16) != 0 or verified["state"] != head["state"]:
+        raise RuntimeError("genesis witness did not establish the account nonce")
+    with (capture / f"nonce-{suite}.json").open("x") as output:
+        json.dump({"genesis": genesis, "root": verified["state"], "owner": owner,
+                   "nonce": verified["contract"]["nonce"], "proof": witness, "node_sha256": digest},
+                  output, indent=2, sort_keys=True)
+        output.write("\n")
 
 
 if __name__ == "__main__":

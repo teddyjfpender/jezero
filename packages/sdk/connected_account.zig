@@ -23,6 +23,7 @@ pub fn Account(comptime profile: profiles.Blakenet) type {
             nonce: Felt,
             bounds: Bounds,
             tip: u64 = 0,
+            expected_head: ?Rpc.Head = null,
         };
         pub const Deployment = struct {
             address: Net.Address,
@@ -33,6 +34,14 @@ pub fn Account(comptime profile: profiles.Blakenet) type {
             compiled: Net.CompiledId,
             transaction: Rpc.Submission,
         };
+
+        /// Verify the account nonce against an independently authenticated checkpoint.
+        /// Any transaction using these options keeps that parent through submission.
+        pub fn optionsAt(self: Self, checkpoint: Rpc.Checkpoint, bounds: Bounds, tip: u64) !Options {
+            const head = try self.provider.getHead();
+            const nonce = try self.provider.getNonce(head, checkpoint, self.address);
+            return .{ .nonce = nonce, .bounds = bounds, .tip = tip, .expected_head = head };
+        }
 
         pub fn execute(self: Self, calls: []const Rules.Call, options: Options) !Rpc.Submission {
             const allocator = self.provider.allocator;
@@ -78,8 +87,10 @@ pub fn Account(comptime profile: profiles.Blakenet) type {
 
         fn send(self: Self, options: Options, operation: Tx.Operation, sierra: ?[]const u8) !Rpc.Submission {
             const allocator = self.provider.allocator;
-            // A long-lived provider also checks before local signing, then rechecks the head at submission.
-            _ = try self.provider.getHead();
+            const current_head = try self.provider.getHead();
+            if (options.expected_head) |expected| {
+                if (!std.meta.eql(expected, current_head)) return error.SubmissionHeadChanged;
+            }
             const prepared = try Tx.prepare(allocator, .{
                 .sender = self.address,
                 .nonce = options.nonce,
@@ -89,6 +100,7 @@ pub fn Account(comptime profile: profiles.Blakenet) type {
             defer prepared.deinit(allocator);
             const signed = try self.signer.sign(allocator, prepared);
             defer signed.deinit(allocator);
+            if (options.expected_head) |head| return self.provider.submitAt(signed, head);
             return self.provider.submit(signed);
         }
     };

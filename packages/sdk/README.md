@@ -30,4 +30,8 @@ Pass the destination contract, member name, translated keys and cell offset from
 the target contract layout. The returned pair carries both profiles and exposes
 the target base and the actual offset cell.
 
+For strict Blakenet, `try account.optionsAt(checkpoint, bounds, tip)` verifies
+the deployed sender's nonce and produces options for `execute`, `declare`, or
+`deploy` with the head pinned. Pass an independently authenticated checkpoint.
+
 Build and run package tests with `zig build test` from this directory using Zig 0.17.1. The workspace conformance tests run with `scripts/check` at the repository root. See [CONTRACT.md](CONTRACT.md) for the API boundary.

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Account, CairoAbi, CodecError, Contract, FalconExternalSigner, Network, P256Signer, Provider, RpcError, fromHex, hex, loadWasm, profile } from "../dist/index.js";
+import { Account, CairoAbi, CodecError, Contract, FalconExternalSigner, HeadChangedError, Network, P256Signer, Provider, RpcError, fromHex, hex, loadWasm, profile } from "../dist/index.js";
 
 const root = new URL("../../../", import.meta.url);
 const wasm = await loadWasm(await readFile(new URL("zig-out/bin/starknet_zig.wasm", root)));
@@ -45,6 +45,76 @@ test("class proofs authenticate exact artifacts on both suites", async () => {
     assert.throws(() => network.verifyClass(checkpoint, id, witness, casm, sierra), CodecError);
     assert.throws(() => network.verifyClass({ ...checkpoint, height: checkpoint.height - 1n }, id, witness, sierra, casm), CodecError);
   }
+});
+
+test("checkpoint-backed account writes use the proven nonce and refuse a changed parent", async () => {
+  const suite = "blake3";
+  const fixture = JSON.parse(await readFile(new URL(`vectors/perseverance/pstc/nonce-${suite}.json`, root), "utf8"));
+  const net = new Network(wasm, profile(suite, `0x${fixture.genesis}`));
+  const owner = net.address(`0x${fixture.owner}`);
+  const authority = "aa".repeat(48);
+  const original = fixture.genesis;
+  const checkpoint = { height: 0n, root: `0x${fixture.root}` };
+  const call = { to: net.address(7n), entrypoint: "increment", calldata: [9n] };
+  const tx = { checkpoint, bounds: options.bounds };
+  const expected = net.prepareInvoke(owner, [call], { bounds: tx.bounds, nonce: BigInt(`0x${fixture.nonce}`) });
+  let parent = original;
+  let mode = "accept";
+  let signs = 0;
+  let submits = 0;
+  let proofs = 0;
+  const rpc = async (_, request) => {
+    const { method, params } = JSON.parse(request.body);
+    const reply = result => Response.json({ id: 1, jsonrpc: "2.0", result });
+    switch (method) {
+    case "perseverance_getHead": return reply({ height: parent === original ? 0 : 1, value: parent,
+      profile: net.descriptor.slice(2), genesis_id: fixture.genesis, state: fixture.root, authority_id: authority });
+    case "perseverance_getStateProof":
+      assert.deepEqual(params, { height: 0, value: original, query: { storage: fixture.owner }, keys: ["00".repeat(32)] });
+      proofs++;
+      if (mode === "before-sign") parent = "51".repeat(48);
+      return reply(fixture.proof);
+    case "perseverance_submitTransaction": {
+      submits++;
+      assert.equal(params.parent, original);
+      const id = net.inspect(fromHex(params.transaction));
+      assert.equal(id.hex, expected.id.hex);
+      return reply({ transaction_id: id.hex.slice(2), height: 1, parent: original });
+    }
+    default: throw new Error(`Unexpected RPC ${method}`);
+    }
+  };
+  const provider = await Provider.open(net, "http://127.0.0.1:5000", { authority: `0x${authority}`, fetch: rpc });
+  const secret = new Uint8Array(32);
+  secret[31] = 1;
+  const signer = new P256Signer(wasm, net, secret);
+  const account = new Account(provider, owner, { sign(id) {
+    assert.equal(id.hex, expected.id.hex);
+    signs++;
+    if (mode === "during-sign") parent = "52".repeat(48);
+    return signer.sign(id);
+  } });
+  try {
+    assert.equal((await account.execute([call], tx)).id.hex, expected.id.hex);
+    assert.equal(proofs, 1);
+    assert.equal(signs, 1);
+    assert.equal(submits, 1);
+
+    await assert.rejects(account.execute([call], { ...tx, checkpoint: { ...checkpoint, root: `0x${"00".repeat(32)}` } }), /checkpoint mismatch/);
+    assert.equal(proofs, 1);
+    assert.equal(signs, 1);
+
+    mode = "before-sign";
+    await assert.rejects(account.execute([call], tx), HeadChangedError);
+    assert.equal(signs, 1);
+    assert.equal(submits, 1);
+
+    parent = original;
+    mode = "during-sign";
+    await assert.rejects(account.execute([call], tx), error => error instanceof HeadChangedError && error.observed.height === 1n);
+    assert.equal(signs, 2);
+    assert.equal(submits, 1);
+  } finally { signer.destroy(); }
 });
 
 for (const suite of ["blake2s", "blake3"]) {

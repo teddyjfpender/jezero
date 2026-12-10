@@ -11,15 +11,13 @@ import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, p
 const codec = await loadWasm(wasmBytes);
 const network = new Network(codec, profile("blake2s", trustedGenesis));
 const provider = await Provider.open(network, walletRpcUrl, { authority: trustedAuthority });
-const head = await provider.getHead();
 const owner = network.address(accountHex);
-const nonce = await provider.getNonce(head, trustedCheckpoint, owner);
 const signer = new P256Signer(codec, network, secretBytes);
 const account = new Account(provider, owner, signer);
 const counter = new Contract(network.address(counterHex), new CairoAbi(codec, counterSierra));
 
 try {
-  const submission = await counter.invoke(account, "write_read", { value: 17n, revert_after: 0n }, { nonce, bounds });
+  const submission = await counter.invoke(account, "write_read", { value: 17n, revert_after: 0n }, { checkpoint: trustedCheckpoint, bounds });
   const included = await provider.waitForTransaction(submission.id);
   console.log(included.receipt);
 } finally {
@@ -29,6 +27,11 @@ try {
 
 Use operator-supplied genesis and authority pins. Authenticate a state root
 before using it as a trusted checkpoint. Resource bounds are explicit.
+Checkpoint-backed account operations verify the sender nonce and pin the
+submission to that head. If the parent changes, the operation throws
+`HeadChangedError` before broadcasting. Supply a fresh authenticated checkpoint
+to retry, or supply an explicit nonce when sequencing transactions yourself.
+`deployAccount` takes an explicit nonce for the counterfactual sender.
 `Provider` exposes head, status, receipts, classes, certificate bytes, and
 verified storage or nonce reads. `Account` exposes execute, declare,
 deploy, deploy-account and upgrade. `CairoAbi` encodes named or ordered

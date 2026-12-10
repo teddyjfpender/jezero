@@ -29,7 +29,7 @@ if (mode === "genesis") {
     async function options() {
       const latest = await provider.getHead();
       return {
-        nonce: await provider.getNonce(latest, latest, funded),
+        checkpoint: latest,
         bounds: {
           l1Gas: { amount: 60_000n, price: 10_000n },
           l1DataGas: { amount: 60_000n, price: 60_000n },

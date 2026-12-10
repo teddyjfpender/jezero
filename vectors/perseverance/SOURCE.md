@@ -34,6 +34,9 @@ See the accompanying LICENSE.
   balance of the public development account. Regenerate through
   `python3 devnets/blakenet/run.py --genesis-only --capture-genesis <new-directory>`
   with the environment in the [harness README](../../devnets/blakenet/README.md).
+  The same command captures `pstc/nonce-{blake2s,blake3}.json`. These witnesses
+  cover the deployed public development account at the zero slot. The upstream
+  native verifier checked the account's nonce against the genesis root.
 - `classes/class-{blake2s,blake3}.json` were captured from strict scratch
   validators at the counter's final block. The validators used the rebuilt
   OxCairo pin documented in the harness. Each proof was checked with

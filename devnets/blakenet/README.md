@@ -84,6 +84,18 @@ authenticated class and nonces, and the balances after fees. The native verifier
 independently checks the recipient's 1 STRK credit. Use `--suite` to select one
 validator.
 
+To run the same workflow through the TypeScript SDK, first build the bindings
+with `scripts/check-bindings`.
+
+```sh
+python3 -B devnets/blakenet/deploy-account.py --binding ts
+python3 -B devnets/blakenet/deploy-account.py --binding bun
+NODE_FFI=/path/to/ffi-enabled/node python3 -B devnets/blakenet/deploy-account.py --binding node-native
+```
+
+`ts` uses Node.js and WASM. `bun` and `node-native` use the native Zig library.
+Node's native backend needs an FFI-enabled Node.js build.
+
 ## Contract replacement
 
 The SDK encodes the native replacement call with `PVID_REPLACE_V1`, two

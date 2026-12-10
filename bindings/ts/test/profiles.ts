@@ -1,4 +1,4 @@
-import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, profile } from "../src/index.js";
+import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, type TrustedCheckpoint, profile } from "../src/index.js";
 
 declare const codec: Codec;
 const net = new Network(codec, profile("blake3", "0x01"));
@@ -9,8 +9,15 @@ const signer = new P256Signer(codec, net, new Uint8Array(32));
 const address = net.address(20n);
 const constructor = [1n, 2n];
 const source = net.sourceId(new Uint8Array(10));
-new Account(provider, address, signer);
+const account = new Account(provider, address, signer);
 net.deriveAddress(source, 5n, constructor);
+declare const checkpoint: TrustedCheckpoint;
+const resource = { amount: 1n, price: 1n };
+const bounds = { l1Gas: resource, l1DataGas: resource, l2Gas: resource };
+account.execute([], { checkpoint, bounds });
+account.execute([], { nonce: 0n, bounds });
+// @ts-expect-error A checkpoint and explicit nonce are mutually exclusive.
+account.execute([], { checkpoint, nonce: 0n, bounds });
 
 // @ts-expect-error The genesis participates in the SDK brand.
 new Account(provider, anotherGenesis.address(20n), signer);

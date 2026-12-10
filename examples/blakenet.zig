@@ -87,7 +87,7 @@ fn transfer(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, p
     const recipient = try Net.Address.fromBytes(sz.Felt.fromSmall(0x1234).bytes());
     const amount = sz.U256.fromInt(1_000_000_000_000_000_000).calldata();
     const calldata = [1]sz.Felt{recipient.felt()} ++ amount;
-    const submission = account.execute(&.{Net.Account.Call.named(token, "transfer", &calldata)}, transactionOptions(0)) catch |err| {
+    const submission = account.execute(&.{Net.Account.Call.named(token, "transfer", &calldata)}, try verifiedOptions(account, 0)) catch |err| {
         logRemote(provider);
         return err;
     };
@@ -117,15 +117,17 @@ fn transfer(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, p
     try out.print("included height={d} index={d} verified_recipient_balance={d}\n", .{ included.height, included.index, amount[0].value });
 }
 
-fn transactionOptions(nonce: u64) Net.ConnectedAccount.Options {
-    return .{
-        .nonce = sz.Felt.fromSmall(nonce),
-        .bounds = .{
-            .l1_gas = .{ .amount = 60_000, .price = 10_000 },
-            .l1_data_gas = .{ .amount = 60_000, .price = 60_000 },
-            .l2_gas = .{ .amount = 10_000_000_000, .price = 10_000_000 },
-        },
-    };
+fn verifiedOptions(account: Net.ConnectedAccount, expected_nonce: u64) !Net.ConnectedAccount.Options {
+    // This isolated fixture gets its checkpoint from the node it started.
+    const head = try account.provider.getHead();
+    const checkpoint: Net.StateProof.Checkpoint = .{ .height = head.height, .root = head.root.bytes };
+    const tx = try account.optionsAt(checkpoint, .{
+        .l1_gas = .{ .amount = 60_000, .price = 10_000 },
+        .l1_data_gas = .{ .amount = 60_000, .price = 60_000 },
+        .l2_gas = .{ .amount = 10_000_000_000, .price = 10_000_000 },
+    }, 0);
+    if (tx.nonce.value != expected_nonce) return error.WrongNonce;
+    return tx;
 }
 
 fn counter(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, paths: []const [:0]const u8, out: *std.Io.Writer) !void {
@@ -148,7 +150,7 @@ fn counter(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, pa
         .class_bytes = 4 * 1024 * 1024,
         .sierra_words = 1 << 20,
         .bytecode_words = 1 << 20,
-    }, transactionOptions(1));
+    }, try verifiedOptions(account, 1));
     try expectExecution(provider, io, declared.transaction.id, false);
     const after_declare = try provider.getHead();
     const declaration_checkpoint: Net.StateProof.Checkpoint = .{ .height = after_declare.height, .root = after_declare.root.bytes };
@@ -156,13 +158,13 @@ fn counter(io: std.Io, allocator: std.mem.Allocator, provider: *Net.Provider, pa
     defer exported.deinit(allocator);
     if (!std.mem.eql(u8, exported.casm, casm) or !std.mem.eql(u8, exported.sierra, sierra) or
         !std.mem.eql(u8, &declared.compiled.bytes, &exported.compiled_id.bytes)) return error.CompiledArtifactMismatch;
-    const deployed = try account.deploy(declared.source, sz.Felt.fromSmall(7), true, &.{}, transactionOptions(2));
+    const deployed = try account.deploy(declared.source, sz.Felt.fromSmall(7), true, &.{}, try verifiedOptions(account, 2));
     try expectExecution(provider, io, deployed.transaction.id, false);
     const address = Net.contractAddress(deployed.address);
     const write_read = Net.Account.Call.named(address, "write_read", &.{ sz.Felt.fromSmall(17), sz.Felt.fromSmall(0) });
-    try expectExecution(provider, io, (try account.execute(&.{write_read}, transactionOptions(3))).id, false);
+    try expectExecution(provider, io, (try account.execute(&.{write_read}, try verifiedOptions(account, 3))).id, false);
     const revert_call = Net.Account.Call.named(address, "write_read", &.{ sz.Felt.fromSmall(93), sz.Felt.fromSmall(1) });
-    try expectExecution(provider, io, (try account.execute(&.{revert_call}, transactionOptions(4))).id, true);
+    try expectExecution(provider, io, (try account.execute(&.{revert_call}, try verifiedOptions(account, 4))).id, true);
     const head = try provider.getHead();
     const slot = Net.slot("Counter.value", &.{});
     const witness = try provider.getStorageProof(head, address, &.{slot});

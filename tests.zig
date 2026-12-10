@@ -182,6 +182,7 @@ test "strict account signs and submits a call, follows status pagination, and re
         submits: usize = 0,
         polls: usize = 0,
         mismatch: bool = false,
+        advanced: bool = false,
         class_pages: usize = 0,
 
         fn post(context: *anyopaque, temp: std.mem.Allocator, body: []const u8) ![]const u8 {
@@ -191,7 +192,7 @@ test "strict account signs and submits a call, follows status pagination, and re
             const value = std.fmt.bytesToHex(@as([48]u8, @splat(0xa1)), .lower);
             if (std.mem.eql(u8, method, "perseverance_getHead")) {
                 return rpc(temp, .{
-                    .height = @as(u64, 9),
+                    .height = @as(u64, if (self.advanced) 10 else 9),
                     .value = value,
                     .state = std.fmt.bytesToHex(@as([32]u8, @splat(0x51)), .lower),
                     .profile = std.fmt.bytesToHex(sdk.Suite.blake3.descriptor(), .lower),
@@ -280,6 +281,11 @@ test "strict account signs and submits a call, follows status pagination, and re
     defer allocator.free(retrieved);
     try std.testing.expectEqualSlices(u8, class, retrieved);
     try std.testing.expectEqual(@as(usize, 2), mock.class_pages);
+    var pinned = options;
+    pinned.expected_head = head;
+    mock.advanced = true;
+    try std.testing.expectError(error.SubmissionHeadChanged, account.execute(calls, pinned));
+    try std.testing.expectEqual(@as(usize, 1), mock.submits);
     try std.testing.expectError(error.ArchiveLimitExceeded, provider.getClass(head, Net.sourceId(class), class.len - 1));
     mock.mismatch = true;
     try std.testing.expectError(error.ProfileMismatch, account.execute(calls, options));

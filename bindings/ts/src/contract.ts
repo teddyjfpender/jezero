@@ -1,7 +1,7 @@
 import { Codec } from "./abi.js";
-import type { Address, Call, Felt, Profile, TransactionOptions } from "./blakenet.js";
+import type { Address, Call, Felt, Profile } from "./blakenet.js";
 import { encodeFelts, hex } from "./blakenet.js";
-import { Account, type Receipt, type Submission } from "./provider.js";
+import { Account, type AccountOptions, type Receipt, type Submission } from "./provider.js";
 
 export type AbiValue =
   | bigint | number | string | boolean | null
@@ -60,7 +60,7 @@ export class Contract<P extends Profile> {
     return { to: this.address, entrypoint: name, calldata: this.abi.calldata(name, args) };
   }
 
-  invoke(account: Account<NoInfer<P>>, name: string, args: Arguments, options: TransactionOptions): Promise<Submission<P>> {
+  invoke(account: Account<NoInfer<P>>, name: string, args: Arguments, options: AccountOptions): Promise<Submission<P>> {
     return account.execute([this.populate(name, args)], options);
   }
 
