@@ -1,0 +1,955 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-10T18:19:19.598541+00:00",
+  "git_commit": "a01b9153044830fcd5eb89ec9e26c4ce3b85c048",
+  "library_worktree_status": [],
+  "machine": {
+    "model": "Apple M4 Max",
+    "platform": "macOS-15.3.1-arm64-arm-64bit-Mach-O",
+    "logical_cores": 14,
+    "pinned_cpu": null,
+    "physical_cores": 14,
+    "performance_cores": 10,
+    "efficiency_cores": 4
+  },
+  "toolchain": {
+    "zig": {
+      "version": "0.17.1",
+      "flags": [
+        "-OReleaseFast",
+        "-mcpu=native"
+      ]
+    },
+    "rust": {
+      "version": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "flags": "-C target-cpu=native"
+    },
+    "c": {
+      "version": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ]
+    },
+    "openssl": "4.0.3",
+    "starknet-crypto": "0.8.1"
+  },
+  "workload": {
+    "rounds": 6,
+    "samples_per_round": 5,
+    "warmup_calls_per_worker": 128,
+    "sha256": {
+      "starknet": "e8031094a77a63dbafc7da2249a7141077e99a1ff1b2ae3989f371c0fc1ddb88",
+      "p384": "e194dd74776c1f2808db6b654bed63ba70560c41ba855b3637690b91c239a837"
+    }
+  },
+  "load_average_before": [
+    4.84375,
+    3.56787109375,
+    3.88525390625
+  ],
+  "results": {
+    "pedersen": {
+      "calls_per_sample": 2048,
+      "reference": "starknet-crypto",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              32607292,
+              32913583,
+              32914875,
+              34193875,
+              34282000
+            ],
+            "starknet-crypto": [
+              31269334,
+              30882917,
+              30605750,
+              30163208,
+              30478542
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              30827667,
+              29955542,
+              30319000,
+              29501458,
+              29370375
+            ],
+            "Jezero": [
+              32042334,
+              32198875,
+              32280042,
+              32186500,
+              32099834
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              32054208,
+              32876459,
+              33494959,
+              33706375,
+              33734042
+            ],
+            "starknet-crypto": [
+              32967459,
+              30921791,
+              30974667,
+              30336250,
+              30365875
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              30653083,
+              29708666,
+              29851291,
+              29796083,
+              29614166
+            ],
+            "Jezero": [
+              31636000,
+              31902875,
+              31984792,
+              31904125,
+              31508208
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              32182917,
+              32165000,
+              32186000,
+              32257917,
+              32153250
+            ],
+            "starknet-crypto": [
+              31047542,
+              30745167,
+              30727666,
+              30695750,
+              30643750
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              29238333,
+              29121459,
+              29202458,
+              29100917,
+              29249709
+            ],
+            "Jezero": [
+              31667500,
+              31815167,
+              31839209,
+              31789333,
+              31744917
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "fec73ec0279c0740",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 15715.19,
+          "minimum": 15384.867
+        },
+        "starknet-crypto": {
+          "median": 14785.472,
+          "minimum": 14209.432
+        }
+      }
+    },
+    "pedersen_many8": {
+      "calls_per_sample": 512,
+      "reference": "starknet-crypto",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              66957417,
+              67091458,
+              66993125,
+              67736750,
+              70229792
+            ],
+            "starknet-crypto": [
+              66715041,
+              88766834,
+              68973041,
+              66349250,
+              66034125
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              64423167,
+              64807916,
+              64531125,
+              64792125,
+              63949291
+            ],
+            "Jezero": [
+              66450083,
+              66238458,
+              66261917,
+              66223375,
+              66558791
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              66301416,
+              66463958,
+              66307875,
+              66122917,
+              66265292
+            ],
+            "starknet-crypto": [
+              64905417,
+              65645333,
+              65859750,
+              67099417,
+              68097500
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              63404000,
+              63378000,
+              63444125,
+              63201333,
+              64173250
+            ],
+            "Jezero": [
+              65427083,
+              65669125,
+              65314792,
+              65706416,
+              65221417
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              66199583,
+              66186542,
+              66300000,
+              66512250,
+              66283042
+            ],
+            "starknet-crypto": [
+              64689083,
+              63425583,
+              63448834,
+              63507458,
+              63294958
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              62912250,
+              63200666,
+              63484708,
+              66946125,
+              67496083
+            ],
+            "Jezero": [
+              68762250,
+              67023125,
+              67242459,
+              69857458,
+              68095833
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "8fe31d9221abde58",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 129477.01,
+          "minimum": 127385.58
+        },
+        "starknet-crypto": {
+          "median": 125015.462,
+          "minimum": 122875.488
+        }
+      }
+    },
+    "poseidon": {
+      "calls_per_sample": 4096,
+      "reference": "starknet-crypto",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              12192083,
+              12250042,
+              12098541,
+              12176042,
+              12197042
+            ],
+            "starknet-crypto": [
+              13341292,
+              12538625,
+              12722125,
+              12391917,
+              11842292
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              11395083,
+              11175917,
+              11144833,
+              11108709,
+              11161458
+            ],
+            "Jezero": [
+              11973750,
+              11966083,
+              12073334,
+              12024541,
+              11972834
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              11985458,
+              11955583,
+              11997584,
+              11963125,
+              11946333
+            ],
+            "starknet-crypto": [
+              11429334,
+              11077167,
+              11077792,
+              11160167,
+              11085084
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              12562916,
+              12441791,
+              12495417,
+              12342250,
+              12452000
+            ],
+            "Jezero": [
+              11558625,
+              11799416,
+              11948750,
+              11839375,
+              11794791
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              11428084,
+              11740750,
+              11764334,
+              11896084,
+              11794042
+            ],
+            "starknet-crypto": [
+              10949459,
+              11268208,
+              11133375,
+              11167750,
+              11264209
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              13043042,
+              12068708,
+              12030958,
+              12869791,
+              12317667
+            ],
+            "Jezero": [
+              11930750,
+              12073250,
+              11965500,
+              11849000,
+              12104250
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "bf0485d138b7efa0",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 2920.975,
+          "minimum": 2790.06
+        },
+        "starknet-crypto": {
+          "median": 2866.872,
+          "minimum": 2673.208
+        }
+      }
+    },
+    "poseidon_many8": {
+      "calls_per_sample": 1024,
+      "reference": "starknet-crypto",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              15525834,
+              15447250,
+              15312875,
+              15280500,
+              15367959
+            ],
+            "starknet-crypto": [
+              20266792,
+              19854250,
+              20031042,
+              20617833,
+              18723417
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              19003792,
+              18667292,
+              18096084,
+              18086709,
+              17933875
+            ],
+            "Jezero": [
+              14992167,
+              14943125,
+              14996666,
+              14946958,
+              15026542
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              14997542,
+              14947959,
+              14950709,
+              15036875,
+              14929459
+            ],
+            "starknet-crypto": [
+              18717709,
+              18232000,
+              18095167,
+              18093959,
+              18024708
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              19740917,
+              18750208,
+              18458333,
+              18749458,
+              18179875
+            ],
+            "Jezero": [
+              14962708,
+              15032708,
+              14377709,
+              15280166,
+              15712958
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "starknet-crypto"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              14235625,
+              14787167,
+              14691917,
+              14807167,
+              14820792
+            ],
+            "starknet-crypto": [
+              18366083,
+              18291542,
+              18422125,
+              18221250,
+              18392458
+            ]
+          }
+        },
+        {
+          "order": [
+            "starknet-crypto",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "starknet-crypto": [
+              18865917,
+              19004500,
+              19530292,
+              19312500,
+              18400041
+            ],
+            "Jezero": [
+              14882875,
+              14865750,
+              14820500,
+              14797917,
+              14916208
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "6512722a0ce4de48",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 14620.545,
+          "minimum": 13901.978
+        },
+        "starknet-crypto": {
+          "median": 18122.823,
+          "minimum": 17513.55
+        }
+      }
+    },
+    "p384_sign_checked": {
+      "calls_per_sample": 128,
+      "reference": "OpenSSL",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "OpenSSL"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              86260333,
+              86290083,
+              84750583,
+              84370708,
+              84330083
+            ],
+            "OpenSSL": [
+              39441000,
+              39370000,
+              39220000,
+              41298000,
+              41899000
+            ]
+          }
+        },
+        {
+          "order": [
+            "OpenSSL",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "OpenSSL": [
+              39218000,
+              39232000,
+              39187000,
+              39349000,
+              39535000
+            ],
+            "Jezero": [
+              84527625,
+              84215458,
+              84043833,
+              84342417,
+              84175417
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "OpenSSL"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              84343750,
+              84385833,
+              84305125,
+              84399709,
+              84248833
+            ],
+            "OpenSSL": [
+              39263000,
+              39308000,
+              40199000,
+              39492000,
+              39274000
+            ]
+          }
+        },
+        {
+          "order": [
+            "OpenSSL",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "OpenSSL": [
+              39348000,
+              39823000,
+              39293000,
+              39188000,
+              39291000
+            ],
+            "Jezero": [
+              83562959,
+              83675417,
+              83353417,
+              83591083,
+              83879042
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "OpenSSL"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              83702584,
+              83472708,
+              83085750,
+              83150500,
+              83089333
+            ],
+            "OpenSSL": [
+              38995000,
+              38974000,
+              38819000,
+              39020000,
+              39216000
+            ]
+          }
+        },
+        {
+          "order": [
+            "OpenSSL",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "OpenSSL": [
+              38997000,
+              38990000,
+              39205000,
+              39007000,
+              39623000
+            ],
+            "Jezero": [
+              82685833,
+              83979125,
+              84946000,
+              84582166,
+              83422584
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000080",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 657010.09,
+          "minimum": 645983.07
+        },
+        "OpenSSL": {
+          "median": 306738.281,
+          "minimum": 303273.438
+        }
+      }
+    },
+    "p384_verify": {
+      "calls_per_sample": 256,
+      "reference": "OpenSSL",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "OpenSSL"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              63920083,
+              62410000,
+              64200333,
+              62062958,
+              62072375
+            ],
+            "OpenSSL": [
+              54243000,
+              53915000,
+              55592000,
+              55391000,
+              56047000
+            ]
+          }
+        },
+        {
+          "order": [
+            "OpenSSL",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "OpenSSL": [
+              53410000,
+              53450000,
+              53480000,
+              53664000,
+              53638000
+            ],
+            "Jezero": [
+              62045084,
+              61932292,
+              61890542,
+              62054875,
+              63230792
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "OpenSSL"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              62236500,
+              62460792,
+              61865292,
+              62064417,
+              62740458
+            ],
+            "OpenSSL": [
+              54064000,
+              53984000,
+              54493000,
+              54155000,
+              54583000
+            ]
+          }
+        },
+        {
+          "order": [
+            "OpenSSL",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "OpenSSL": [
+              53396000,
+              53517000,
+              53607000,
+              53175000,
+              53061000
+            ],
+            "Jezero": [
+              62099667,
+              61876708,
+              61552750,
+              61581375,
+              62513125
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "OpenSSL"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              61357375,
+              61298375,
+              61396125,
+              62509250,
+              61993042
+            ],
+            "OpenSSL": [
+              53646000,
+              53764000,
+              53594000,
+              53680000,
+              53876000
+            ]
+          }
+        },
+        {
+          "order": [
+            "OpenSSL",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "OpenSSL": [
+              52933000,
+              53011000,
+              52920000,
+              53066000,
+              53185000
+            ],
+            "Jezero": [
+              61324500,
+              61427958,
+              61001166,
+              61419209,
+              60853583
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000100",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 242034.75,
+          "minimum": 237709.309
+        },
+        "OpenSSL": {
+          "median": 209296.875,
+          "minimum": 206718.75
+        }
+      }
+    }
+  },
+  "load_average_after": [
+    4.13330078125,
+    3.4736328125,
+    3.845703125
+  ]
+}

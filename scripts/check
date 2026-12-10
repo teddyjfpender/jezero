@@ -12,13 +12,14 @@ if [ "$actual" != "$pin" ]; then
     printf 'Zig %s is required (found %s)\n' "$pin" "$actual" >&2
     exit 1
 fi
-if [ "$#" -gt 1 ]; then
-    printf 'usage: scripts/check [--cross | --live | --genesis-only | --oracles]\n' >&2
+usage() {
+    printf 'usage: scripts/check [--cross | --live | --genesis-only | --oracles | --bench]\n' >&2
     exit 2
-fi
+}
+if [ "$#" -gt 1 ]; then usage; fi
 case "${1:-}" in
-    ""|--cross|--live|--genesis-only|--oracles) ;;
-    *) printf 'usage: scripts/check [--cross | --live | --genesis-only | --oracles]\n' >&2; exit 2 ;;
+    ""|--cross|--live|--genesis-only|--oracles|--bench) ;;
+    *) usage ;;
 esac
 
 git ls-files --cached --others --exclude-standard -z -- '*.zig' '*.zon' | xargs -0 "$ZIG" fmt --check
@@ -46,4 +47,8 @@ case "${1:-}" in
         ;;
     --genesis-only) python3 devnets/blakenet/run.py --genesis-only ;;
     --oracles) scripts/check-oracles ;;
+    --bench)
+        baseline=${JEZERO_BENCH_BASELINE:-bench/results/apple-m4-max-macos-arm64.json}
+        bench/run --baseline "$baseline" --output .zig-cache/bench-latest.json
+        ;;
 esac

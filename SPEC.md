@@ -349,7 +349,10 @@ XMSS is **stateful**: signing twice with the same one-time key breaks security. 
 - **Backends.** SIMD and hardware backends are chosen at comptime or by a tested runtime CPU check.
   Every backend is cross-checked against the portable path on every commit.
 - **Performance commits** carry before/after numbers, interleaved, with the machine named.
-  A regression of more than 3% on a tracked benchmark fails `scripts/check --bench`.
+  `scripts/check --bench` fails when the median paired Jezero-to-reference ratio
+  worsens by more than 3% against a matching host, toolchain and workload. Each
+  receipt retains the absolute timings. The reference helps account for shared
+  timing drift between runs on the same machine.
 
 ## 8. Testing
 
