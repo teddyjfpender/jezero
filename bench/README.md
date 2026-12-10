@@ -92,6 +92,61 @@ Jezero median moved from 5.67 µs to 5.96 µs and the OpenSSL median moved from
 2.17 µs to 2.19 µs. This host showed enough run-to-run variation to cross
 the 3% threshold in one hash scenario without an implementation change.
 
+## XMSS suite
+
+```sh
+bench/run --suite xmss --output bench/results/$(uname -m)-xmss-local.json
+```
+
+Both workers reconstruct the XMSS-SHA2_10_256 public key from the exact
+[frozen seeds](../vectors/xmss/SOURCE.md). Before timing, each checks the
+encoded public key, accepts all four detached signatures at indices 0, 1, 511
+and 1022, and rejects a bit flipped in the first signature. Timed samples
+measure a fresh seeded key generation or 512 stateless verifications of the
+four transcripts.
+
+The C worker uses the [pinned RFC 8391 C reference](https://github.com/XMSS/xmss-reference/tree/171ccbd26f098542a67eb5d2b128281c80bd71a6)
+basic core with OpenSSL SHA-256. Jezero key generation builds a reusable
+64 KiB public tree. The C algorithm constructs the same public root and
+discards its traversal workspace. The verifier comparison uses the
+implementations' normal interfaces. Jezero takes the detached signature and
+message, and the RFC verifier takes their concatenation and recovers the
+message. Signing, persistence and the optimized BDS reference are outside
+this benchmark.
+
+Use `JEZERO_XMSS_REFERENCE=/path/to/xmss-reference` to supply a local
+checkout at the pin. Otherwise the harness fetches the CC0 source into
+scratch. The [M4 Max receipt](results/apple-m4-max-macos-arm64-xmss.json)
+stores the raw times and median/minimum per operation.
+
+## Falcon SHAKE suite
+
+```sh
+bench/run --suite falcon --output bench/results/$(uname -m)-falcon-local.json
+```
+
+The Jezero worker verifies the [OpenZeppelin Falcon-512 SHAKE fixture](../vectors/falcon/SOURCE.md)
+in its packed account representation. The reference worker verifies the same
+Falcon public key, signed polynomial, 40-byte salt and 32-byte SHAKE message
+using the [pinned PQClean clean verifier](https://github.com/PQClean/PQClean/tree/0586a824fc0d49df0b6b6e9179d8d15d06d0974f/crypto_sign/falcon-512/clean).
+
+The SHAKE fixture has its own public key. Setup inverts that key's evaluation
+form to recover coefficients for the standard compressed verifier and checks
+the inverse against the separate demo key with published coefficients.
+PQClean gives its public key and signature standard Falcon encodings before
+timing. Each worker accepts the valid transcript and rejects the same
+one-bit message change. Timing covers native hint-based verification in
+Jezero and compressed verification in PQClean. The two formats verify the
+same cryptographic transcript. This row excludes native BLAKE2s Falcon and
+signing.
+
+Use `JEZERO_PQCLEAN_REFERENCE=/path/to/PQClean` to supply a local checkout
+at the pin. Otherwise the harness fetches the source into scratch. The
+[M4 Max receipt](results/apple-m4-max-macos-arm64-falcon.json) records all
+times. It shows a substantial gap in the full verification paths. Jezero
+checks the supplied hint by evaluating the polynomials at all roots, while
+PQClean computes the product with an NTT.
+
 `scripts/check --bench` runs the repository gate, then compares against the
 checked-in Apple M4 Max baseline. Set `JEZERO_BENCH_BASELINE` to a matching
 receipt to run the same gate against another baseline. The new receipt is

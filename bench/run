@@ -177,14 +177,19 @@ def main():
     parser.add_argument("--cpu", type=int, help="pin workers with Linux taskset")
     parser.add_argument("--output", type=Path, help="write result JSON here")
     parser.add_argument("--baseline", type=Path, help="fail on a relative median regression above 3 percent")
-    parser.add_argument("--suite", choices=("crypto", "hash"), default="crypto")
+    parser.add_argument("--suite", choices=("crypto", "hash", "xmss", "falcon"), default="crypto")
     args = parser.parse_args()
     if args.rounds < 2 or args.rounds % 2 or args.samples < 3 or args.samples % 2 == 0:
         parser.error("rounds must be even and at least 2, samples must be odd and at least 3")
     if args.cpu is not None and (platform.system() != "Linux" or args.cpu < 0):
         parser.error("--cpu requires Linux and a nonnegative CPU index")
     zig, cc, cargo = [os.getenv(key, key.lower()) for key in ("ZIG", "CC", "CARGO")]
-    libraries = ("p384", "starknet-hash") if args.suite == "crypto" else ("blake", "sha2", "keccak")
+    libraries = {
+        "crypto": ("p384", "starknet-hash"),
+        "hash": ("blake", "sha2", "keccak"),
+        "xmss": ("xmss",),
+        "falcon": ("falcon",),
+    }[args.suite]
     info = {
         "schema_version": 1,
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -208,6 +213,17 @@ def main():
             paths, references = hash_suite.build(scratch, zig, cc, cargo, ZIG_FLAGS, CC_FLAGS, RUST_FLAGS)
             info["toolchain"].update(references)
             scenarios, cases = hash_suite.inputs(scratch)
+        elif args.suite == "xmss":
+            import xmss_suite
+            paths, reference = xmss_suite.build(scratch, zig, cc, ZIG_FLAGS, CC_FLAGS)
+            info["toolchain"]["xmss-reference"] = reference
+            info["workload"]["warmup_calls_per_worker"] = {"xmss_keygen": 1, "xmss_verify": 128}
+            scenarios, cases = xmss_suite.inputs()
+        elif args.suite == "falcon":
+            import falcon_suite
+            paths, reference = falcon_suite.build(scratch, zig, cc, ZIG_FLAGS, CC_FLAGS)
+            info["toolchain"]["PQClean"] = reference
+            scenarios, cases = falcon_suite.inputs(scratch)
         else:
             paths = compile_workers(scratch, zig, cc, cargo)
             cases = workloads(scratch)

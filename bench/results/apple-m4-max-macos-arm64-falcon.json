@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-10T19:01:39.193437+00:00",
+  "git_commit": "5f0307d11ca1d1fb9a544534d85f7d7ece6303fa",
+  "library_worktree_status": [],
+  "machine": {
+    "model": "Apple M4 Max",
+    "platform": "macOS-15.3.1-arm64-arm-64bit-Mach-O",
+    "logical_cores": 14,
+    "pinned_cpu": null,
+    "physical_cores": 14,
+    "performance_cores": 10,
+    "efficiency_cores": 4
+  },
+  "toolchain": {
+    "zig": {
+      "version": "0.17.1",
+      "flags": [
+        "-OReleaseFast",
+        "-mcpu=native"
+      ]
+    },
+    "rust": {
+      "version": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "flags": "-C target-cpu=native"
+    },
+    "c": {
+      "version": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ]
+    },
+    "openssl": "4.0.3",
+    "PQClean": {
+      "commit": "0586a824fc0d49df0b6b6e9179d8d15d06d0974f",
+      "flags": [
+        "-O3",
+        "-march=native"
+      ],
+      "implementation": "falcon-512/clean"
+    }
+  },
+  "workload": {
+    "rounds": 6,
+    "samples_per_round": 5,
+    "warmup_calls_per_worker": 128,
+    "sha256": {
+      "falcon_shake": "cad2e7766eeb3634065aac2a6360f6a5ee86818a1a8ddabb4d4c2152d822ae65"
+    }
+  },
+  "load_average_before": [
+    2.6552734375,
+    3.24609375,
+    3.8046875
+  ],
+  "results": {
+    "falcon_shake_verify": {
+      "calls_per_sample": 128,
+      "reference": "PQClean-C",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              179711625,
+              179899667,
+              182319083,
+              187375333,
+              179654709
+            ],
+            "PQClean-C": [
+              5162000,
+              4714000,
+              4252000,
+              3878000,
+              3783000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              3401000,
+              3192000,
+              3190000,
+              3087000,
+              3001000
+            ],
+            "Jezero": [
+              179886958,
+              180262458,
+              180113500,
+              180079292,
+              179973209
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              179917834,
+              180478042,
+              186207708,
+              189450208,
+              203795625
+            ],
+            "PQClean-C": [
+              2560000,
+              2562000,
+              2575000,
+              2571000,
+              2533000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              2551000,
+              2553000,
+              2681000,
+              2566000,
+              2539000
+            ],
+            "Jezero": [
+              192428083,
+              192262500,
+              193762584,
+              186527458,
+              181562792
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "PQClean-C"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              180533250,
+              191786834,
+              190357125,
+              197481083,
+              181040583
+            ],
+            "PQClean-C": [
+              2322000,
+              2351000,
+              2375000,
+              2426000,
+              2353000
+            ]
+          }
+        },
+        {
+          "order": [
+            "PQClean-C",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "PQClean-C": [
+              2327000,
+              2375000,
+              2380000,
+              2386000,
+              2393000
+            ],
+            "Jezero": [
+              179927000,
+              187412250,
+              189352083,
+              181577417,
+              179403042
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000080",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 1436660.645,
+          "minimum": 1401586.266
+        },
+        "PQClean-C": {
+          "median": 19980.469,
+          "minimum": 18140.625
+        }
+      }
+    }
+  },
+  "load_average_after": [
+    2.861328125,
+    3.2705078125,
+    3.806640625
+  ]
+}
