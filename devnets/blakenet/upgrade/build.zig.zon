@@ -1,0 +1,8 @@
+.{
+    .name = .blakenet_upgrade_fixture,
+    .version = "0.0.0",
+    .fingerprint = 0x4b2fc39438b84ed4,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "client.zig" },
+    .dependencies = .{ .sdk = .{ .path = "../../../packages/sdk" } },
+}

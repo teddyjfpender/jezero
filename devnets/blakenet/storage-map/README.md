@@ -48,3 +48,7 @@ artifacts, keys, and chain databases use temporary directories. The slot
 constants were produced by the pinned wallet's Python
 `storage_slot(suite, b"KeyedMap.values", [key])` for keys 23 and 47.
 [Independent wallet derivation](https://github.com/starknet-innovation/perseverance/blob/5343a76c2c725b664b13525823ddb5e19190141b/apps/wallet/perseverance/sdk.py#L84-L85)
+
+The [isolated Cairo audit](replay/README.md) binds the compact BLAKE2s CASM
+and recomputes its runtime slot and storage value. It records the checks a
+future strict replay path would need to join to a live transaction.

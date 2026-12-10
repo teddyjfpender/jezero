@@ -31,7 +31,7 @@ This matrix records the highest verification level reached for each operation.
 | Read-only call and fee estimation | live | read-only live | RPC unavailable | RPC unavailable |
 | Read transaction receipts | live | live on RPC 0.9.0 and 0.10.2 | scratch | scratch |
 | Find and decode events | live RPC / vector decoding | live filtered STRK Transfer | scratch receipt filtering | scratch receipt filtering |
-| Upgrade a declared contract | unverified | unverified | scratch rejected by strict dispatch | scratch rejected by strict dispatch |
+| Upgrade a declared contract | unverified | unverified | scratch four-word refusal with successful two-word control | scratch four-word refusal with successful two-word control |
 | Deploy an account | live V3 with funded account | unverified | scratch P-256 lifecycle via Zig, Node WASM, Bun and Node FFI | scratch P-256 lifecycle via Zig, Node WASM, Bun and Node FFI |
 | Re-derive a pinned ERC20 snapshot from slot-map/v2 | vector Eliza source cells | unverified | vector 64 target cells | vector 64 target cells |
 | TypeScript planner, signer and provider | unverified | unverified | scratch WASM | scratch WASM |

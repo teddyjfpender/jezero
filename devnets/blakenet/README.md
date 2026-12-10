@@ -115,5 +115,8 @@ replacement classes and deployed the original at height 3. After rejection,
 the head stayed at height 3 and authenticated state proofs confirmed the
 original class ID and sender nonce 3.
 
+The [replacement regression](upgrade/README.md) uses `ConnectedAccount.upgrade`
+and two pure control calls to verify the rejection under a certified checkpoint.
+
 The [dynamic storage-map probe](storage-map/README.md) records both suites'
 CASM size rejections and the compact BLAKE2s variant's hint rejection.
