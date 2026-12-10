@@ -32,6 +32,8 @@ Pass the destination contract, member name, translated keys and cell offset from
 the target contract layout. The returned pair carries both profiles and exposes
 the target base and the actual offset cell.
 
+Use `SlotMap.migrateErc20` to translate a pinned upstream ERC20 scan input and its named JSONL rows. Supply the source contract and block, the SHA-256 of both inputs, the native target contract and an explicit address map. It verifies each old slot and value, derives the native cells, and rejects duplicate or colliding slots and addresses. The returned batch owns the cells and carries the input pins along with the source class hash and recorded RPC log digest. The [Eliza fixture](../../vectors/slot-map/SOURCE.md) shows the same procedure for both Blakenet suites.
+
 For strict Blakenet, `try account.optionsAt(checkpoint, bounds, tip)` verifies
 the deployed sender's nonce and produces options for `execute`, `declare`, or
 `deploy` with the head pinned. Pass an independently authenticated checkpoint.

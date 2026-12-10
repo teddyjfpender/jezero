@@ -36,6 +36,93 @@ test "re-derive a named slot-map v2 ERC20 cell under both native suites" {
     }
 }
 
+test "translate every pinned Eliza snapshot cell under both Blakenet suites" {
+    const Reference = struct {
+        const Suite = struct {
+            target_contract: []const u8,
+            address_map: []const struct { old: []const u8, new: []const u8 },
+            cells: []const struct { slot: []const u8, value: []const u8 },
+        };
+        snapshot_sha256: []const u8,
+        rows_sha256: []const u8,
+        block: u64,
+        source_contract: []const u8,
+        suites: struct { blake2s: Suite, blake3: Suite },
+    };
+    const allocator = std.testing.allocator;
+    const snapshot = @embedFile("vectors/slot-map/eliza-scan-input.json");
+    const rows = @embedFile("vectors/slot-map/eliza-rows.jsonl");
+    const reference = try std.json.parseFromSlice(Reference, allocator, @embedFile("vectors/slot-map/eliza-expected.json"), .{});
+    defer reference.deinit();
+    const fixture = reference.value;
+    const Source = sdk.Network(sdk.profiles.starknet_mainnet);
+    const contract = try Source.Address.fromHex(fixture.source_contract);
+    var scan_sha: [32]u8 = undefined;
+    var rows_sha: [32]u8 = undefined;
+    _ = try std.fmt.hexToBytes(&scan_sha, fixture.snapshot_sha256);
+    _ = try std.fmt.hexToBytes(&rows_sha, fixture.rows_sha256);
+
+    inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
+        const profile = comptime sdk.profiles.blakenet(suite, genesis());
+        const Net = sdk.Network(profile);
+        const Map = sdk.SlotMap(sdk.profiles.starknet_mainnet, profile);
+        const pins: Map.Erc20Pins = .{ .block = fixture.block, .contract = contract, .snapshot_sha256 = scan_sha, .rows_sha256 = rows_sha };
+        const expected = @field(fixture.suites, @tagName(suite));
+        const target_contract = try Net.ContractAddress.fromBytes((try sdk.Felt.fromHex(expected.target_contract)).bytes());
+        const translations = try allocator.alloc(Map.AddressTranslation, expected.address_map.len);
+        defer allocator.free(translations);
+        for (expected.address_map, translations) |from, *into| {
+            into.* = .{
+                .old = try Source.Address.fromHex(from.old),
+                .new = try Net.Address.fromBytes((try sdk.Felt.fromHex(from.new)).bytes()),
+            };
+        }
+        var batch = try Map.migrateErc20(allocator, pins, snapshot, rows, target_contract, translations);
+        defer batch.deinit();
+        try std.testing.expectEqual(@as(usize, 58), batch.source_cell_count);
+        try std.testing.expectEqual(@as(u256, 1_000_000_000_000_000_000_000_000_000), batch.total_supply);
+        try std.testing.expectEqual(@as(usize, 64), batch.cells.len);
+        try std.testing.expectEqual(pins, batch.pins);
+        try std.testing.expectEqual(try Source.ClassHash.fromHex("0x6630fb37348de1310b11632fcb54b1762a47a2bcf010b14b6e483a00e951303"), batch.class_hash);
+        try checkHex("749ed2ecb8e86767ea4aee04e9c57e0c17b9a3628f8177dbecb3025136dd31f4", batch.rpc_log_sha256);
+        var unmatched = std.AutoHashMap([32]u8, sdk.Felt).init(allocator);
+        defer unmatched.deinit();
+        for (expected.cells) |cell| {
+            const slot = try sdk.Felt.fromHex(cell.slot);
+            try unmatched.put(slot.bytes(), try sdk.Felt.fromHex(cell.value));
+        }
+        for (batch.cells) |cell| {
+            const known = unmatched.fetchRemove(cell.slots.targetCell().bytes()) orelse return error.UnexpectedNativeCell;
+            try std.testing.expectEqual(known.value, cell.value);
+            try std.testing.expectEqual(target_contract, cell.slots.target_contract);
+            try std.testing.expectEqual(contract, cell.slots.source_contract);
+        }
+        try std.testing.expectEqual(@as(usize, 0), unmatched.count());
+
+        if (comptime suite == .blake2s) {
+            var bad_pin = pins;
+            bad_pin.rows_sha256[0] ^= 1;
+            try std.testing.expectError(error.ArtifactDigestMismatch, Map.migrateErc20(allocator, bad_pin, snapshot, rows, target_contract, translations));
+
+            const first_len = (std.mem.indexOfScalar(u8, rows, '\n') orelse unreachable) + 1;
+            const first = rows[0..first_len];
+            const duplicate = try std.mem.concat(allocator, u8, &.{ first, rows });
+            defer allocator.free(duplicate);
+            const Sha256 = std.crypto.hash.sha2.Sha256;
+            Sha256.hash(duplicate, &bad_pin.rows_sha256, .{});
+            try std.testing.expectError(error.SourceCellMissingOrRepeated, Map.migrateErc20(allocator, bad_pin, snapshot, duplicate, target_contract, translations));
+            const missing = rows[first_len..];
+            Sha256.hash(missing, &bad_pin.rows_sha256, .{});
+            try std.testing.expectError(error.UnmappedSourceCells, Map.migrateErc20(allocator, bad_pin, snapshot, missing, target_contract, translations));
+
+            translations[0].new = translations[1].new;
+            try std.testing.expectError(error.DestinationAddressCollision, Map.migrateErc20(allocator, pins, snapshot, rows, target_contract, translations));
+            translations[0].new = try Net.Address.fromBytes(target_contract.bytes);
+            try std.testing.expectError(error.DestinationAddressCollision, Map.migrateErc20(allocator, pins, snapshot, rows, target_contract, translations));
+        }
+    }
+}
+
 test "derive Blakenet identifiers on both suites from the upstream fixtures" {
     const fixtures = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, @embedFile("vectors/perseverance/identifiers.json"), .{});
     defer fixtures.deinit();
