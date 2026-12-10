@@ -40,7 +40,10 @@ python3 -B devnets/blakenet/storage-map/probe.py --compact
 ```
 
 The probe builds the Cairo sources, runs their independent role-4 vector
-assertions, exports CASM, and reproduces both rejected writes. Generated
+assertions, and exports CASM. Before sending the probe transactions it checks
+that TypeScript preflight reports `CasmTextBound` for both canonical images
+and `UnsupportedHintOperand` for the compact BLAKE2s image. It then checks
+both validator rejections and authenticates the unchanged storage. Generated
 artifacts, keys, and chain databases use temporary directories. The slot
 constants were produced by the pinned wallet's Python
 `storage_slot(suite, b"KeyedMap.values", [key])` for keys 23 and 47.

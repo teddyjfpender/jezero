@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Account, CairoAbi, CodecError, Contract, FalconExternalSigner, HeadChangedError, Network, P256Signer, Provider, RpcError, fromHex, hex, loadWasm, profile } from "../dist/index.js";
+import { Account, CairoAbi, CodecError, Contract, ExecutableAdmissionError, FalconExternalSigner, HeadChangedError, Network, P256Signer, Provider, RpcError, fromHex, hex, loadWasm, profile } from "../dist/index.js";
 
 const root = new URL("../../../", import.meta.url);
 const wasm = await loadWasm(await readFile(new URL("zig-out/bin/starknet_zig.wasm", root)));
@@ -11,6 +11,27 @@ const options = { nonce: 1n, bounds: {
 } };
 const genesis = hex(Uint8Array.from({ length: 48 }, (_, i) => i));
 const common = JSON.parse(await readFile(new URL("vectors/perseverance/identifiers.json", root), "utf8"));
+
+test("strict executable preflight checks exact CASM and reports a typed reason", async () => {
+  for (const suite of ["blake2s", "blake3"]) {
+    const net = new Network(wasm, profile(suite, genesis));
+    const casm = await readFile(new URL(`contracts/artifacts/counter-${suite}.casm`, root));
+    const selector = net.selector("write_read");
+    const entries = JSON.parse(casm).entry_points_by_type.EXTERNAL;
+    const expected = entries.find(entry => BigInt(entry.selector) === selector).offset;
+    assert.deepEqual(net.checkExecutable(casm, "write_read"), {
+      entryOffset: expected, bytecodeWords: 566, hasSyscallHints: true,
+    });
+    assert.equal(net.checkExecutable(casm, selector).entryOffset, expected);
+    assert.throws(() => net.checkExecutable(casm, "absent"),
+      error => error instanceof ExecutableAdmissionError && error.reason === "MissingEntrypoint");
+    assert.throws(() => net.checkExecutable(new Uint8Array(65_537), selector),
+      error => error instanceof ExecutableAdmissionError && error.reason === "CasmTextBound");
+    const noncanonical = new TextEncoder().encode(JSON.stringify(JSON.parse(casm), null, 2));
+    assert.throws(() => net.checkExecutable(noncanonical, selector),
+      error => error instanceof ExecutableAdmissionError && error.reason === "NonCanonicalCasm");
+  }
+});
 
 test("Falcon callback accepts independent signature fixtures and rejects altered signatures and profiles", async () => {
   const fixture = JSON.parse(await readFile(new URL("vectors/perseverance/falcon-native.json", root), "utf8"));

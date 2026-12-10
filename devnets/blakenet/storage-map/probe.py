@@ -68,10 +68,11 @@ def run_suite(suite, compact, source, pv, binaries, bundle, scarb, exporter):
         pins = json.loads((network / "pins.json").read_text())
         genesis, authority = pins["genesis_id"], pins["authority_id"]
         rejection = "invalid hex" if compact else "CASM text bound"
+        reason = "UnsupportedHintOperand" if compact else "CasmTextBound"
         with validator(node, network, scratch, bundle, genesis, authority) as (url, _):
             subprocess.run(
                 ["node", ROOT / "bindings/ts/test/live-storage-map.mjs", suite, url, genesis, authority,
-                 address, account, sierra, compiled, rejection],
+                 address, account, sierra, compiled, rejection, reason],
                 check=True, timeout=210,
             )
 

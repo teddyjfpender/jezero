@@ -1,10 +1,10 @@
 // Reproduce the strict declared-call image gate on a disposable local network.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Account, Network, P256Signer, Provider, RpcError, loadWasm, profile } from "../dist/index.js";
+import { Account, ExecutableAdmissionError, Network, P256Signer, Provider, RpcError, loadWasm, profile } from "../dist/index.js";
 
 const files = new URL("../../../", import.meta.url);
-const [suite, url, genesis, authority, sender, accountFile, sierraFile, casmFile, rejection] = process.argv.slice(2);
+const [suite, url, genesis, authority, sender, accountFile, sierraFile, casmFile, rejection, reason] = process.argv.slice(2);
 const codec = await loadWasm(await readFile(new URL("zig-out/bin/starknet_zig.wasm", files)));
 const net = new Network(codec, profile(suite, `0x${genesis}`));
 const provider = await Provider.open(net, url, { authority: `0x${authority}`, requestTimeoutMs: 90_000 });
@@ -25,7 +25,10 @@ try {
     assert.equal(status.receipt.reverted, false, status.receipt.revertReason);
   }
 
-  const declaration = await account.declare(await readFile(sierraFile), await readFile(casmFile), options(0n));
+  const [sierra, casm] = await Promise.all([readFile(sierraFile), readFile(casmFile)]);
+  assert.throws(() => net.checkExecutable(casm, "set"),
+    error => error instanceof ExecutableAdmissionError && error.reason === reason);
+  const declaration = await account.declare(sierra, casm, options(0n));
   await included(declaration, 1n);
   const deployment = await account.deploy(declaration.source, 0n, [], options(1n), true);
   await included(deployment, 2n);

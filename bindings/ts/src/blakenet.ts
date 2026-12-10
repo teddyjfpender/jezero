@@ -45,6 +45,26 @@ export type CertifiedCheckpoint<P extends Profile> = Readonly<TrustedCheckpoint 
   [checkpointProfile]: P;
 }>;
 
+// Rejection bytes from sz_check_executable, indexed by wire code.
+const executableRejections = [undefined, "CasmTextBound", "BytecodeWordBound", "SegmentTableBound", "HintTableBound",
+  "EntrypointTableBound", "InvalidCasm", "NonCanonicalCasm", "UnsupportedCompiler", "InvalidBytecodeWord",
+  "InvalidSegmentTable", "InvalidHintTable", "UnsupportedHint", "UnsupportedHintOperand", "HintMirrorMismatch",
+  "InvalidEntrypoint", "UnsupportedEntrypoint", "UnsupportedBuiltin", "MissingEntrypoint"] as const;
+export type ExecutableRejection = Exclude<(typeof executableRejections)[number], undefined>;
+
+export class ExecutableAdmissionError extends Error {
+  constructor(public readonly reason: ExecutableRejection) {
+    super(`Strict Blakenet executable rejected (${reason})`);
+    this.name = "ExecutableAdmissionError";
+  }
+}
+
+export interface ExecutableImage {
+  readonly entryOffset: number;
+  readonly bytecodeWords: number;
+  readonly hasSyscallHints: boolean;
+}
+
 const preparedTag = Symbol("prepared transaction");
 export type Prepared<P extends Profile> = Readonly<{
   id: TransactionId<P>;
@@ -109,6 +129,21 @@ export class Network<P extends Profile> {
   selector(name: string): bigint {
     const text = encoder.encode(name);
     return integer(this.codec.scope(mem => mem.fixed("sz_selector", width, mem.copy(text), text.length)));
+  }
+
+  /** Check the compiler-exact CASM image for a declared external entrypoint. */
+  checkExecutable(casm: Uint8Array, entrypoint: string | bigint): ExecutableImage {
+    const entry = felt(typeof entrypoint === "string" ? this.selector(entrypoint) : entrypoint);
+    const result = this.codec.scope(mem => mem.fixed("sz_check_executable", 6,
+      mem.copy(casm), casm.length, mem.copy(entry)));
+    const report = new DataView(result.buffer, result.byteOffset, result.byteLength);
+    const code = report.getUint8(0);
+    if (code !== 0) {
+      const reason = executableRejections[code];
+      if (!reason) throw new Error(`Unknown executable rejection ${code}`);
+      throw new ExecutableAdmissionError(reason);
+    }
+    return { entryOffset: report.getUint16(2), bytecodeWords: report.getUint16(4), hasSyscallHints: report.getUint8(1) !== 0 };
   }
 
   prepareInvoke(sender: Address<P>, calls: readonly Call<P>[], tx: TransactionOptions): Prepared<P> {

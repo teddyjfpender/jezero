@@ -15,6 +15,27 @@ const Status = enum(u32) {
     invalid_witness = 5,
 };
 
+const ExecutableRejection = enum(u8) {
+    CasmTextBound = 1,
+    BytecodeWordBound = 2,
+    SegmentTableBound = 3,
+    HintTableBound = 4,
+    EntrypointTableBound = 5,
+    InvalidCasm = 6,
+    NonCanonicalCasm = 7,
+    UnsupportedCompiler = 8,
+    InvalidBytecodeWord = 9,
+    InvalidSegmentTable = 10,
+    InvalidHintTable = 11,
+    UnsupportedHint = 12,
+    UnsupportedHintOperand = 13,
+    HintMirrorMismatch = 14,
+    InvalidEntrypoint = 15,
+    UnsupportedEntrypoint = 16,
+    UnsupportedBuiltin = 17,
+    MissingEntrypoint = 18,
+};
+
 const Prepare = struct {
     kind: u32,
     fields: *const [144]u8,
@@ -255,6 +276,23 @@ export fn sz_decode_calldata(abi: ?[*]const u8, abi_size: u32, name: ?[*]const u
     } catch |err| return failure(err);
     defer allocator.free(decoded);
     return write(decoded, out, capacity, written);
+}
+
+export fn sz_check_executable(casm: ?[*]const u8, casm_size: u32, selector: *const Digest, out: *[6]u8) Status {
+    const bytes = input(casm, casm_size) catch |err| return failure(err);
+    const entry = sdk.Felt.fromBytes(selector.*) catch |err| return failure(err);
+    const image = sdk.checkExecutable(allocator, bytes, entry) catch |err| switch (err) {
+        error.OutOfMemory => return .out_of_memory,
+        inline else => |rejection| {
+            out.* = .{ @backingInt(@field(ExecutableRejection, @errorName(rejection))), 0, 0, 0, 0, 0 };
+            return .ok;
+        },
+    };
+    out[0] = 0;
+    out[1] = @intFromBool(image.has_syscall_hints);
+    std.mem.writeInt(u16, out[2..4], image.entry_offset, .big);
+    std.mem.writeInt(u16, out[4..6], image.bytecode_words, .big);
+    return .ok;
 }
 
 export fn sz_verify_storage(suite: u32, genesis: *const Genesis, height_be: *const [8]u8, root: *const Digest, owner: *const Digest, slot: *const Digest, witness: ?[*]const u8, size: u32, out: *[65]u8) Status {

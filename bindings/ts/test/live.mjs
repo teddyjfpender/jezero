@@ -80,6 +80,7 @@ if (mode === "certified-head") {
     const resolved = await provider.getClassAt(verifiedHead, verifiedHead, deployment.address);
     assert.equal(resolved.source.hex, declaration.source.hex);
     assert.equal(resolved.compiled.hex, declaration.compiled.hex);
+    assert.equal(net.checkExecutable(resolved.casm, "write_read").hasSyscallHints, true);
     const slot = net.slot("Counter.value");
     const witness = await provider.getStorageProof(verifiedHead, deployment.address, [slot]);
     assert.equal(net.verifyStorage(verifiedHead, deployment.address, slot, witness).value, 17n);

@@ -27,6 +27,7 @@ export const signatures = {
   sz_falcon_verify: api([p, n, p, p, n]),
   sz_encode_calldata: api([p, n, p, n, p, n, p, n, p]),
   sz_decode_calldata: api([p, n, p, n, n, p, n, p, n, p, n, p]),
+  sz_check_executable: api([p, n, p, p]),
   sz_verify_storage: api([n, p, p, p, p, p, p, n, p]),
   sz_verify_owner: api([n, p, p, p, p, p, n, p]),
   sz_verify_class: api([n, p, p, p, p, p, n, p, n, p, n, p]),

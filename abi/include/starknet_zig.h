@@ -77,6 +77,24 @@ sz_status sz_decode_calldata(const uint8_t *abi, uint32_t abi_size, const uint8_
                              const uint8_t *data, uint32_t data_len,
                              uint8_t *out, uint32_t capacity, uint32_t *written);
 
+enum {
+    SZ_EXECUTABLE_ELIGIBLE = 0,
+    SZ_EXECUTABLE_CASM_TEXT_BOUND = 1, SZ_EXECUTABLE_BYTECODE_WORD_BOUND = 2,
+    SZ_EXECUTABLE_SEGMENT_TABLE_BOUND = 3, SZ_EXECUTABLE_HINT_TABLE_BOUND = 4,
+    SZ_EXECUTABLE_ENTRYPOINT_TABLE_BOUND = 5, SZ_EXECUTABLE_INVALID_CASM = 6,
+    SZ_EXECUTABLE_NONCANONICAL_CASM = 7, SZ_EXECUTABLE_UNSUPPORTED_COMPILER = 8,
+    SZ_EXECUTABLE_INVALID_BYTECODE_WORD = 9, SZ_EXECUTABLE_INVALID_SEGMENT_TABLE = 10,
+    SZ_EXECUTABLE_INVALID_HINT_TABLE = 11, SZ_EXECUTABLE_UNSUPPORTED_HINT = 12,
+    SZ_EXECUTABLE_UNSUPPORTED_HINT_OPERAND = 13, SZ_EXECUTABLE_HINT_MIRROR_MISMATCH = 14,
+    SZ_EXECUTABLE_INVALID_ENTRYPOINT = 15, SZ_EXECUTABLE_UNSUPPORTED_ENTRYPOINT = 16,
+    SZ_EXECUTABLE_UNSUPPORTED_BUILTIN = 17, SZ_EXECUTABLE_MISSING_ENTRYPOINT = 18
+};
+
+/* Check structural eligibility under the pinned strict declared-call verifier.
+   SZ_OK writes reason[1], has_syscall_hints[1], entry_offset_be[2], bytecode_words_be[2].
+   For a rejection only reason is nonzero. */
+sz_status sz_check_executable(const uint8_t *casm, uint32_t casm_size, const uint8_t selector[32], uint8_t out[6]);
+
 /* The caller authenticates height and root independently. Output starts
    with a presence mask (bit 0 nonce, bit 1 value), then nonce[32], value[32]. */
 sz_status sz_verify_storage(uint32_t suite, const uint8_t genesis[48], const uint8_t height_be[8],

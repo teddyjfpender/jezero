@@ -49,6 +49,13 @@ root. The result includes the native source and compiled IDs. Use
 `provider.getVerifiedClass(head, trustedCheckpoint, sourceId)` when you already
 have the source ID.
 
+Before submitting a strict declared call, optionally check authenticated or
+compiler-exact CASM with `network.checkExecutable(casm, "write_read")`.
+It returns the selected offset, bytecode word count and syscall hint flag.
+Rejected images throw `ExecutableAdmissionError` with the typed `reason`, such
+as `CasmTextBound` or `UnsupportedHintOperand`. The check covers the image and
+entrypoint. The validator still checks execution and the proof.
+
 Use `new FalconExternalSigner(codec, network, publicKey, signDigest)` when a
 remote signer controls the Falcon-512 key. Pass its standard 897-byte public key
 or the 928-byte packed account key. Return a PVS1 scheme 2 envelope from

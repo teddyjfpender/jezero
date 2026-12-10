@@ -13,6 +13,12 @@ frames, the candidate package and the Ed25519 certificate. Success writes the
 big-endian height, full decision ID and state root. Verification failure
 returns `SZ_INVALID_WITNESS` without modifying the output.
 
+`sz_check_executable` checks exact CASM bytes and an external selector
+against the pinned strict declared-call image rules. `SZ_OK` reports a
+completed check with either the selected offset, bytecode size and syscall
+hint flag or a reason from the `SZ_EXECUTABLE_*` constants. This check covers
+the executable image. Transaction admission and proof checks still run on the node.
+
 Callers own all external buffers. Fixed parameters must point to valid
 storage for their complete type. Pass an original pointer and size returned
 by `sz_alloc` to `sz_free` exactly once. Reuse `SZ_BUFFER_TOO_SMALL` to size

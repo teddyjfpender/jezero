@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { FalconExternalSigner, Network, P256Signer, P384Signer, fromHex, loadWasm, profile, verifyP384Digest } from "../dist/index.js";
+import { ExecutableAdmissionError, FalconExternalSigner, Network, P256Signer, P384Signer, fromHex, loadWasm, profile, verifyP384Digest } from "../dist/index.js";
 import { readFile } from "node:fs/promises";
 const { loadNative } = await import(process.versions.bun ? "../native.mjs" : "../native-node.mjs");
 
@@ -11,6 +11,10 @@ const config = profile("blake3", `0x${"01".repeat(48)}`);
 const a = new Network(native.codec, config);
 const b = new Network(wasm, config);
 try {
+  const casm = await readFile(new URL("contracts/artifacts/counter-blake3.casm", root));
+  assert.deepEqual(a.checkExecutable(casm, "write_read"), b.checkExecutable(casm, "write_read"));
+  assert.throws(() => a.checkExecutable(casm, "absent"),
+    error => error instanceof ExecutableAdmissionError && error.reason === "MissingEntrypoint");
   for (const suite of ["blake2s", "blake3"]) {
     const row = JSON.parse(await readFile(new URL(`vectors/perseverance/certificates/certificate-${suite}.json`, root), "utf8"));
     const network = new Network(native.codec, profile(suite, `0x${row.genesis}`));
