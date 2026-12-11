@@ -1,2 +1,2 @@
 [workspace]
-members = ["counter", "storage_maps"]
+members = ["counter", "storage_maps", "shrincs_golf"]

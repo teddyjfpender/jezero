@@ -1,0 +1,47 @@
+{
+  "sourceCommit": "721eb1ef768d7a80b1fe85584948f258de0e18c6",
+  "programs": {
+    "keygen": {
+      "pc": 4096,
+      "initialSp": 16776944,
+      "code": {
+        "filename": "keygen_code.bin",
+        "size": 5048,
+        "sha256": "22c6dac23e2c15d00a8ea829b7185aa0c362b2fe02829b642322d717f96b8423"
+      },
+      "data": {
+        "filename": "keygen_data.bin",
+        "size": 272,
+        "sha256": "9a66e078d2e85628a790e8e269631734d29133e8865f74bb926725e9eda7f75f"
+      }
+    },
+    "sign": {
+      "pc": 4096,
+      "initialSp": 16776496,
+      "code": {
+        "filename": "sign_code.bin",
+        "size": 12400,
+        "sha256": "1643206913959b42986f41f74b582f2c91ae90b42bd6961d28636f5e5432bad8"
+      },
+      "data": {
+        "filename": "sign_data.bin",
+        "size": 717,
+        "sha256": "79a8c854c7c77ae9c7eff8afa5a7ef9d67a879aa6bd8a9b02f2f686b761a330f"
+      }
+    },
+    "verify": {
+      "pc": 4096,
+      "initialSp": 16776640,
+      "code": {
+        "filename": "verify_code.bin",
+        "size": 6104,
+        "sha256": "85cff3a9c7325d2030821855f2873f262fdbf6d87a206fc73413dcdaf32157d2"
+      },
+      "data": {
+        "filename": "verify_data.bin",
+        "size": 573,
+        "sha256": "ac9d6657b6b6ee3a67f7563e7907ab6ddc3436e01978312ce3ff748def1af204"
+      }
+    }
+  }
+}

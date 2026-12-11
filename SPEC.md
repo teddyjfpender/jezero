@@ -294,6 +294,12 @@ Lean) is the base of `packages/crypto/slh-dsa` and of the `sha2` and `keccak` ba
   keys and signatures and has no assigned Perseverance account scheme. The chain's PVID suite and
   the account signature algorithm are independent selections.
 
+The [experimental SHRINCS Golf account](contracts/shrincs_golf/README.md) runs the
+promoted 2,758-byte RV64 stateless candidate in Cairo with a concrete SHA-256 oracle.
+The pinned contest proof covers the abstract classical model. The Cairo reference
+test verifies the account's transaction-hash binding. Live use requires validation
+budget headroom and, for Blakenet, a native account scheme and replay support.
+
 ### 5.4 XMSS
 
 `packages/crypto/xmss` provides XMSS and XMSS^MT (RFC 8391; the parameter sets approved in NIST
@@ -510,6 +516,11 @@ The [conformance matrix](docs/conformance.md) records which flows run on stock
 devnets and which require temporary strict validators. Stock strict writes
 need the audit executable pinned by the release. The scratch validators
 use the matching source and program images with the rebuilt executable pin.
+
+The [Cairo signature benchmark adapter](bench/signature-benchmarks/README.md)
+replays pinned upstream account validation samples and exposes their exact
+class identities, counters and scheme metadata. Replay measurements retain
+their archived transaction and toolchain context.
 
 The TypeScript package root `jezero` uses Starknet.js 10.8.0 for
 ordinary Starknet and supports configured strict Blakenet reads, ABI population,

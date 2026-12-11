@@ -1,5 +1,9 @@
 # Crypto baselines
 
+For account validation, use the [Cairo signature benchmark adapter](signature-benchmarks/README.md)
+or the [SHRINCS Golf replay](shrincs-golf/README.md) and its
+[Cairo account test](../contracts/shrincs_golf/README.md).
+
 From the repository root, with pinned Zig, Rust, a C compiler, Python 3,
 and OpenSSL headers and libraries discoverable through `pkg-config`:
 

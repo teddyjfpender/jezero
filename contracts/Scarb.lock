@@ -6,5 +6,9 @@ name = "sdk_counter"
 version = "0.1.0"
 
 [[package]]
+name = "sdk_shrincs_golf"
+version = "0.1.0"
+
+[[package]]
 name = "sdk_storage_maps"
 version = "0.1.0"
