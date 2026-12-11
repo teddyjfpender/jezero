@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Account, CairoAbi, CodecError, Contract, ExecutableAdmissionError, FalconExternalSigner, HeadChangedError, Network, P256Signer, Provider, RpcError, fromHex, hex, loadWasm, profile } from "../dist/index.js";
+import { Account, CairoAbi, CodecError, Contract, ExecutableAdmissionError, FalconExternalSigner, HeadChangedError, Network, P256Signer, Provider, RpcError, fromHex, hex, loadWasm, profile } from "jezero/blakenet";
 
 const root = new URL("../../../", import.meta.url);
 const wasm = await loadWasm(await readFile(new URL("zig-out/bin/starknet_zig.wasm", root)));

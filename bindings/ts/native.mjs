@@ -1,5 +1,5 @@
 import { dlopen, FFIType, toArrayBuffer } from "bun:ffi";
-import { Codec } from "./dist/index.js";
+import { Codec } from "./dist/abi.js";
 
 import { fileURLToPath } from "node:url";
 import { signatures } from "./abi-signatures.mjs";

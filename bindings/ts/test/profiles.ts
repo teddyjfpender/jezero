@@ -1,5 +1,5 @@
-import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, type TrustedCheckpoint, profile } from "../src/index.js";
-import { RpcProvider as CompatProvider, Account as CompatAccount, type BlakenetTransactionHash } from "../src/compat.js";
+import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, type TrustedCheckpoint, profile } from "jezero/blakenet";
+import { RpcProvider as CompatProvider, Account as CompatAccount, type BlakenetTransactionHash } from "jezero";
 
 declare const codec: Codec;
 const net = new Network(codec, profile("blake3", "0x01"));

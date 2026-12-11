@@ -7,13 +7,13 @@ and `npm run build --prefix bindings/ts`. The ESM package entry is
 
 ## Starknet.js compatibility
 
-`jezero/compat` exposes the Starknet.js 10.8.0 constructors and utilities.
+Import from `jezero` to use the Starknet.js 10.8.0 constructors and utilities.
 With an explicit `nodeUrl`, the standard path uses the upstream implementation.
-Choose the strict backend by passing `blakenet` to the provider:
+`jezero/compat` is an alias. Pass `blakenet` to the provider to use a strict chain.
 
 ```ts
-import { Account, Contract, RpcProvider } from "jezero/compat";
-import { loadWasm } from "jezero";
+import { Account, Contract, RpcProvider } from "jezero";
+import { loadWasm } from "jezero/blakenet";
 
 const blakenet = {
   profile: { suite: "blake3", genesis: trustedGenesis },
@@ -27,7 +27,7 @@ const provider = new RpcProvider({ nodeUrl, blakenet });
 const account = new Account({ provider, address, signer: privateKey });
 const contract = new Contract({ abi, address: tokenAddress, providerOrAccount: account });
 try {
-  const { transaction_hash } = await contract.invoke("transfer", [recipient, amount]);
+  const { transaction_hash } = await contract.transfer(recipient, amount);
   const receipt = await provider.waitForTransaction(transaction_hash);
   console.log(receipt.execution_status);
 } finally {
@@ -35,13 +35,13 @@ try {
 }
 ```
 
-The strict adapter supports latest state and nonce reads, `Contract.populate`,
-`Contract.invoke`, `Account.execute` and receipt polling. It uses a configured
+The strict adapter supports latest state and nonce reads, named contract writes,
+`Contract.populate`, `Contract.invoke`, `Account.execute` and receipt polling. It uses a configured
 genesis root for height zero and verifies certificates on decided heights.
 Configure V3 `resourceBounds` with `l1_gas`, `l1_data_gas` and `l2_gas`.
 An imported raw key selects P-256 on strict Blakenet, so use the key and address
-of a deployed native account. The strict adapter currently has no dynamic ABI
-methods, deployment facade or RPC fee estimation. Its receipt exposes the
+of a deployed native account. The strict adapter currently has no deployment
+facade or RPC fee estimation. Its receipt exposes the
 execution status, events and native decision ID. Strict read-only contract
 calls remain unavailable on the pinned wallet RPC. Full drop-in parity is
 still a release goal.
@@ -62,7 +62,7 @@ and VM handles have separate, field-sized encodings.
 ## Lower-level Blakenet bindings
 
 ```ts
-import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "jezero";
+import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "jezero/blakenet";
 
 const codec = await loadWasm(wasmBytes);
 const network = new Network(codec, profile("blake2s", trustedGenesis));

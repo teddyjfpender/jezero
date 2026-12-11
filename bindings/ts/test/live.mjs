@@ -1,8 +1,8 @@
 // The Python harness gives this example its own fresh loopback network.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { Account, CairoAbi, CodecError, Contract, Network, P256Signer, Provider, loadWasm, profile } from "../dist/index.js";
-import { Account as CompatAccount, Contract as CompatContract, RpcProvider } from "../dist/compat.js";
+import { Account, CairoAbi, CodecError, Contract, Network, P256Signer, Provider, loadWasm, profile } from "jezero/blakenet";
+import { Account as CompatAccount, Contract as CompatContract, RpcProvider } from "jezero";
 import { transferAbi } from "./erc20-abi.mjs";
 
 const files = new URL("../../../", import.meta.url);
@@ -66,7 +66,7 @@ if (mode === "certified-head") {
     let transfer;
     try {
       assert.equal(await compatible.getNonceForAddress(sender), "0x0");
-      const sent = await erc20.invoke("transfer", [0x1234n, 10n ** 18n]);
+      const sent = await erc20.transfer(0x1234n, 10n ** 18n);
       const observed = await compatible.waitForTransaction(sent.transaction_hash);
       assert(observed.isSuccess());
       assert.equal(observed.block_number, 1);

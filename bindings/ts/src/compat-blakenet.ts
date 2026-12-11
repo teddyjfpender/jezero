@@ -1,4 +1,4 @@
-import { CallData, type Abi, type BigNumberish, type Contract, type RawArgs, type ResourceBoundsBN, type RpcProvider } from "starknet";
+import { CallData, type Abi, type BigNumberish, type Contract, type RawArgs, type RawArgsArray, type ResourceBoundsBN, type RpcProvider } from "starknet";
 import { type Codec } from "./abi.js";
 import { type GenesisFrames, type Hex, Network, P256Signer, type Profile, type Signer, type TrustedCheckpoint, fromHex } from "./blakenet.js";
 import { Account as NativeAccount, Provider as NativeProvider, type Head, type ProviderOptions } from "./provider.js";
@@ -173,14 +173,44 @@ export interface BlakenetContractOptions<P extends Profile> {
 
 export class BlakenetContract<P extends Profile> {
   readonly address: string;
+  // The ABI determines the direct methods at runtime, as in Starknet.js Contract.
+  readonly [name: string]: any;
+  readonly functions: Record<string, (...args: RawArgsArray) => Promise<InvokeResponse<P>>> = Object.create(null);
+  readonly callStatic: Record<string, (...args: RawArgsArray) => Promise<never>> = Object.create(null);
+  readonly populateTransaction: Record<string, (...args: RawArgsArray) => InvokeCall> = Object.create(null);
   readonly #calldata: CallData;
   readonly #connection: BlakenetContractOptions<P>["providerOrAccount"];
+  #invokeOptions?: InvokeDetails;
 
   constructor(options: BlakenetContractOptions<P>) {
     this.#connection = options.providerOrAccount;
     const provider = this.#connection instanceof BlakenetAccount ? this.#connection.provider : this.#connection;
     this.address = provider.network.address(unsigned(options.address)).hex;
     this.#calldata = new CallData(options.abi);
+    for (const entry of this.#calldata.parser.getLegacyFormat()) {
+      if (entry.type !== "function" || Object.hasOwn(this.functions, entry.name)) continue;
+      const name = entry.name;
+      const call = (...args: RawArgsArray) => {
+        this.#invokeOptions = undefined;
+        return this.call(name, args);
+      };
+      const invoke = (...args: RawArgsArray) => {
+        const details = this.#invokeOptions;
+        this.#invokeOptions = undefined;
+        return this.invoke(name, args, details);
+      };
+      const method = entry.state_mutability === "view" || entry.stateMutability === "view" ? call : invoke;
+      this.functions[name] = method;
+      this.callStatic[name] = call;
+      this.populateTransaction[name] = (...args) => this.populate(name, args);
+      // Keep SDK methods and JavaScript's thenable protocol separate from entry-point names.
+      if (!(name in this) && name !== "then") Object.defineProperty(this, name, { enumerable: true, value: method });
+    }
+  }
+
+  withOptions(details: InvokeDetails): this {
+    this.#invokeOptions = { ...details };
+    return this;
   }
 
   populate(method: string, args: RawArgs = []): InvokeCall {

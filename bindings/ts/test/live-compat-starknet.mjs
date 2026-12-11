@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Account, Contract, RpcProvider } from "../dist/compat.js";
+import { Account, Contract, RpcProvider } from "jezero";
 import { transferAbi } from "./erc20-abi.mjs";
 
 const [nodeUrl, address] = process.argv.slice(2);
@@ -13,13 +13,13 @@ const token = new Contract({
 });
 const start = await provider.getBlockNumber();
 const nonce = await provider.getNonceForAddress(address, "latest");
-const sent = await token.invoke("transfer", [0x1234n, 1n], {
+const sent = await token.withOptions({
   resourceBounds: {
     l1_gas: { max_amount: 0x1000000n, max_price_per_unit: 0x10000000000n },
     l1_data_gas: { max_amount: 0x1000000n, max_price_per_unit: 0x10000000000n },
     l2_gas: { max_amount: 0x1000000n, max_price_per_unit: 0x10000000000n },
   },
-});
+}).transfer(0x1234n, 1n);
 const receipt = await provider.waitForTransaction(sent.transaction_hash, { retryInterval: 100 });
 assert(receipt.isSuccess());
 assert.equal(BigInt(await provider.getNonceForAddress(address, "latest")), BigInt(nonce) + 1n);

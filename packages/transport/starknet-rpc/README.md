@@ -48,5 +48,5 @@ python3 -B packages/transport/starknet-rpc/test-live.py --maps \
 ```
 
 Build the TypeScript package and pass `--compat` to exercise the
-`jezero/compat` constructors against stock Starknet Devnet. The fixture
+`jezero` constructors against stock Starknet Devnet. The fixture
 invokes a transfer through Starknet.js and checks the resulting receipt and nonce.

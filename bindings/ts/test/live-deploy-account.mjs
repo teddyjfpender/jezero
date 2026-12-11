@@ -1,7 +1,7 @@
 // The Python harness supplies a fresh, single-voter loopback chain and public test keys.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { Account, Network, P256Signer, Provider, loadWasm, profile } from "../dist/index.js";
+import { Account, Network, P256Signer, Provider, loadWasm, profile } from "jezero/blakenet";
 
 const files = new URL("../../../", import.meta.url);
 const [binding, suite, url, genesis, authority, fundedAddress, accountFile, proofFile, packageFile] = process.argv.slice(2);

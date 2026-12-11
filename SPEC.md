@@ -26,11 +26,11 @@ a parameter, and a new suite is a registered module, not a fork.
 
 The TypeScript product targets import-level compatibility with Starknet.js. Applications use
 its `RpcProvider`, `Account`, `Contract` and ABI shapes, and select strict Blakenet with an explicit
-provider configuration. The compatibility entry point delegates standard Starknet behavior to
-the pinned Starknet.js release rather than duplicating its full surface. The strict path adapts
-Jezero's transport, nonce proofs, signing and full-width identifiers. The Zig-oriented TypeScript
-binding remains a lower-level API. The compatibility goal requires verified behavior for the
-supported workflows on each configured backend.
+provider configuration. The `jezero` package root delegates standard Starknet behavior to the
+pinned Starknet.js release. The strict path adapts Jezero's transport, nonce proofs, signing and
+full-width identifiers. Use `jezero/blakenet` for direct access to the lower-level Blakenet API.
+The compatibility goal requires verified behavior for the supported workflows on each configured
+backend.
 
 ### Non-goals
 
@@ -497,10 +497,10 @@ devnets and which require temporary strict validators. Stock strict writes
 need the audit executable pinned by the release. The scratch validators
 use the matching source and program images with the rebuilt executable pin.
 
-The TypeScript compatibility entry at `jezero/compat` uses Starknet.js 10.8.0 for
+The TypeScript package root `jezero` uses Starknet.js 10.8.0 for
 ordinary Starknet and starts with configured strict Blakenet reads, ABI population,
 Invoke and receipt polling. The strict adapter still needs broader API parity.
-The lower-level binding targets strict Blakenet and the Zig SDK provides both
+The lower-level `jezero/blakenet` binding targets strict Blakenet and the Zig SDK provides both
 provider families. Falcon-512 signing comes from
 an external signer and the client checks the returned signature. The SLH-DSA
 package starts with FIPS 205, and `-Dslh-dsa=true` enables its workspace tests.

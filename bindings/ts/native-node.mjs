@@ -1,6 +1,6 @@
 import { dlopen, toArrayBuffer } from "node:ffi";
 import { fileURLToPath } from "node:url";
-import { Codec } from "./dist/index.js";
+import { Codec } from "./dist/abi.js";
 import { signatures } from "./abi-signatures.mjs";
 
 /** Open a native dylib or shared library using Node's opt-in FFI. */

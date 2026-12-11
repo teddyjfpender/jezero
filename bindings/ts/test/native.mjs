@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ExecutableAdmissionError, FalconExternalSigner, Network, P256Signer, P384Signer, fromHex, loadWasm, profile, verifyP384Digest } from "../dist/index.js";
+import { ExecutableAdmissionError, FalconExternalSigner, Network, P256Signer, P384Signer, fromHex, loadWasm, profile, verifyP384Digest } from "jezero/blakenet";
 import { readFile } from "node:fs/promises";
 const { loadNative } = await import(process.versions.bun ? "../native.mjs" : "../native-node.mjs");
 

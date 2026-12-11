@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { P384Signer, loadWasm, verifyP384, verifyP384Digest } from "../dist/index.js";
+import { P384Signer, loadWasm, verifyP384, verifyP384Digest } from "jezero/blakenet";
 
 const wasm = await loadWasm(await readFile(new URL("../../../zig-out/bin/starknet_zig.wasm", import.meta.url)));
 const algorithm = { name: "ECDSA", namedCurve: "P-384" };

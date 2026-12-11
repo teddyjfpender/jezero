@@ -1,7 +1,7 @@
 // Reproduce the strict declared-call image gate on a disposable local network.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Account, ExecutableAdmissionError, Network, P256Signer, Provider, RpcError, loadWasm, profile } from "../dist/index.js";
+import { Account, ExecutableAdmissionError, Network, P256Signer, Provider, RpcError, loadWasm, profile } from "jezero/blakenet";
 
 const files = new URL("../../../", import.meta.url);
 const [suite, url, genesis, authority, sender, accountFile, sierraFile, casmFile, rejection, reason] = process.argv.slice(2);
