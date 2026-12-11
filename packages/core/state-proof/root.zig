@@ -8,6 +8,7 @@ const Allocator = std.mem.Allocator;
 const Digest = [32]u8;
 
 pub const Limits = struct { max_bytes: usize = 8 * 1024 * 1024, max_nodes: usize = 8192 };
+pub const max_storage_keys = 64;
 pub const GenesisFrames = certificate.GenesisFrames;
 pub const max_certified_package_bytes = certificate.max_package_bytes;
 pub const runtimeVerifyCertificate = certificate.verify;
@@ -103,7 +104,7 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
         }
 
         fn storageForGenesis(allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, checkpoint: Checkpoint, owner: Net.ContractAddress, keys: []const Net.StorageSlot, limits: Limits) !Storage {
-            if (keys.len == 0 or keys.len > 64) return error.WitnessLimit;
+            if (keys.len == 0 or keys.len > max_storage_keys) return error.WitnessLimit;
             _ = try Net.ContractAddress.fromBytes(owner.bytes);
             const owned_context: Context = .{1} ++ owner.bytes;
             const witness = try envelope(genesis_id, bytes, checkpoint, owned_context, limits);
@@ -281,16 +282,25 @@ pub fn Verifier(comptime profile: profiles.Blakenet) type {
 }
 
 pub fn runtimeStorage(comptime suite: profiles.Suite, allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, height: u64, root: Digest, address: Digest, slot: Digest, limits: Limits) !struct { nonce: ?Felt, class_id: ?Digest, value: ?Felt } {
+    var value: [1]?Felt = undefined;
+    const owner = try runtimeStorageValues(suite, allocator, genesis_id, bytes, height, root, address, &.{slot}, &value, limits);
+    return .{ .nonce = owner.nonce, .class_id = owner.class_id, .value = value[0] };
+}
+
+/// Authenticate the owner and exact requested slots, with values in query order.
+pub fn runtimeStorageValues(comptime suite: profiles.Suite, allocator: Allocator, genesis_id: [48]u8, bytes: []const u8, height: u64, root: Digest, address: Digest, slots: []const Digest, values: []?Felt, limits: Limits) !struct { nonce: ?Felt, class_id: ?Digest } {
+    if (slots.len != values.len or slots.len == 0 or slots.len > max_storage_keys) return error.WitnessLimit;
     const profile = comptime profiles.blakenet(suite, @splat(0));
     const Net = identifiers.Network(profile);
     const address_value = try Net.ContractAddress.fromBytes(address);
-    const slot_value = try Net.StorageSlot.fromBytes(slot);
-    const proof = try Verifier(profile).storageForGenesis(allocator, genesis_id, bytes, .{ .height = height, .root = root }, address_value, &.{slot_value}, limits);
+    var keys: [max_storage_keys]Net.StorageSlot = undefined;
+    for (slots, keys[0..slots.len]) |slot, *key| key.* = try Net.StorageSlot.fromBytes(slot);
+    const proof = try Verifier(profile).storageForGenesis(allocator, genesis_id, bytes, .{ .height = height, .root = root }, address_value, keys[0..slots.len], limits);
     defer proof.deinit(allocator);
+    @memcpy(values, proof.values);
     return .{
         .nonce = if (proof.owner) |owner| owner.nonce else null,
         .class_id = if (proof.owner) |owner| owner.class_id.bytes else null,
-        .value = proof.values[0],
     };
 }
 

@@ -90,6 +90,8 @@ pub const checkExecutable = @import("admission").checkExecutable;
 pub const RuntimeWire = transactions.RuntimeWire;
 
 pub const runtimeStorage = @import("state-proof").runtimeStorage;
+pub const runtimeStorageValues = @import("state-proof").runtimeStorageValues;
+pub const max_storage_keys = @import("state-proof").max_storage_keys;
 pub const runtimeVerifyClass = @import("state-proof").runtimeVerifyClass;
 pub const runtimeVerifyCertificate = @import("state-proof").runtimeVerifyCertificate;
 pub const GenesisFrames = @import("state-proof").GenesisFrames;

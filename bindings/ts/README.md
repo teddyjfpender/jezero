@@ -23,16 +23,13 @@ const blakenet = {
   genesisStateRoot: trustedGenesisRoot,
   resourceBounds,
 } as const;
-const provider = new RpcProvider({ nodeUrl, blakenet });
+const provider = new RpcProvider(useBlakenet ? { nodeUrl, blakenet } : { nodeUrl });
 const account = new Account({ provider, address, signer: privateKey });
-const contract = new Contract({ abi, address: tokenAddress, providerOrAccount: account });
-try {
-  const { transaction_hash } = await contract.transfer(recipient, amount);
-  const receipt = await provider.waitForTransaction(transaction_hash);
-  console.log(receipt.execution_status);
-} finally {
-  account.destroy();
-}
+const token = new Contract({ abi, address: tokenAddress, providerOrAccount: account });
+
+const { transaction_hash } = await token.transfer(recipient, amount);
+await provider.waitForTransaction(transaction_hash);
+const balance = await token.balanceOf(recipient);
 ```
 
 The strict adapter supports latest state and nonce reads, named contract writes,
@@ -41,15 +38,19 @@ genesis root for height zero and verifies certificates on decided heights.
 Configure V3 `resourceBounds` with `l1_gas`, `l1_data_gas` and `l2_gas`.
 An imported raw key selects P-256 on strict Blakenet, so use the key and address
 of a deployed native account. The strict adapter currently has no deployment
-facade or RPC fee estimation. Its receipt exposes the
-execution status, events and native decision ID. Strict read-only contract
-calls remain unavailable on the pinned wallet RPC. Full drop-in parity is
-still a release goal.
+facade or RPC fee estimation. Its receipt exposes the execution status, events
+and native decision ID. For the pinned genesis fee-token class, `balanceOf`
+and `balance_of` use verified storage on strict Blakenet and return the same
+`bigint` through the contract ABI. The SDK verifies the token source ID and
+both limbs at one checkpoint. The wallet RPC lacks general read-only
+execution. The [shared live test](test/live-erc20.mjs) runs the same ERC-20
+transfer, balance, nonce and receipt assertions on all three backends.
 
 ### Cairo values and BLAKE identifiers
 
 Blakenet keeps Cairo `felt252` values for calldata, return values, nonce and
-storage cells. This field type carries no Pedersen or Poseidon semantics.
+storage cells. Identical Cairo ABI inputs serialize to identical calldata on
+either backend. Pedersen and Poseidon have no role in calldata serialization.
 The strict validator rejects those operations for declared classes.
 Selectors still use Starknet Keccak.
 

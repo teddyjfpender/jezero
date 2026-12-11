@@ -1,5 +1,5 @@
 import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, type TrustedCheckpoint, profile } from "jezero/blakenet";
-import { RpcProvider as CompatProvider, Account as CompatAccount, type BlakenetTransactionHash } from "jezero";
+import { RpcProvider as CompatProvider, Account as CompatAccount, Contract as CompatContract, type Abi, type BlakenetTransactionHash, type JezeroProviderOptions } from "jezero";
 
 declare const codec: Codec;
 const net = new Network(codec, profile("blake3", "0x01"));
@@ -38,3 +38,11 @@ void native.execute({ contractAddress: "0x123", entrypoint: "set", calldata: [2n
 );
 // @ts-expect-error A signer bound to one genesis cannot be used with another.
 new CompatAccount({ provider: compatible, address: "0x01", signer: new P256Signer(codec, anotherGenesis, new Uint8Array()) });
+
+declare const backend: JezeroProviderOptions<typeof net.settings>;
+declare const applicationAbi: Abi;
+const selectedProvider = new CompatProvider(backend);
+const selectedAccount = new CompatAccount({ provider: selectedProvider, address: "0x1", signer: new Uint8Array(32) });
+const selectedContract = new CompatContract({ abi: applicationAbi, address: "0x2", providerOrAccount: selectedAccount });
+void selectedContract.call("balanceOf", ["0x1"]);
+void selectedProvider.getNonceForAddress("0x1", "latest");

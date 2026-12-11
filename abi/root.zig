@@ -317,6 +317,31 @@ export fn sz_verify_storage(suite: u32, genesis: *const Genesis, height_be: *con
     return .ok;
 }
 
+export fn sz_verify_storage_values(suite: u32, genesis: *const Genesis, height_be: *const [8]u8, root: *const Digest, owner: *const Digest, slots: ?[*]const u8, slots_size: u32, witness: ?[*]const u8, witness_size: u32, out: ?[*]u8, capacity: u32) Status {
+    const selected = parseSuite(suite) catch |err| return failure(err);
+    if (slots_size == 0 or slots_size % 32 != 0 or slots_size / 32 > sdk.max_storage_keys) return .invalid_input;
+    const keys = std.mem.bytesAsSlice(Digest, input(slots, slots_size) catch |err| return failure(err));
+    const encoded = input(witness, witness_size) catch |err| return failure(err);
+    const output_size = (1 + keys.len) * 33;
+    if (out == null or capacity < output_size) return .buffer_too_small;
+    const height = std.mem.readInt(u64, height_be, .big);
+    var values: [sdk.max_storage_keys]?sdk.Felt = undefined;
+    const fields = values[0..keys.len];
+    const class_id = switch (selected) {
+        inline else => |value| blk: {
+            const report = sdk.runtimeStorageValues(value, allocator, genesis.*, encoded, height, root.*, owner.*, keys, fields, .{}) catch |err|
+                return if (err == error.OutOfMemory) .out_of_memory else .invalid_witness;
+            break :blk report.class_id;
+        },
+    };
+    const rows = std.mem.bytesAsSlice([33]u8, out.?[0..output_size]);
+    rows[0] = if (class_id) |id| [1]u8{1} ++ id else @splat(0);
+    for (fields, rows[1..]) |field, *row| {
+        row.* = if (field) |present| [1]u8{1} ++ present.bytes() else @splat(0);
+    }
+    return .ok;
+}
+
 export fn sz_verify_owner(suite: u32, genesis: *const Genesis, height_be: *const [8]u8, root: *const Digest, owner: *const Digest, witness: ?[*]const u8, size: u32, out: *[33]u8) Status {
     const selected = parseSuite(suite) catch |err| return failure(err);
     const encoded = input(witness, size) catch |err| return failure(err);

@@ -29,8 +29,11 @@ its `RpcProvider`, `Account`, `Contract` and ABI shapes, and select strict Blake
 provider configuration. The `jezero` package root delegates standard Starknet behavior to the
 pinned Starknet.js release. The strict path adapts Jezero's transport, nonce proofs, signing and
 full-width identifiers. Use `jezero/blakenet` for direct access to the lower-level Blakenet API.
-The compatibility goal requires verified behavior for the supported workflows on each configured
-backend.
+Shared application workflows use the same ABI, calls, and result types after provider selection.
+Calldata serialization depends on Cairo ABI types and argument values. Identical inputs produce
+identical calldata across backends. Run the same application assertions on each configured backend.
+Keep protocol assertions such as proof authentication and signature framing in backend-specific
+tests. A missing common workflow remains a compatibility gap.
 
 ### Non-goals
 
@@ -509,8 +512,12 @@ need the audit executable pinned by the release. The scratch validators
 use the matching source and program images with the rebuilt executable pin.
 
 The TypeScript package root `jezero` uses Starknet.js 10.8.0 for
-ordinary Starknet and starts with configured strict Blakenet reads, ABI population,
-Invoke and receipt polling. The strict adapter still needs broader API parity.
+ordinary Starknet and supports configured strict Blakenet reads, ABI population,
+Invoke and receipt polling. The same application-level ERC-20 test checks transfer,
+balance, nonce and receipt on each configured backend. For the pinned native
+fee-token class, strict ERC-20 balance calls verify the owner class and both
+storage limbs against one checkpoint. General read-only execution, deployment
+parity and dynamic maps remain open.
 The lower-level `jezero/blakenet` binding targets strict Blakenet and the Zig SDK provides both
 provider families. Falcon-512 signing comes from
 an external signer and the client checks the returned signature. `-Dslh-dsa=true`

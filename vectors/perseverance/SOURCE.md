@@ -27,6 +27,20 @@ See the accompanying LICENSE.
   `tests/execution/fixtures/blakenet-admission/artifacts/{PedersenProbe,PoseidonProbe}.json`.
   In that fixture workspace run `scarb build` using Scarb 2.19.0, then flatten each
   output with `jq -c 'del(.sierra_program_debug_info) | .abi |= tojson'`.
+- The TypeScript fee-token balance adapter pins the role-1 digest of the exact
+  default artifacts `protocol/cairo/pq-token/artifacts/{blake2s,blake3}-token.sierra.json`.
+  Compute each pin from the upstream root with the wallet's independent encoder.
+
+  ```sh
+  uv run --with blake3==1.0.8 python - <<'PY'
+  from pathlib import Path
+  from apps.wallet.perseverance.sdk import class_id
+  for suite in ("blake2s", "blake3"):
+      artifact = Path(f"protocol/cairo/pq-token/artifacts/{suite}-token.sierra.json")
+      print(suite, class_id(suite, artifact.read_bytes()).hex())
+  PY
+  ```
+
 - `pstc/{blake2s,blake3}.json` were captured from fresh fixed-suite validators
   made from the source contract above. Each fixture records the exact
   executable digest and the trusted checkpoint metadata. Perseverance's

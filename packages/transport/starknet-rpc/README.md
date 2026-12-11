@@ -49,4 +49,6 @@ python3 -B packages/transport/starknet-rpc/test-live.py --maps \
 
 Build the TypeScript package and pass `--compat` to exercise the
 `jezero` constructors against stock Starknet Devnet. The fixture
-invokes a transfer through Starknet.js and checks the resulting receipt and nonce.
+uses the [shared ERC-20 assertions](../../../bindings/ts/test/live-erc20.mjs)
+to send a transfer through Starknet.js and verify the balance delta, receipt
+and nonce. Both strict Blakenet suites run the same assertions.

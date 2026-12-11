@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { Account, CairoAbi, CodecError, Contract, Network, P256Signer, Provider, loadWasm, profile } from "jezero/blakenet";
-import { Account as CompatAccount, Contract as CompatContract, RpcProvider } from "jezero";
-import { transferAbi } from "./erc20-abi.mjs";
+import { Account as CompatAccount, RpcProvider, UnsupportedBlakenetOperation } from "jezero";
+import { checkErc20Transfer, strkAddress } from "./live-erc20.mjs";
 
 const files = new URL("../../../", import.meta.url);
 const [mode, suite, url, genesis, authority, sender, ...args] = process.argv.slice(2);
@@ -11,7 +11,7 @@ const codec = await loadWasm(await readFile(new URL("zig-out/bin/starknet_zig.wa
 const net = new Network(codec, profile(suite, `0x${genesis}`));
 const provider = await Provider.open(net, url, { authority: `0x${authority}` });
 const funded = net.address(sender);
-const token = net.address("0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d");
+const token = net.address(strkAddress);
 const head = await provider.getHead();
 if (mode === "certified-head") {
   const [native, consensus, owner, slot] = args;
@@ -32,7 +32,8 @@ if (mode === "certified-head") {
   secret[31] = 1;
   const signer = new P256Signer(codec, net, secret);
   try {
-    assert.equal(net.deriveAddress(net.sourceId(await readFile(accountSource)), 0n, signer.constructorCalldata()).hex, funded.hex);
+    const accountSourceId = net.sourceId(await readFile(accountSource));
+    assert.equal(net.deriveAddress(accountSourceId, 0n, signer.constructorCalldata()).hex, funded.hex);
     const account = new Account(provider, funded, signer);
     async function options() {
       const latest = await provider.getHead();
@@ -55,25 +56,27 @@ if (mode === "certified-head") {
     const compatible = new RpcProvider({ nodeUrl: url, blakenet: {
       profile: net.settings, codec, authority: `0x${authority}`, genesisStateRoot: head.root,
       genesisFrames: { native: await readFile(nativeGenesis), consensus: await readFile(consensusGenesis) },
-      resourceBounds: {
-        l1_gas: { max_amount: 60_000n, max_price_per_unit: 10_000n },
-        l1_data_gas: { max_amount: 60_000n, max_price_per_unit: 60_000n },
-        l2_gas: { max_amount: 10_000_000_000n, max_price_per_unit: 10_000_000n },
-      },
     } });
     const wallet = new CompatAccount({ provider: compatible, address: sender, signer: secret });
-    const erc20 = new CompatContract({ providerOrAccount: wallet, address: token.hex, abi: transferAbi });
     let transfer;
     try {
       assert.equal(await compatible.getNonceForAddress(sender), "0x0");
-      const sent = await erc20.transfer(0x1234n, 10n ** 18n);
-      const observed = await compatible.waitForTransaction(sent.transaction_hash);
-      assert(observed.isSuccess());
-      assert.equal(observed.block_number, 1);
-      assert.equal(await compatible.getNonceForAddress(sender), "0x1");
-      assert.equal(await compatible.getStorageAt(token.hex, net.slot("ERC20_balances", [0x1234n]).hex), "0xde0b6b3a7640000");
-      console.error(`${suite} Starknet.js-compatible constructors verified a strict transfer, nonce and balance`);
-      transfer = { id: net.transactionId(sent.transaction_hash) };
+      const accountProof = await provider.getStorageProof(head, funded, [net.storageSlot(0n)]);
+      assert.equal(net.verifyOwnerClass(head, funded, accountProof)?.hex, accountSourceId.hex);
+      await assert.rejects(compatible.callContract({
+        contractAddress: funded.hex, entrypoint: "balanceOf", calldata: [funded.hex],
+      }), UnsupportedBlakenetOperation);
+
+      const { transactionHash, receipt, recipient, balance, initialSenderBalance } = await checkErc20Transfer(compatible, wallet, {
+        l1_gas: { max_amount: 60_000n, max_price_per_unit: 10_000n },
+        l1_data_gas: { max_amount: 60_000n, max_price_per_unit: 60_000n },
+        l2_gas: { max_amount: 10_000_000_000n, max_price_per_unit: 10_000_000n },
+      });
+      assert.equal(initialSenderBalance, (1n << 128n) + (1n << 64n) - 1n);
+      assert.equal(receipt.block_number, 1);
+      assert.equal(await compatible.getStorageAt(token.hex, net.slot("ERC20_balances", [recipient]).hex), `0x${balance.toString(16)}`);
+      console.error(`Shared ERC20 behavior passed on strict Blakenet ${suite}`);
+      transfer = { id: net.transactionId(transactionHash) };
     } finally { wallet.destroy(); }
     const transferReceipt = await expectStatus(transfer);
     const tokenEvents = await provider.getEvents({

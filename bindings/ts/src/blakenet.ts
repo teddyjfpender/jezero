@@ -214,6 +214,32 @@ export class Network<P extends Profile> {
     return { nonce: flags & 1 ? integer(result.slice(1, 33)) : null, value: flags & 2 ? integer(result.slice(33)) : null };
   }
 
+  /** Authenticate the contract's source and up to 64 storage values in slot order. */
+  verifyStorageValues(checkpoint: TrustedCheckpoint, owner: Address<P>, slots: readonly Slot<P>[], witness: Uint8Array): {
+    source: SourceId<P> | null; values: readonly (bigint | null)[];
+  } {
+    this.checkCheckpointProfile(checkpoint);
+    if (slots.length < 1 || slots.length > 64) throw new RangeError("Expected between 1 and 64 storage keys");
+    const keys = new Uint8Array(slots.length * width);
+    for (const [i, slot] of slots.entries()) keys.set(this.require(slot, "slot"), i * width);
+    const rowWidth = 1 + width;
+    const size = rowWidth * (1 + slots.length);
+    const result = this.codec.scope(mem => {
+      const out = mem.alloc(size);
+      mem.checked("sz_verify_storage_values", this.#suite,
+        mem.copy(this.#genesis), mem.copy(uint(checkpoint.height, 8)), mem.copy(fromHex(checkpoint.root, width)),
+        mem.copy(this.require(owner, "address")), mem.copy(keys), keys.length, mem.copy(witness), witness.length,
+        out, size);
+      return mem.output(out, size);
+    });
+    const source = result[0] ? this.wrap(result.subarray(1, rowWidth), "source") : null;
+    const values = slots.map((_, i) => {
+      const offset = (i + 1) * rowWidth;
+      return result[offset] ? integer(result.subarray(offset + 1, offset + rowWidth)) : null;
+    });
+    return { source, values };
+  }
+
   verifyOwnerClass(checkpoint: TrustedCheckpoint, owner: Address<P>, witness: Uint8Array): SourceId<P> | null {
     this.checkCheckpointProfile(checkpoint);
     const result = this.codec.scope(mem => mem.fixed("sz_verify_owner", 33, this.#suite,

@@ -110,3 +110,37 @@ test("strict contracts expose methods from Cairo interfaces and consume invocati
     account.destroy();
   }
 });
+
+test("the same ABI and arguments serialize to the same calldata on every backend", async () => {
+  const codec = await loadWasm(await readFile(new URL("../../../zig-out/bin/starknet_zig.wasm", import.meta.url)));
+  const nodeUrl = "http://localhost:5050";
+  const providers = [new RpcProvider({ nodeUrl, specVersion: "0.10.2" })];
+  for (const suite of ["blake2s", "blake3"]) {
+    providers.push(new RpcProvider({ nodeUrl, blakenet: {
+      profile: { suite, genesis: `0x${"02".repeat(48)}` }, codec, authority: `0x${"03".repeat(48)}`,
+      genesisFrames: { native: new Uint8Array(), consensus: new Uint8Array() },
+    } }));
+  }
+  const field = "core::felt252";
+  const bytes = "core::byte_array::ByteArray";
+  const abi = [...transferAbi,
+    { type: "struct", name: bytes, members: [
+      { name: "data", type: "core::array::Array::<core::bytes_31::bytes31>" },
+      { name: "pending_word", type: field },
+      { name: "pending_word_len", type: "core::internal::bounded_int::BoundedInt::<0, 30>" },
+    ] },
+    { type: "function", name: "set_nested", state_mutability: "external", outputs: [],
+      inputs: ["group", "key", "value"].map(name => ({ name, type: field })) },
+    { type: "function", name: "set_text", state_mutability: "external", outputs: [],
+      inputs: [{ name: "key", type: bytes }, { name: "value", type: field }] },
+  ];
+  const fullWord = "abcdefghijklmnopqrstuvwxyzABCDE";
+  const packed = text => BigInt(`0x${Buffer.from(text).toString("hex")}`);
+  for (const providerOrAccount of providers) {
+    const contract = new Contract({ abi, address: "0x456", providerOrAccount });
+    const words = call => [...call.calldata].map(BigInt);
+    assert.deepEqual(words(contract.populateTransaction.transfer(0x1234n, (1n << 128n) + 4n)), [0x1234n, 4n, 1n]);
+    assert.deepEqual(words(contract.populateTransaction.set_nested(5n, 8n, 43n)), [5n, 8n, 43n]);
+    assert.deepEqual(words(contract.populateTransaction.set_text(`${fullWord}-tail`, 97n)), [1n, packed(fullWord), packed("-tail"), 5n, 97n]);
+  }
+});

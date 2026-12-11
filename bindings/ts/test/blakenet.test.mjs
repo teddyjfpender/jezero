@@ -209,8 +209,26 @@ for (const suite of ["blake2s", "blake3"]) {
     const slot = witnessNet.storageSlot(`0x${proof.slot}`);
     const result = witnessNet.verifyStorage(checkpoint, owner, slot, witness);
     assert.equal(result.value, BigInt(`0x${proof.value}`));
+    const absent = witnessNet.storageSlot(0n);
+    const feeTokenSource = {
+      blake2s: "0xe142428fb7e407bb06e038e5d70ad395ce29cd815f9c8e8829c3e4b4337bf41a",
+      blake3: "0xf46cbc4d1c08352d89502b2fb26d638f8c00ee492c535f8006c868aec12ffa2f",
+    }[suite];
+    // The captured proof opens the funded slot and also proves slot zero absent.
+    const multi = witnessNet.verifyStorageValues(checkpoint, owner, [absent, slot], witness);
+    assert.equal(multi.source.hex, feeTokenSource);
+    assert.deepEqual(multi.values, [null, result.value]);
+    assert.deepEqual(witnessNet.verifyStorageValues(checkpoint, owner, [slot, absent], witness).values, [result.value, null]);
+    assert.throws(() => witnessNet.verifyStorageValues(checkpoint, owner, [absent], witness), CodecError);
+    const omittedHighLimb = witnessNet.storageSlot(BigInt(slot.hex) + 1n);
+    assert.throws(() => witnessNet.verifyStorageValues(checkpoint, owner, [slot, omittedHighLimb], witness), CodecError);
+    const wrongOwner = witnessNet.address(BigInt(owner.hex) + 1n);
+    assert.throws(() => witnessNet.verifyStorageValues(checkpoint, wrongOwner, [absent, slot], witness), CodecError);
+    assert.throws(() => witnessNet.verifyStorageValues(checkpoint, owner, [], witness), RangeError);
+    assert.throws(() => witnessNet.verifyStorageValues(checkpoint, owner, Array(65).fill(slot), witness), RangeError);
     witness[witness.length - 1] ^= 1;
     assert.throws(() => witnessNet.verifyStorage(checkpoint, owner, slot, witness), CodecError);
+    assert.throws(() => witnessNet.verifyStorageValues(checkpoint, owner, [absent, slot], witness), CodecError);
   });
 }
 

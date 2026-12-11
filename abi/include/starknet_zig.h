@@ -101,6 +101,16 @@ sz_status sz_verify_storage(uint32_t suite, const uint8_t genesis[48], const uin
                             const uint8_t root[32], const uint8_t owner[32], const uint8_t slot[32],
                             const uint8_t *witness, uint32_t size, uint8_t out[65]);
 
+/* Verify 1 to 64 concatenated 32-byte slots under one checkpoint.
+   Output needs 33 * (1 + slots_size / 32) bytes. Each row is a presence byte
+   followed by 32 bytes (all zero when absent). The first row is the owner
+   source ID, followed by storage values in slot order. */
+sz_status sz_verify_storage_values(uint32_t suite, const uint8_t genesis[48], const uint8_t height_be[8],
+                                   const uint8_t root[32], const uint8_t owner[32],
+                                   const uint8_t *slots, uint32_t slots_size,
+                                   const uint8_t *witness, uint32_t witness_size,
+                                   uint8_t *out, uint32_t capacity);
+
 /* Verify a storage witness for the zero slot. Output is a presence byte and the native source ID. */
 sz_status sz_verify_owner(uint32_t suite, const uint8_t genesis[48], const uint8_t height_be[8], const uint8_t root[32],
                           const uint8_t owner[32], const uint8_t *witness, uint32_t size, uint8_t out[33]);

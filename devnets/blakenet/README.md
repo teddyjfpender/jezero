@@ -28,6 +28,12 @@ for each suite. To run a single workflow after building its client, use
 `python3 devnets/blakenet/run.py --suite blake3 --binding ts` or choose
 `--binding zig`.
 
+The Node.js run uses the [shared ERC-20 assertions](../../bindings/ts/test/live-erc20.mjs)
+also run by the stock Starknet fixture. Both configured backends check the same
+named transfer and balance calls, balance delta, receipt and nonce. The strict
+fixture additionally exercises a nonzero high balance limb and checks that a
+storage-backed balance call refuses an unrelated authenticated class.
+
 The test reports the node executables' SHA-256 digests and the runtime's
 SHA3-384 digest, uses random namespaces and fresh temporary directories, and
 stops only its own child process. Run the source checkout's operator

@@ -1,4 +1,4 @@
-import { CallData, type Abi, type BigNumberish, type Contract, type RawArgs, type RawArgsArray, type ResourceBoundsBN, type RpcProvider } from "starknet";
+import { CallData, hash, type Abi, type BigNumberish, type BlockIdentifier, type Call, type CallOptions, type CallResult, type CommonContractOptions, type RawArgs, type RawArgsArray, type ResourceBoundsBN } from "starknet";
 import { type Codec } from "./abi.js";
 import { type GenesisFrames, type Hex, Network, P256Signer, type Profile, type Signer, type TrustedCheckpoint, fromHex } from "./blakenet.js";
 import { Account as NativeAccount, Provider as NativeProvider, type Head, type ProviderOptions } from "./provider.js";
@@ -20,6 +20,13 @@ export interface BlakenetProviderOptions<P extends Profile> extends Omit<Provide
 declare const transactionBrand: unique symbol;
 export type BlakenetTransactionHash<P extends Profile> = Hex & { readonly [transactionBrand]: P };
 type InvokeResponse<P extends Profile> = { transaction_hash: BlakenetTransactionHash<P> };
+
+// Exact role-1 IDs of the pinned Perseverance genesis fee tokens.
+const feeTokenSources = {
+  blake2s: "0xe142428fb7e407bb06e038e5d70ad395ce29cd815f9c8e8829c3e4b4337bf41a",
+  blake3: "0xf46cbc4d1c08352d89502b2fb26d638f8c00ee492c535f8006c868aec12ffa2f",
+} as const;
+const balanceSelectors = new Set([hash.getSelectorFromName("balanceOf"), hash.getSelectorFromName("balance_of")].map(BigInt));
 
 export class UnsupportedBlakenetOperation extends Error {
   constructor(operation: string) {
@@ -89,8 +96,27 @@ export class BlakenetRpcProvider<P extends Profile> {
     };
   }
 
-  async callContract(..._args: Parameters<RpcProvider["callContract"]>): Promise<never> {
-    throw new UnsupportedBlakenetOperation("Read-only contract calls");
+  async callContract(call: Call, blockIdentifier: BlockIdentifier = "latest"): Promise<Hex[]> {
+    latest(blockIdentifier);
+    if (!balanceSelectors.has(BigInt(hash.getSelector(call.entrypoint))))
+      throw new UnsupportedBlakenetOperation("This read-only contract call");
+    const field: unknown = Array.isArray(call.calldata) && call.calldata.length === 1 ? call.calldata[0] : undefined;
+    if (typeof field !== "string" && typeof field !== "bigint" && typeof field !== "number")
+      throw new TypeError("ERC-20 balance calldata requires one owner address");
+    const token = this.network.address(unsigned(call.contractAddress));
+    const owner = this.network.address(unsigned(field));
+    const base = this.network.slot("ERC20_balances", [owner.hex]);
+    const slots = [base, this.network.storageSlot(BigInt(base.hex) + 1n)];
+    const { provider, head, checkpoint } = await this.checkpoint();
+    const witness = await provider.getStorageProof(head, token, slots);
+    const { source, values } = this.network.verifyStorageValues(checkpoint, token, slots, witness);
+    if (source?.hex !== feeTokenSources[this.network.settings.suite])
+      throw new UnsupportedBlakenetOperation("Storage-backed balance reads for this contract class");
+    return values.map(value => {
+      const limb = value ?? 0n;
+      if (limb >= 1n << 128n) throw new RangeError("Invalid ERC-20 balance limb");
+      return quantity(limb);
+    });
   }
 
   async checkpoint(): Promise<{ provider: NativeProvider<P>; head: Head; checkpoint: TrustedCheckpoint }> {
@@ -165,7 +191,7 @@ export class BlakenetAccount<P extends Profile> {
   }
 }
 
-export interface BlakenetContractOptions<P extends Profile> {
+export interface BlakenetContractOptions<P extends Profile> extends CommonContractOptions {
   abi: Abi;
   address: string;
   providerOrAccount: BlakenetRpcProvider<P> | BlakenetAccount<P>;
@@ -175,28 +201,32 @@ export class BlakenetContract<P extends Profile> {
   readonly address: string;
   // The ABI determines the direct methods at runtime, as in Starknet.js Contract.
   readonly [name: string]: any;
-  readonly functions: Record<string, (...args: RawArgsArray) => Promise<InvokeResponse<P>>> = Object.create(null);
-  readonly callStatic: Record<string, (...args: RawArgsArray) => Promise<never>> = Object.create(null);
+  readonly functions: Record<string, (...args: RawArgsArray) => Promise<InvokeResponse<P> | CallResult>> = Object.create(null);
+  readonly callStatic: Record<string, (...args: RawArgsArray) => Promise<CallResult>> = Object.create(null);
   readonly populateTransaction: Record<string, (...args: RawArgsArray) => InvokeCall> = Object.create(null);
   readonly #calldata: CallData;
   readonly #connection: BlakenetContractOptions<P>["providerOrAccount"];
-  #invokeOptions?: InvokeDetails;
+  readonly #parseRequest: boolean;
+  readonly #parseResponse: boolean;
+  #methodOptions?: InvokeDetails & CallOptions;
 
   constructor(options: BlakenetContractOptions<P>) {
     this.#connection = options.providerOrAccount;
-    const provider = this.#connection instanceof BlakenetAccount ? this.#connection.provider : this.#connection;
-    this.address = provider.network.address(unsigned(options.address)).hex;
-    this.#calldata = new CallData(options.abi);
+    this.address = this.provider.network.address(unsigned(options.address)).hex;
+    this.#calldata = new CallData(options.abi, options.parsingStrategy);
+    this.#parseRequest = options.parseRequest ?? true;
+    this.#parseResponse = options.parseResponse ?? true;
     for (const entry of this.#calldata.parser.getLegacyFormat()) {
       if (entry.type !== "function" || Object.hasOwn(this.functions, entry.name)) continue;
       const name = entry.name;
       const call = (...args: RawArgsArray) => {
-        this.#invokeOptions = undefined;
-        return this.call(name, args);
+        const details = this.#methodOptions;
+        this.#methodOptions = undefined;
+        return this.call(name, args, details);
       };
       const invoke = (...args: RawArgsArray) => {
-        const details = this.#invokeOptions;
-        this.#invokeOptions = undefined;
+        const details = this.#methodOptions;
+        this.#methodOptions = undefined;
         return this.invoke(name, args, details);
       };
       const method = entry.state_mutability === "view" || entry.stateMutability === "view" ? call : invoke;
@@ -208,8 +238,12 @@ export class BlakenetContract<P extends Profile> {
     }
   }
 
-  withOptions(details: InvokeDetails): this {
-    this.#invokeOptions = { ...details };
+  private get provider(): BlakenetRpcProvider<P> {
+    return this.#connection instanceof BlakenetAccount ? this.#connection.provider : this.#connection;
+  }
+
+  withOptions(details: InvokeDetails & CallOptions): this {
+    this.#methodOptions = { ...details };
     return this;
   }
 
@@ -222,9 +256,23 @@ export class BlakenetContract<P extends Profile> {
     return this.#connection.execute(this.populate(method, args), details);
   }
 
-  async call(..._args: Parameters<Contract["call"]>): Promise<never> {
-    throw new UnsupportedBlakenetOperation("Read-only contract calls");
+  async call(method: string, args: RawArgs = [], options: CallOptions = {}): Promise<CallResult> {
+    const { parseRequest = this.#parseRequest, parseResponse = this.#parseResponse, formatResponse, blockIdentifier } = options;
+    const compiled = compiledCalldata(args);
+    const calldata = compiled ?? (parseRequest ? this.#calldata.compile(method, args) : args);
+    const response = await this.provider.callContract({ contractAddress: this.address, entrypoint: method, calldata }, blockIdentifier);
+    if (!parseResponse) return response;
+    if (formatResponse) return this.#calldata.format(method, response, formatResponse);
+    return this.#calldata.parse(method, response);
   }
+}
+
+function compiledCalldata(args: RawArgs): RawArgsArray | undefined {
+  if (!Array.isArray(args)) return undefined;
+  if ("__compiled__" in args) return args;
+  const first = args[0];
+  if (Array.isArray(first) && "__compiled__" in first) return first;
+  return undefined;
 }
 
 function unsigned(value: BigNumberish): bigint {
@@ -235,7 +283,7 @@ function unsigned(value: BigNumberish): bigint {
   return integer;
 }
 
-function latest(blockIdentifier: "latest"): void {
+function latest(blockIdentifier: BlockIdentifier): void {
   if (blockIdentifier !== "latest") throw new UnsupportedBlakenetOperation("Historical and pending reads");
 }
 

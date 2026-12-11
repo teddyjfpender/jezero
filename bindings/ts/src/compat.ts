@@ -14,6 +14,7 @@ export * from "./compat-blakenet.js";
 // Keep upstream static APIs and the standard prototypes on the Starknet path.
 type Statics<T> = { [K in keyof T]: T[K] };
 type StarknetOptions = RpcProviderOptions & { nodeUrl: NonNullable<RpcProviderOptions["nodeUrl"]>; blakenet?: never };
+export type JezeroProviderOptions<P extends Profile> = StarknetOptions | BlakenetProviderOptions<P>;
 
 async function createProvider(this: typeof StarknetRpcProvider, options: StarknetOptions | BlakenetProviderOptions<Profile>) {
   if (options?.blakenet !== undefined) {
@@ -40,8 +41,10 @@ export const RpcProvider = new Proxy(StarknetRpcProvider, {
   new <P extends Profile>(options: BlakenetProviderOptions<P>): BlakenetRpcProvider<P>;
   new (options: StarknetOptions): StarknetRpcProvider;
   new (provider: ProviderInterface): StarknetRpcProvider;
+  new <P extends Profile>(options: JezeroProviderOptions<P>): StarknetRpcProvider | BlakenetRpcProvider<P>;
   create<P extends Profile>(options: BlakenetProviderOptions<P>): Promise<BlakenetRpcProvider<P>>;
   create(options: StarknetOptions): Promise<StarknetRpcProvider>;
+  create<P extends Profile>(options: JezeroProviderOptions<P>): Promise<StarknetRpcProvider | BlakenetRpcProvider<P>>;
 };
 export { RpcProvider as Provider };
 
@@ -54,6 +57,11 @@ export const Account = new Proxy(StarknetAccount, {
 }) as unknown as Statics<typeof StarknetAccount> & {
   new <P extends Profile>(options: BlakenetAccountOptions<P>): BlakenetAccount<P>;
   new (options: AccountOptions): StarknetAccount;
+  new <P extends Profile>(options: {
+    provider: StarknetRpcProvider | BlakenetRpcProvider<P>;
+    address: string;
+    signer: string | Uint8Array;
+  }): StarknetAccount | BlakenetAccount<P>;
 };
 
 export type Contract = StarknetContract;
@@ -66,4 +74,7 @@ export const Contract = new Proxy(StarknetContract, {
 }) as unknown as Statics<typeof StarknetContract> & {
   new <P extends Profile>(options: BlakenetContractOptions<P>): BlakenetContract<P>;
   new (options: ContractOptions): StarknetContract;
+  new <P extends Profile>(options: Omit<BlakenetContractOptions<P>, "providerOrAccount"> & {
+    providerOrAccount: NonNullable<ContractOptions["providerOrAccount"]> | BlakenetContractOptions<P>["providerOrAccount"];
+  }): StarknetContract | BlakenetContract<P>;
 };
