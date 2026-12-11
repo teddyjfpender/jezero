@@ -11,6 +11,7 @@ starknet = "=2.19.0"
 cairo_test = "=2.19.0"
 
 [features]
+blake2s = []
 reference_vectors = []
 
 [[target.starknet-contract]]

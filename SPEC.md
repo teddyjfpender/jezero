@@ -296,11 +296,14 @@ Lean) is the base of `packages/crypto/slh-dsa` and of the `sha2` and `keccak` ba
 
 The [experimental SHRINCS Golf account](contracts/shrincs_golf/README.md) directly
 implements the promoted stateless 2,758-byte verifier in Cairo. It retains the
-byte-level signature format, binds all account validation to the transaction
-hash, and instantiates the contest oracle with the standard Cairo SHA-256
-helper. The pinned contest proof covers the abstract classical model. Live use
-requires validation budget headroom and, for strict Blakenet, a native account
-scheme and replay support.
+byte-level signature format and binds account validation to the transaction
+hash. The SHA-256 build and the opt-in `blake2s` build instantiate the same
+abstract oracle over the complete 64-byte frame. The BLAKE2s-256 variant uses
+its own keys and signatures. The build feature selects the signature oracle
+independently of the transaction or storage profile. Both builds use frozen
+reference vectors and the same contract ABI. The pinned contest proof covers
+the abstract classical model. Strict Blakenet requires a native account scheme
+and a matching replay path.
 
 ### 5.4 XMSS
 

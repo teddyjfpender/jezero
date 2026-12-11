@@ -22,11 +22,77 @@ const MERKLE_RADIX: u256 = 135 * 0x1000000000000000000000000000000;
 const SMALL_RADICES: [u128; 17] = [
     1, 1, 1, 1, 11, 10, 10, 12, 114, 2624, 194, 167, 194, 164, 32, 512, 143,
 ];
-const POW2_HIGH: [u128; 16] = [
-    1, 0x100, 0x10000, 0x1000000, 0x100000000, 0x10000000000, 0x1000000000000, 0x100000000000000,
-    0x10000000000000000, 0x1000000000000000000, 0x100000000000000000000, 0x10000000000000000000000,
-    0x1000000000000000000000000, 0x100000000000000000000000000, 0x10000000000000000000000000000,
-    MERKLE_UNIT,
+const POWERS_OF_TWO: [u128; 128] = [
+    0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000,
+    0x8000, 0x10000, 0x20000, 0x40000, 0x80000, 0x100000, 0x200000, 0x400000, 0x800000, 0x1000000,
+    0x2000000, 0x4000000, 0x8000000, 0x10000000, 0x20000000, 0x40000000, 0x80000000, 0x100000000,
+    0x200000000, 0x400000000, 0x800000000, 0x1000000000, 0x2000000000, 0x4000000000, 0x8000000000,
+    0x10000000000, 0x20000000000, 0x40000000000, 0x80000000000, 0x100000000000, 0x200000000000,
+    0x400000000000, 0x800000000000, 0x1000000000000, 0x2000000000000, 0x4000000000000,
+    0x8000000000000, 0x10000000000000, 0x20000000000000, 0x40000000000000, 0x80000000000000,
+    0x100000000000000, 0x200000000000000, 0x400000000000000, 0x800000000000000, 0x1000000000000000,
+    0x2000000000000000, 0x4000000000000000, 0x8000000000000000, 0x10000000000000000,
+    0x20000000000000000, 0x40000000000000000, 0x80000000000000000, 0x100000000000000000,
+    0x200000000000000000, 0x400000000000000000, 0x800000000000000000, 0x1000000000000000000,
+    0x2000000000000000000, 0x4000000000000000000, 0x8000000000000000000, 0x10000000000000000000,
+    0x20000000000000000000, 0x40000000000000000000, 0x80000000000000000000, 0x100000000000000000000,
+    0x200000000000000000000, 0x400000000000000000000, 0x800000000000000000000,
+    0x1000000000000000000000, 0x2000000000000000000000, 0x4000000000000000000000,
+    0x8000000000000000000000, 0x10000000000000000000000, 0x20000000000000000000000,
+    0x40000000000000000000000, 0x80000000000000000000000, 0x100000000000000000000000,
+    0x200000000000000000000000, 0x400000000000000000000000, 0x800000000000000000000000,
+    0x1000000000000000000000000, 0x2000000000000000000000000, 0x4000000000000000000000000,
+    0x8000000000000000000000000, 0x10000000000000000000000000, 0x20000000000000000000000000,
+    0x40000000000000000000000000, 0x80000000000000000000000000, 0x100000000000000000000000000,
+    0x200000000000000000000000000, 0x400000000000000000000000000, 0x800000000000000000000000000,
+    0x1000000000000000000000000000, 0x2000000000000000000000000000, 0x4000000000000000000000000000,
+    0x8000000000000000000000000000, 0x10000000000000000000000000000,
+    0x20000000000000000000000000000, 0x40000000000000000000000000000,
+    0x80000000000000000000000000000, 0x100000000000000000000000000000,
+    0x200000000000000000000000000000, 0x400000000000000000000000000000,
+    0x800000000000000000000000000000, 0x1000000000000000000000000000000,
+    0x2000000000000000000000000000000, 0x4000000000000000000000000000000,
+    0x8000000000000000000000000000000, 0x10000000000000000000000000000000,
+    0x20000000000000000000000000000000, 0x40000000000000000000000000000000,
+    0x80000000000000000000000000000000,
+];
+
+// A chain's 120 low bits start at bit 120*i. Every 31 chains advance 15
+// wire groups, or 30 lanes. Each row gives the starting lane, its shift
+// divisor and mask, then the next lane's mask and multiplier. The masks
+// retain exactly the portions of the 120-bit window in those two lanes.
+const CHAIN_READ: [(u32, NonZero<u128>, u128, u128, u128); 31] = [
+    (0, 0x1, 0xffffffffffffffffffffffffffffff, 0x0, 0x0),
+    (1, 0x1, 0xffffffffffffffffffffffffffffff, 0x0, 0x0),
+    (1, 0x1000000000000000000000000000000, 0xff, 0xffffffffffffffffffffffffffff, 0x100),
+    (2, 0x10000000000000000000000000000, 0xff, 0xffffffffffffffffffffffffffff, 0x100),
+    (3, 0x10000000000000000000000000000, 0xffff, 0xffffffffffffffffffffffffff, 0x10000),
+    (4, 0x100000000000000000000000000, 0xffff, 0xffffffffffffffffffffffffff, 0x10000),
+    (5, 0x100000000000000000000000000, 0xffffff, 0xffffffffffffffffffffffff, 0x1000000),
+    (6, 0x1000000000000000000000000, 0xffffff, 0xffffffffffffffffffffffff, 0x1000000),
+    (7, 0x1000000000000000000000000, 0xffffffff, 0xffffffffffffffffffffff, 0x100000000),
+    (8, 0x10000000000000000000000, 0xffffffff, 0xffffffffffffffffffffff, 0x100000000),
+    (9, 0x10000000000000000000000, 0xffffffffff, 0xffffffffffffffffffff, 0x10000000000),
+    (10, 0x100000000000000000000, 0xffffffffff, 0xffffffffffffffffffff, 0x10000000000),
+    (11, 0x100000000000000000000, 0xffffffffffff, 0xffffffffffffffffff, 0x1000000000000),
+    (12, 0x1000000000000000000, 0xffffffffffff, 0xffffffffffffffffff, 0x1000000000000),
+    (13, 0x1000000000000000000, 0xffffffffffffff, 0xffffffffffffffff, 0x100000000000000),
+    (14, 0x10000000000000000, 0xffffffffffffff, 0xffffffffffffffff, 0x100000000000000),
+    (15, 0x10000000000000000, 0xffffffffffffffff, 0xffffffffffffff, 0x10000000000000000),
+    (16, 0x100000000000000, 0xffffffffffffffff, 0xffffffffffffff, 0x10000000000000000),
+    (17, 0x100000000000000, 0xffffffffffffffffff, 0xffffffffffff, 0x1000000000000000000),
+    (18, 0x1000000000000, 0xffffffffffffffffff, 0xffffffffffff, 0x1000000000000000000),
+    (19, 0x1000000000000, 0xffffffffffffffffffff, 0xffffffffff, 0x100000000000000000000),
+    (20, 0x10000000000, 0xffffffffffffffffffff, 0xffffffffff, 0x100000000000000000000),
+    (21, 0x10000000000, 0xffffffffffffffffffffff, 0xffffffff, 0x10000000000000000000000),
+    (22, 0x100000000, 0xffffffffffffffffffffff, 0xffffffff, 0x10000000000000000000000),
+    (23, 0x100000000, 0xffffffffffffffffffffffff, 0xffffff, 0x1000000000000000000000000),
+    (24, 0x1000000, 0xffffffffffffffffffffffff, 0xffffff, 0x1000000000000000000000000),
+    (25, 0x1000000, 0xffffffffffffffffffffffffff, 0xffff, 0x100000000000000000000000000),
+    (26, 0x10000, 0xffffffffffffffffffffffffff, 0xffff, 0x100000000000000000000000000),
+    (27, 0x10000, 0xffffffffffffffffffffffffffff, 0xff, 0x10000000000000000000000000000),
+    (28, 0x100, 0xffffffffffffffffffffffffffff, 0xff, 0x10000000000000000000000000000),
+    (29, 0x100, 0xffffffffffffffffffffffffffffff, 0x0, 0x0),
 ];
 
 // Rows are indexed by the shallow flags of layers 1 and 3. A slot stores
@@ -66,18 +132,8 @@ pub struct Position {
 }
 
 fn pow2(bits: u32) -> u128 {
-    let factors = POW2_HIGH;
-    let low: u128 = match bits % 8 {
-        0 => 1,
-        1 => 2,
-        2 => 4,
-        3 => 8,
-        4 => 16,
-        5 => 32,
-        6 => 64,
-        _ => 128,
-    };
-    *factors.span().at(bits / 8) * low
+    let powers = POWERS_OF_TWO;
+    *powers.span().at(bits)
 }
 
 fn mask(bits: u32) -> u128 {
@@ -88,63 +144,44 @@ fn mask(bits: u32) -> u128 {
     }
 }
 
-#[derive(Drop)]
-struct WordBuffer {
-    words: Array<u128>,
-    pending: u128,
-    used: u32,
-}
-
-fn append_bits(ref buffer: WordBuffer, value: u128, width: u32) {
-    let available = 128 - buffer.used;
-    let first = value & mask(available);
-    buffer.pending = buffer.pending | (first * pow2(buffer.used));
-    if width >= available {
-        buffer.words.append(buffer.pending);
-        buffer.pending = if available == 128 {
-            0
-        } else {
-            value / pow2(available)
-        };
-        buffer.used = width - available;
-    } else {
-        buffer.used += width;
-    }
-}
-
-// The account groups the byte string into big-endian felts. Each group is
-// byte-reversed while packing the little-endian bit view used by SkelCodec.
-fn unpack_groups(signature: Span<felt252>) -> Option<Array<u128>> {
+// Store the little-endian [15-byte, 16-byte] groups directly.
+fn unpack_groups(mut signature: Span<felt252>) -> Option<Array<u128>> {
     if signature.len() != WIRE_FELTS {
         return None;
     }
-    let mut buffer = WordBuffer { words: array![], pending: 0, used: 0 };
-    let mut i = 0;
+    let mut words = array![];
+    let tail: u256 = (*signature.pop_back().unwrap()).into();
     for group in signature {
-        let value: u256 = (*group).into();
-        let high_width = if i == WIRE_FELTS - 1 {
-            112
-        } else {
-            120
-        };
-        if value.high >= pow2(high_width) {
+        let group: u256 = (*group).into();
+        if group.high >= MERKLE_UNIT {
             return None;
         }
-        append_bits(ref buffer, u128_byte_reverse(value.high) / pow2(128 - high_width), high_width);
-        append_bits(ref buffer, u128_byte_reverse(value.low), 128);
-        i += 1;
+        words.append(u128_byte_reverse(group.high) / 256);
+        words.append(u128_byte_reverse(group.low));
     }
-    buffer.words.append(buffer.pending);
-    Some(buffer.words)
+    if tail.high >= MERKLE_UNIT / 256 {
+        return None;
+    }
+    words.append(u128_byte_reverse(tail.high) / 65536);
+    words.append(u128_byte_reverse(tail.low));
+    Some(words)
 }
 
-// Width and offset are fixed by the signature layout or by a path-slot entry.
-// A read spans at most two consecutive 128-bit words.
+// Read at most 120 bits from the alternating 15- and 16-byte lanes.
 fn read(words: Span<u128>, offset: u32, width: u32) -> u128 {
-    let index = offset / 128;
-    let shift = offset % 128;
+    let (group, in_group) = DivRem::div_rem(offset, 248);
+    let (index, shift, available) = if group == 88 {
+        if in_group < 112 {
+            (176, in_group, 112 - in_group)
+        } else {
+            (177, in_group - 112, 240 - in_group)
+        }
+    } else if in_group < 120 {
+        (2 * group, in_group, 120 - in_group)
+    } else {
+        (2 * group + 1, in_group - 120, 248 - in_group)
+    };
     let first = *words.at(index) / pow2(shift);
-    let available = 128 - shift;
     if width <= available {
         first & mask(width)
     } else {
@@ -175,22 +212,17 @@ fn decode_small(words: Span<u128>) -> Option<Array<u32>> {
     let mut digits = array![];
     let mut index = 0;
     while index < SMALL_RADIX_COUNT {
-        // Divide by eight consecutive radices at a time. Their product fits
-        // in 64 bits, leaving room for a remainder and a limb in one u128.
-        let mut product: u128 = 1;
-        let end = if index + 8 < SMALL_RADIX_COUNT {
-            index + 8
-        } else {
-            SMALL_RADIX_COUNT
+        // Peel eight mixed-radix digits per division. Each divisor is the
+        // product of the radices in its batch, including the shorter tail.
+        let (divisor, end): (NonZero<u128>, u32) = match index {
+            0 => (13200, 8),
+            8 => (5051872722951340032, 16),
+            16 => (116861758439765625, 24),
+            184 => (135, 185),
+            _ => (110324037687890625, index + 8),
         };
-        let mut next = index;
-        while next < end {
-            product *= radix(next);
-            next += 1;
-        }
         let mut quotient = array![];
         let mut remainder: u128 = 0;
-        let divisor: NonZero<u128> = product.try_into().unwrap();
         for limb in limbs.span() {
             let (q, r) = DivRem::div_rem(remainder * WORD_RADIX + *limb, divisor);
             if q != 0 || !quotient.is_empty() {
@@ -200,7 +232,11 @@ fn decode_small(words: Span<u128>) -> Option<Array<u32>> {
         }
         limbs = quotient;
         while index < end {
-            let divisor = radix(index).try_into().unwrap();
+            let divisor = if index < 17 {
+                radix(index).try_into().unwrap()
+            } else {
+                135
+            };
             let (q, r) = DivRem::div_rem(remainder, divisor);
             digits.append(r.try_into().unwrap());
             remainder = q;
@@ -235,22 +271,42 @@ pub fn decode(signature: Span<felt252>) -> Option<ParsedSig> {
     nonce.append(*digits.at(8));
 
     let mut chains = array![];
-    let extra: u128 = (*digits.at(14)).into();
+    let locations = CHAIN_READ;
+    let locations = locations.span();
+    let mut start = 0;
+    let mut cursor = 0;
+    let mut mid_low = read(bits, OFF_MID, 64);
+    let mut mid_high = read(bits, OFF_MID + 64, 64);
+    let mut extra: u32 = *digits.at(14);
     let mut index = 0;
     while index < N_CHAIN_LIKE {
-        let low = read(bits, 120 * index, 120);
-        let bit = if index < 128 {
-            read(bits, OFF_MID + index, 1)
+        let (lane, divisor, head, tail, scale) = *locations.at(cursor);
+        let offset = start + lane;
+        let (first, _) = DivRem::div_rem(*bits.at(offset), divisor);
+        let low = (first & head) | ((*bits.at(offset + 1) & tail) * scale);
+        cursor += 1;
+        if cursor == 31 {
+            cursor = 0;
+            start += 30;
+        }
+        let bit = if index < 64 {
+            let (q, r) = DivRem::div_rem(mid_low, 2);
+            mid_low = q;
+            r
+        } else if index < 128 {
+            let (q, r) = DivRem::div_rem(mid_high, 2);
+            mid_high = q;
+            r
         } else {
-            (extra / pow2(index - 128)) & 1
+            let (q, r) = DivRem::div_rem(extra, 2);
+            extra = q;
+            r.into()
         };
         let high: u128 = (*digits.at(16 + index)).into();
+        let (carry, high) = DivRem::div_rem(high, 128);
         chains
             .append(
-                u256 {
-                    low: low | (bit * MERKLE_UNIT) | ((high % 128) * (2 * MERKLE_UNIT)),
-                    high: high / 128,
-                },
+                u256 { low: low | (bit * MERKLE_UNIT) | (high * (2 * MERKLE_UNIT)), high: carry },
             );
         index += 1;
     }

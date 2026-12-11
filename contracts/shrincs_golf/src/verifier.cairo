@@ -1,4 +1,4 @@
-//! Direct verifier for Match/Machine/Defs.lean with the experimental SHA-256 oracle.
+//! Direct verifier for Match/Machine/Defs.lean with the selected experimental hash oracle.
 
 use core::integer::u128_byte_reverse;
 use crate::codec::{decode, path_is_canonical, top_auth};

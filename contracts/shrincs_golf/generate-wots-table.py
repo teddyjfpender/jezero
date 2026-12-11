@@ -6,43 +6,55 @@ from itertools import accumulate
 from pathlib import Path
 from textwrap import fill
 
-DESTINATION = Path(__file__).resolve().parent / "src/hypertree/wots_table.cairo"
-HEADER = """//! Cumulative WOTS word counts for widths 43 and 54 and half-lengths 0..11.
-//! For each length k, start from coefficient 1 at k=0 and convolve with w ones.
-//! Store inclusive prefix sums through floor(k*(w-1)/2) in flat row order.
-//! The reflected half follows from symmetry. Pack consecutive u64 values low first.
+DESTINATION = Path(__file__).resolve().parent / "src/wots/wots_table.cairo"
+HEADER = """//! Inclusive WOTS count prefixes in flat row order and ascending left-sum offsets.
+//! Each row convolves the preceding row with width copies of one.
 //! Regenerate with generate-wots-table.py.
 
 """
 WORD_BITS = 64
 MAX_HALF_LENGTH = 11
+# Layer, width, left length, right length, digit sum, and N_HTX from
+# the promoted 721eb1e submission, Match/SkelParams.lean.
+SHAPES = (
+    (0, 54, 11, 10, 444, 3932138059078085353945536883126920),
+    (1, 43, 11, 11, 400, 3375594372784055822939621682083396),
+    (3, 43, 11, 11, 399, 3314937321959258818499682779276580),
+)
 
 
-def tables(width):
+def rows(width):
     coefficients = [1]
-    offsets = []
-    totals = []
-    prefix_values = []
-    for length in range(MAX_HALF_LENGTH + 1):
-        offsets.append(len(prefix_values))
-        maximum = length * (width - 1)
-        prefix_values.extend(accumulate(coefficients[:maximum // 2 + 1]))
-        total = sum(coefficients)
-        if total != width**length or total >= 1 << WORD_BITS:
-            raise ValueError(f"invalid count for width {width}, length {length}")
-        totals.append(total)
+    result = [coefficients]
+    for length in range(1, MAX_HALF_LENGTH + 1):
         next_coefficients = [0] * (len(coefficients) + width - 1)
         for digit in range(width):
             for index, count in enumerate(coefficients):
                 next_coefficients[digit + index] += count
         coefficients = next_coefficients
-    if len(prefix_values) % 2:
-        prefix_values.append(0)
-    packed = [
-        low | (high << WORD_BITS)
-        for low, high in zip(prefix_values[::2], prefix_values[1::2], strict=True)
+        if sum(coefficients) != width**length or sum(coefficients) >= 1 << WORD_BITS:
+            raise ValueError(f"invalid count for width {width}, length {length}")
+        result.append(coefficients)
+    return result
+
+
+def prefixes(rows):
+    offsets = []
+    values = []
+    for row in rows:
+        offsets.append(len(values))
+        values.extend(accumulate(row))
+    return offsets, values
+
+
+def split_prefix(left, right, total):
+    weights = [
+        left[sum_left] * right[total - sum_left]
+        if sum_left < len(left) and total - sum_left < len(right)
+        else 0
+        for sum_left in range(total + 1)
     ]
-    return offsets, totals, packed
+    return list(accumulate(weights))
 
 
 def declaration(name, kind, values):
@@ -58,13 +70,18 @@ def declaration(name, kind, values):
 
 def render():
     sections = []
-    for width in (43, 54):
-        offsets, totals, packed = tables(width)
+    counts = {width: rows(width) for width in (43, 54)}
+    for width, width_rows in counts.items():
+        offsets, values = prefixes(width_rows)
         sections.extend((
             declaration(f"ROW_OFFSETS_{width}", "u32", offsets),
-            declaration(f"TOTAL_COUNTS_{width}", "u64", totals),
-            declaration(f"PACKED_CDF_{width}", "u128", packed),
+            declaration(f"CDF_{width}", "u64", values),
         ))
+    for layer, width, left, right, total, radix in SHAPES:
+        values = split_prefix(counts[width][left], counts[width][right], total)
+        if values[-1] != radix:
+            raise ValueError(f"invalid split count for layer {layer}")
+        sections.append(declaration(f"SPLIT_{layer}", "u128", values))
     return HEADER + "\n\n".join(sections) + "\n"
 
 

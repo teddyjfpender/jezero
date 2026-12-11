@@ -35,12 +35,24 @@ for layout in starknet blake2s blake3; do
 done
 "$SCARB" --offline build --package sdk_storage_maps
 python3 -B shrincs_golf/generate-wots-table.py --check
+python3 -B shrincs_golf/generate.py --check
 "$SCARB" --offline build --package sdk_shrincs_golf
 RAYON_NUM_THREADS=1 "$SCARB" --offline test --package sdk_shrincs_golf --features reference_vectors
+SCARB_TARGET_DIR="$PWD/target/shrincs-golf-blake2s" \
+    "$SCARB" --offline build --package sdk_shrincs_golf --features blake2s
+SCARB_TARGET_DIR="$PWD/target/shrincs-golf-blake2s" RAYON_NUM_THREADS=1 \
+    "$SCARB" --offline test --package sdk_shrincs_golf --features blake2s,reference_vectors
 python3 - "${1:-}" <<'PY'
 import hashlib
+import json
 from pathlib import Path
 import sys
+
+artifact = "sdk_shrincs_golf_ShrincsGolfAccount.contract_class.json"
+sha = json.loads((Path("target/dev") / artifact).read_text())
+blake = json.loads((Path("target/shrincs-golf-blake2s/dev") / artifact).read_text())
+if sha["abi"] != blake["abi"] or sha["sierra_program"] == blake["sierra_program"]:
+    raise SystemExit("SHRINCS Golf variants must share an ABI and compile to distinct classes")
 
 artifacts = Path("artifacts")
 hashes = "".join(

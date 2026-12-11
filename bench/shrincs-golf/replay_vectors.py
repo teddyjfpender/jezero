@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate public fixtures from the promoted RV64 images with experimental SHA-256 H."""
+"""Generate public fixtures from the promoted RV64 images with an experimental HASH oracle."""
 import argparse
 from collections import Counter
 from dataclasses import dataclass, asdict
@@ -28,6 +28,10 @@ SIGNATURE_SIZE = 2758
 PK_OFFSET, MESSAGE_OFFSET, SIGNATURE_OFFSET = 32, 48, 80
 VERIFY_MAX_CYCLES = 551600
 VERIFY_MAX_COMPRESSIONS = 2262
+ORACLES = {
+    "sha256": (hashlib.sha256, "SHA-256 full input bytes; experimental"),
+    "blake2s": (hashlib.blake2s, "BLAKE2s-256 full input bytes; experimental"),
+}
 
 
 @dataclass
@@ -56,7 +60,7 @@ def read_images(folder):
     return images
 
 
-def run(images, program, inputs, output=None):
+def run(images, program, inputs, output=None, *, hash_input):
     rom, data = images[program]
     code_words = tuple(word for (word,) in struct.iter_unpack("<I", rom))
     sp = (RAM_BYTES - len(data)) & ~15
@@ -97,7 +101,7 @@ def run(images, program, inputs, output=None):
         if a0 + length > RAM_BYTES or dest + 32 > RAM_BYTES:
             raise ValueError("HASH buffer out of bounds")
         message = core.mem_read(a0, length)
-        core.mem_write(dest, hashlib.sha256(message).digest())
+        core.mem_write(dest, hash_input(message).digest())
         result.hash_calls += 1
         result.compressions += length // 64
         result.model_cycles += 130 * (length // 64)
@@ -136,6 +140,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("images", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--oracle", choices=ORACLES, default="sha256",
+                        help="HASH oracle over the full input bytes (default: sha256)")
     parser.add_argument("--message", type=bytes.fromhex, default=bytes(range(32)),
                         help="32 digest bytes in hexadecimal")
     parser.add_argument("--public-test-seed", type=bytes.fromhex, default=bytes(range(32)),
@@ -146,15 +152,17 @@ def main():
     if len(args.public_test_seed) != 32:
         parser.error("expected a 32-byte public test seed")
     images = read_images(args.images)
+    hash_input, oracle_name = ORACLES[args.oracle]
     secret = args.public_test_seed
     message = args.message
-    kg, public_key, _ = run(images, "keygen", [(0, secret)], (PK_OFFSET, PK_SIZE))
+    kg, public_key, _ = run(images, "keygen", [(0, secret)], (PK_OFFSET, PK_SIZE),
+                            hash_input=hash_input)
     if kg.exit_code != 0:
         raise ValueError("keygen rejected the reproducible seed")
     print("keygen", public_key.hex(), kg.hash_calls, "hash calls", flush=True)
     sign, signature, _ = run(images, "sign",
                              [(0, secret), (MESSAGE_OFFSET, message)],
-                             (SIGNATURE_OFFSET, SIGNATURE_SIZE))
+                             (SIGNATURE_OFFSET, SIGNATURE_SIZE), hash_input=hash_input)
     if sign.exit_code != 0:
         raise ValueError("sign rejected the reproducible seed and message")
     print("sign", hashlib.sha256(signature).hexdigest(), sign.hash_calls, "hash calls", flush=True)
@@ -164,7 +172,8 @@ def main():
 
     def check(m, pk, sig):
         verify, _, lengths = run(images, "verify",
-                                 [(PK_OFFSET, pk), (MESSAGE_OFFSET, m), (SIGNATURE_OFFSET, sig)])
+                                 [(PK_OFFSET, pk), (MESSAGE_OFFSET, m), (SIGNATURE_OFFSET, sig)],
+                                 hash_input=hash_input)
         return verify, lengths
 
     good, lengths = check(message, public_key, signature)
@@ -179,7 +188,7 @@ def main():
     print("altered message/key/signature", bad_message, bad_key, bad_signature)
 
     receipt = {
-        "oracle": "SHA-256 full input bytes; experimental",
+        "oracle": oracle_name,
         "secretKey": secret.hex(),
         "message": message.hex(),
         "publicKey": public_key.hex(),

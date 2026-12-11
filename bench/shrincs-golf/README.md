@@ -1,9 +1,11 @@
 # SHRINCS Golf replay
 
 The exporter reads the promoted Lean image declarations from a pinned local
-checkout. Unicorn independently executes those same RV64 images for a public
-key-generation, signing, and verification fixture. The replay uses
-experimental SHA-256 as the contest's HASH oracle.
+checkout. Unicorn independently executes those same RV64 images for public
+key generation, signing, and verification with an experimental HASH oracle.
+The default is SHA-256 over the complete input bytes. Pass `--oracle blake2s`
+to use plain, unkeyed BLAKE2s-256 over those same bytes. Use a matching verifier
+artifact for each signature because the oracle also determines the public key.
 
 From the Jezero repository root, use Python 3.10 or later and a scratch directory.
 
@@ -27,6 +29,9 @@ for fixture in 1:5 3:8; do
         "$shrincs_scratch/images" "$shrincs_scratch/$filename" --message "$message"
     cmp "vectors/shrincs-golf/$filename" "$shrincs_scratch/$filename"
 done
+"$shrincs_scratch/venv/bin/python" -B bench/shrincs-golf/replay_vectors.py \
+    "$shrincs_scratch/images" "$shrincs_scratch/blake2s.json" --oracle blake2s
+cmp vectors/shrincs-golf/blake2s.json "$shrincs_scratch/blake2s.json"
 ```
 
 After setup the replay runs offline. Add `--message` with the 64 hexadecimal
@@ -36,7 +41,36 @@ the seed. Both flags accept hexadecimal without a `0x` prefix. The receipt
 publishes the seed alongside the key and signature, so use public test seeds.
 
 The [direct Cairo account](../../contracts/shrincs_golf/README.md) uses the frozen
-signatures to check agreement with the original verifier. The cycle totals count
-the competition's RV64 instruction and HASH charges.
-Cairo gas and physical hardware timings require their own measurements.
+signatures to check agreement with the RV64 replay using the selected oracle.
+The cycle totals use the competition's RV64 instruction and HASH charge model.
 [Fixture provenance](../../vectors/shrincs-golf/SOURCE.md).
+
+## Stock Starknet Devnet smoke
+
+Use the exported images and Python environment above, the workspace's pinned
+Scarb 2.19.0 toolchain, Node.js with `JSON.rawJSON`, and a local Starknet Devnet
+0.12.0 binary. Build the TypeScript package first.
+
+```sh
+npm --prefix bindings/ts ci
+npm --prefix bindings/ts run build
+"$shrincs_scratch/venv/bin/python" -B bench/shrincs-golf/test-live.py \
+    --oracle blake2s --images "$shrincs_scratch/images" \
+    --scarb /path/to/scarb \
+    --devnet /path/to/starknet-devnet --receipt "$shrincs_scratch/blake2s-live.json"
+```
+
+The harness builds the selected account in an isolated Scarb target directory.
+The BLAKE2s build enables `--features blake2s`. Pass `--artifact-prefix` with the
+base path ending in `sdk_shrincs_golf_ShrincsGolfAccount` to reuse matching
+prebuilt Sierra and CASM JSON files. The harness launches its own loopback
+Devnet on an ephemeral port and removes its temporary directory when it exits.
+
+Jezero's Starknet.js-compatible entry declares the class with a disposable
+Stark account, then submits SHRINCS-signed DeployAccount and Invoke V3
+transactions. The harness checks both receipts, verifies each signed digest
+against its returned transaction hash, and reads back the account public key.
+The JSON report includes both validation traces, receipt resources, fees,
+transaction hashes, and the source and compiled class hashes. These are stock
+Devnet measurements. Strict Perseverance acceptance and public-network
+validation limits require separate checks.

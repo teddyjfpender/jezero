@@ -1,9 +1,11 @@
 //! Direct verification of the pinned 2,758-byte SHRINCS few-time layer.
 use core::num::traits::DivRem;
 use crate::codec::{ParsedSig, Position, sibling};
-use crate::hash::{chain_node, circuit, merkle_node, step1_node};
+use crate::hash::{
+    chain_frame, chain_node, chain_state, chain_value, circuit, extend_one, merkle_node,
+};
 
-const GUARD: u8 = 3;
+const GUARD: u32 = 3;
 const MERGE: u8 = 4;
 const NODE: u8 = 5;
 const MERKLE: u8 = 6;
@@ -137,20 +139,15 @@ fn ordered(parity: u32, current: u256, other: u256) -> [u256; 2] {
 fn extend_chain(
     round: u32, word1: u64, index: u32, depth: u32, start: u32, end: u32, value: u256,
 ) -> u256 {
-    let mut node = value;
+    let mut node = chain_state(value);
     let mut step = start;
     let special = round == 14 && depth == 2;
+    let frame = chain_frame(GUARD, round, word1, index, depth);
     while step != end {
-        let input = [node];
-        let answer = circuit(GUARD, round, word1, index, depth, step, input.span());
-        node = if special && step == 0 {
-            step1_node(answer)
-        } else {
-            chain_node(answer)
-        };
+        node = extend_one(frame, step, node, special && step == 0);
         step += 1;
     }
-    node
+    chain_value(node)
 }
 
 fn verify_round(

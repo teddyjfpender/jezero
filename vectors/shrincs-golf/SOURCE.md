@@ -27,13 +27,35 @@ compressed images. [Promoted submission and score](https://github.com/Layr-Labs/
   signatures exercise a shallow branch at layer 1 and layer 3, respectively.
   The original verifier accepted both and rejected independent changes to
   each message, key and signature.
+- `blake2s.json` and `blake2s-message-{1,5,8}.json` use the same pinned
+  RV64 images and Unicorn 2.1.4 with Python's unkeyed `hashlib.blake2s` at
+  its default 32-byte output length. The seed is the byte sequence
+  `00…1f` in all four vectors. The first message is the same sequence.
+  The other messages are the 32-byte big-endian encodings of 1, 5, and 8.
+  The promoted verifier accepts all four signatures with the BLAKE2s-256
+  oracle and rejects a separate single-bit change to each message, key, or
+  signature. Each accepted case runs 2,262 HASH calls over complete 64-byte
+  inputs. The public key and signatures are specific to this oracle.
 
-Each HASH call uses SHA-256 of the full input bytes, with ordinary SHA-256
-padding and no treatment of the input as pre-padded. Each of the accepted
-vector's 2,262 calls hashes exactly 64 bytes, so SHA-256 processes 4,524
-compression blocks including padding. The upstream certificate covers a
-classical single-user random-oracle experiment, where the oracle always returns
-32 bytes. The concrete SHA-256 instantiation is experimental. [Competition
-rules](https://github.com/Layr-Labs/shrincs.golf/blob/721eb1ef768d7a80b1fe85584948f258de0e18c6/RULES.md#scope).
+The SHA-256 fixtures hash the full HASH input with ordinary SHA-256 padding.
+The first accepted vector's 2,262 calls each hash 64 bytes, so SHA-256
+processes 4,524 compression blocks including padding. The upstream
+certificate covers a classical single-user random-oracle experiment where
+the oracle returns 32 bytes. Both concrete hash instantiations are
+experimental. [Competition rules](https://github.com/Layr-Labs/shrincs.golf/blob/721eb1ef768d7a80b1fe85584948f258de0e18c6/RULES.md#scope).
 
-[Regenerate the manifest and fixture](../../bench/shrincs-golf/README.md).
+Use the [replay setup](../../bench/shrincs-golf/README.md) to export the pinned
+images and install Unicorn. From the repository root, regenerate the BLAKE2s
+fixtures with the same scratch directory.
+
+```sh
+"$shrincs_scratch/venv/bin/python" -B bench/shrincs-golf/replay_vectors.py \
+    "$shrincs_scratch/images" vectors/shrincs-golf/blake2s.json --oracle blake2s
+for message in 1 5 8; do
+    "$shrincs_scratch/venv/bin/python" -B bench/shrincs-golf/replay_vectors.py \
+        "$shrincs_scratch/images" "vectors/shrincs-golf/blake2s-message-$message.json" \
+        --oracle blake2s --message "$(printf '%064x' "$message")"
+done
+python3 -B contracts/shrincs_golf/generate.py
+python3 -B contracts/shrincs_golf/generate.py --check
+```
