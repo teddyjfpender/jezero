@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { Account, CairoAbi, CodecError, Contract, Network, P256Signer, Provider, loadWasm, profile } from "../dist/index.js";
+import { Account as CompatAccount, Contract as CompatContract, RpcProvider } from "../dist/compat.js";
+import { transferAbi } from "./erc20-abi.mjs";
 
 const files = new URL("../../../", import.meta.url);
 const [mode, suite, url, genesis, authority, sender, ...args] = process.argv.slice(2);
@@ -25,7 +27,7 @@ if (mode === "certified-head") {
     net.slot("ERC20_balances", [funded.hex])), (1n << 64n) - 1n);
   console.log(`${suite} TypeScript live profile, nonce and storage proof verified`);
 } else if (mode === "counter") {
-  const [accountSource, sierraFile, casmFile, witnessFile, blockFile, classProofFile] = args;
+  const [accountSource, sierraFile, casmFile, witnessFile, blockFile, classProofFile, nativeGenesis, consensusGenesis] = args;
   const secret = new Uint8Array(32);
   secret[31] = 1;
   const signer = new P256Signer(codec, net, secret);
@@ -50,7 +52,29 @@ if (mode === "certified-head") {
       return status;
     }
 
-    const transfer = await account.execute([{ to: token, entrypoint: "transfer", calldata: [0x1234n, 10n ** 18n, 0n] }], await options());
+    const compatible = new RpcProvider({ nodeUrl: url, blakenet: {
+      profile: net.settings, codec, authority: `0x${authority}`, genesisStateRoot: head.root,
+      genesisFrames: { native: await readFile(nativeGenesis), consensus: await readFile(consensusGenesis) },
+      resourceBounds: {
+        l1_gas: { max_amount: 60_000n, max_price_per_unit: 10_000n },
+        l1_data_gas: { max_amount: 60_000n, max_price_per_unit: 60_000n },
+        l2_gas: { max_amount: 10_000_000_000n, max_price_per_unit: 10_000_000n },
+      },
+    } });
+    const wallet = new CompatAccount({ provider: compatible, address: sender, signer: secret });
+    const erc20 = new CompatContract({ providerOrAccount: wallet, address: token.hex, abi: transferAbi });
+    let transfer;
+    try {
+      assert.equal(await compatible.getNonceForAddress(sender), "0x0");
+      const sent = await erc20.invoke("transfer", [0x1234n, 10n ** 18n]);
+      const observed = await compatible.waitForTransaction(sent.transaction_hash);
+      assert(observed.isSuccess());
+      assert.equal(observed.block_number, 1);
+      assert.equal(await compatible.getNonceForAddress(sender), "0x1");
+      assert.equal(await compatible.getStorageAt(token.hex, net.slot("ERC20_balances", [0x1234n]).hex), "0xde0b6b3a7640000");
+      console.error(`${suite} Starknet.js-compatible constructors verified a strict transfer, nonce and balance`);
+      transfer = { id: net.transactionId(sent.transaction_hash) };
+    } finally { wallet.destroy(); }
     const transferReceipt = await expectStatus(transfer);
     const tokenEvents = await provider.getEvents({
       fromBlock: transferReceipt.height, toBlock: transferReceipt.height,

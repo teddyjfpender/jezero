@@ -191,7 +191,8 @@ def run(suite, source, pv, binaries, bundle, capture, capture_class, capture_cer
                 if binding == "ts":
                     command = [
                         "node", ROOT / "bindings/ts/test/live.mjs", "counter", suite, url, genesis,
-                        authority, address, *arguments,
+                        authority, address, *arguments, network / "frames/genesis.bin",
+                        network / "frames/consensus-genesis.bin",
                     ]
                 else:
                     subprocess.run([example, "fixture-transfer", url, authority, account], check=True, timeout=90)

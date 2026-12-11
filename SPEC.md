@@ -24,6 +24,14 @@ type, so a Blakenet address can never be sent to Starknet by mistake.
 The final hash for Blakenet is not agreed. The SDK is therefore **hash-neutral**: the hash suite is
 a parameter, and a new suite is a registered module, not a fork.
 
+The TypeScript product targets import-level compatibility with Starknet.js. Applications use
+its `RpcProvider`, `Account`, `Contract` and ABI shapes, and select strict Blakenet with an explicit
+provider configuration. The compatibility entry point delegates standard Starknet behavior to
+the pinned Starknet.js release rather than duplicating its full surface. The strict path adapts
+Jezero's transport, nonce proofs, signing and full-width identifiers. The Zig-oriented TypeScript
+binding remains a lower-level API. The compatibility goal requires verified behavior for the
+supported workflows on each configured backend.
+
 ### Non-goals
 
 - Not a node, sequencer, prover or devnet. It talks to them.
@@ -51,6 +59,15 @@ where cited in `docs/blakenet-facts.md`.
 | Fees | STRK (Fri) or ETH, V3 resource bounds | STRK | STRK token, balance slot is role 4 `ERC20_balances[owner]`; bounds signed L1, L1 data, L2 |
 | Deploy | UDC | UDC `0x02ceed…2125` | `PVID_UDC`; direct deploy prefixed `'PVID_DEPLOY_V1'`; upgrades prefixed `'PVID_REPLACE_V1'` |
 | Class admission | any valid Sierra | any valid Sierra | strict: no `pedersen` / `hades_permutation` libfuncs, no Pedersen/Poseidon builtins; Sierra ≤ 1.9.4 (Scarb 2.19.0); size and call limits |
+
+The strict BLAKE suites retain Cairo's `felt252` field for VM arithmetic, calldata, return values,
+storage cells and account nonces. Changing the commitment and identifier hashing does not change
+that field. PVID source IDs, compiled IDs, transaction IDs and state roots keep 256 bits. A
+contract ABI that receives a full digest must use its declared multi-felt encoding, such as Cairo
+`u256` in low-limb then high-limb order, or the specific ordering of a native protocol envelope.
+Roles 3, 4, 8 and 9 explicitly derive 250-bit addresses, slots or VM handles. The call target
+and proof owner types also support the inherited 251-bit Patricia-key range. Selectors remain
+`sn_keccak`.
 
 ## 3. Profiles: the main configuration switch
 
@@ -480,8 +497,11 @@ devnets and which require temporary strict validators. Stock strict writes
 need the audit executable pinned by the release. The scratch validators
 use the matching source and program images with the rebuilt executable pin.
 
-The current TypeScript binding targets strict Blakenet. The Starknet provider
-and connected accounts are available in Zig. Falcon-512 signing comes from
+The TypeScript compatibility entry at `jezero/compat` uses Starknet.js 10.8.0 for
+ordinary Starknet and starts with configured strict Blakenet reads, ABI population,
+Invoke and receipt polling. The strict adapter still needs broader API parity.
+The lower-level binding targets strict Blakenet and the Zig SDK provides both
+provider families. Falcon-512 signing comes from
 an external signer and the client checks the returned signature. The SLH-DSA
 package starts with FIPS 205, and `-Dslh-dsa=true` enables its workspace tests.
 The initial XMSS package implements XMSS-SHA2_10_256 with durable index

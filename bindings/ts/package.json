@@ -5,6 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./dist/index.js",
+    "./compat": {
+      "types": "./dist/compat.d.ts",
+      "default": "./dist/compat.js"
+    },
     "./bun": {
       "types": "./native.d.ts",
       "default": "./native.mjs"
@@ -20,5 +24,8 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "starknet": "10.8.0"
   }
 }

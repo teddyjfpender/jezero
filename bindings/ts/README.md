@@ -5,6 +5,62 @@ From the repository root run `npm ci --prefix bindings/ts --ignore-scripts`
 and `npm run build --prefix bindings/ts`. The ESM package entry is
 `bindings/ts/dist/index.js`.
 
+## Starknet.js compatibility
+
+`jezero/compat` exposes the Starknet.js 10.8.0 constructors and utilities.
+With an explicit `nodeUrl`, the standard path uses the upstream implementation.
+Choose the strict backend by passing `blakenet` to the provider:
+
+```ts
+import { Account, Contract, RpcProvider } from "jezero/compat";
+import { loadWasm } from "jezero";
+
+const blakenet = {
+  profile: { suite: "blake3", genesis: trustedGenesis },
+  codec: await loadWasm(wasmBytes),
+  authority: trustedAuthority,
+  genesisFrames: { native: nativeGenesis, consensus: consensusGenesis },
+  genesisStateRoot: trustedGenesisRoot,
+  resourceBounds,
+} as const;
+const provider = new RpcProvider({ nodeUrl, blakenet });
+const account = new Account({ provider, address, signer: privateKey });
+const contract = new Contract({ abi, address: tokenAddress, providerOrAccount: account });
+try {
+  const { transaction_hash } = await contract.invoke("transfer", [recipient, amount]);
+  const receipt = await provider.waitForTransaction(transaction_hash);
+  console.log(receipt.execution_status);
+} finally {
+  account.destroy();
+}
+```
+
+The strict adapter supports latest state and nonce reads, `Contract.populate`,
+`Contract.invoke`, `Account.execute` and receipt polling. It uses a configured
+genesis root for height zero and verifies certificates on decided heights.
+Configure V3 `resourceBounds` with `l1_gas`, `l1_data_gas` and `l2_gas`.
+An imported raw key selects P-256 on strict Blakenet, so use the key and address
+of a deployed native account. The strict adapter currently has no dynamic ABI
+methods, deployment facade or RPC fee estimation. Its receipt exposes the
+execution status, events and native decision ID. Strict read-only contract
+calls remain unavailable on the pinned wallet RPC. Full drop-in parity is
+still a release goal.
+
+### Cairo values and BLAKE identifiers
+
+Blakenet keeps Cairo `felt252` values for calldata, return values, nonce and
+storage cells. This field type carries no Pedersen or Poseidon semantics.
+The strict validator rejects those operations for declared classes.
+Selectors still use Starknet Keccak.
+
+Transaction IDs, source IDs, compiled IDs and state roots retain 32 bytes.
+Keep them as hex strings or byte arrays in the SDK. If the Cairo ABI declares
+`u256`, encode the value as two 128-bit limbs, low first. The SDK uses the
+explicit protocol order for native envelopes. Derived addresses, storage slots
+and VM handles have separate, field-sized encodings.
+
+## Lower-level Blakenet bindings
+
 ```ts
 import { Account, CairoAbi, Contract, Network, P256Signer, Provider, loadWasm, profile } from "jezero";
 

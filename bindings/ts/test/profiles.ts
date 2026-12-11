@@ -1,4 +1,5 @@
 import { Account, Network, P256Signer, P384Signer, type Codec, type Provider, type TrustedCheckpoint, profile } from "../src/index.js";
+import { RpcProvider as CompatProvider, Account as CompatAccount, type BlakenetTransactionHash } from "../src/compat.js";
 
 declare const codec: Codec;
 const net = new Network(codec, profile("blake3", "0x01"));
@@ -25,3 +26,15 @@ new Account(provider, anotherGenesis.address(20n), signer);
 net.deriveAddress(anotherSuite.sourceId(new Uint8Array()), 5n);
 // @ts-expect-error A standalone P-384 signature cannot authorize a native account transaction.
 new Account(provider, address, new P384Signer(codec, new Uint8Array(48)));
+
+const rpc = new CompatProvider({ nodeUrl: "http://localhost:5050", specVersion: "0.10.2" });
+const compatible = new CompatProvider({ nodeUrl: "http://localhost:5051", blakenet: {
+  profile: net.settings, authority: "0x01", codec, genesisFrames: { native: new Uint8Array(), consensus: new Uint8Array() },
+} });
+new CompatAccount({ provider: rpc, address: "0x01", signer: "0x01" });
+const native = new CompatAccount({ provider: compatible, address: "0x01", signer });
+void native.execute({ contractAddress: "0x123", entrypoint: "set", calldata: [2n] }).then(
+  ({ transaction_hash }): BlakenetTransactionHash<typeof net.settings> => transaction_hash,
+);
+// @ts-expect-error A signer bound to one genesis cannot be used with another.
+new CompatAccount({ provider: compatible, address: "0x01", signer: new P256Signer(codec, anotherGenesis, new Uint8Array()) });

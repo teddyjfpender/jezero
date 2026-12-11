@@ -11,6 +11,9 @@ Use Zig 0.17.1 and Scarb 2.19.0. TypeScript users can run
 to build and test the workspace. See the [TypeScript quickstart](bindings/ts/README.md)
 or [C ABI](abi/README.md).
 
+If you are coming from Starknet.js, start with [`jezero/compat`](bindings/ts/README.md#starknetjs-compatibility).
+Set the provider's `blakenet` option to use a strict BLAKE2s or BLAKE3 endpoint.
+
 ```zig
 const jezero = @import("jezero");
 

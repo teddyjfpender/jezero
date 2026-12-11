@@ -35,3 +35,4 @@ This matrix records the highest verification level reached for each operation.
 | Deploy an account | live V3 with funded account | unverified | scratch P-256 lifecycle via Zig, Node WASM, Bun and Node FFI | scratch P-256 lifecycle via Zig, Node WASM, Bun and Node FFI |
 | Re-derive a pinned ERC20 snapshot from slot-map/v2 | vector Eliza source cells | unverified | vector 64 target cells | vector 64 target cells |
 | TypeScript planner, signer and provider | unverified | unverified | scratch WASM | scratch WASM |
+| Starknet.js-compatible constructors, transfer and nonce | live on `jezero/compat` and Starknet.js 10.8.0 | unverified | scratch P-256, certified nonce and balance | scratch P-256, certified nonce and balance |

@@ -1,5 +1,11 @@
 # Third-party notices
 
+## Starknet.js
+
+The TypeScript compatibility entry point delegates ordinary Starknet operations
+to the pinned npm package `starknet@10.8.0`.
+[MIT License](https://github.com/starknet-io/starknet.js/blob/v10.8.0/LICENSE)
+
 ## fastslhdsa
 
 The SLH-DSA adapter uses `gakonst/fastslhdsa` at commit

@@ -121,6 +121,10 @@ def test_live(args):
                         [local_executable, "--maps", rpc_url, account, predeployed["public_key"], *artifacts["maps"]],
                         input=predeployed["private_key"], text=True, check=True, timeout=60,
                     )
+                if args.compat:
+                    script = PACKAGE.parents[2] / "bindings/ts/test/live-compat-starknet.mjs"
+                    subprocess.run(["node", script, rpc_url, account], input=predeployed["private_key"],
+                                   text=True, check=True, timeout=30)
             finally:
                 stop(process)
         if args.perseverance_node is not None:
@@ -229,6 +233,7 @@ if __name__ == "__main__":
     parser.add_argument("--local-signed", action="store_true", help="also run the opt-in Zig signer and connected-account UDC deployment")
     parser.add_argument("--counter", action="store_true", help="also declare and execute the Scarb-built Starknet counter fixture with the local signer")
     parser.add_argument("--maps", action="store_true", help="also declare and exercise the Starknet storage maps with the local signer")
+    parser.add_argument("--compat", action="store_true", help="also run the built TypeScript Starknet.js-compatibility entry")
     parser.add_argument("--perseverance-node", type=Path, help="also verify 0.9.0 and 0.10.2 on this Starknet node executable")
     parser.add_argument(
         "--perseverance-signed", action="store_true",
