@@ -372,10 +372,11 @@ XMSS is **stateful**: signing twice with the same one-time key breaks security. 
 
 ## 7. Performance
 
-- **One harness**, `bench/run`, adopted from fastslhdsa. Its rules:
-  - interleaved rounds, with the median and minimum reported;
-  - the machine named (CPU model, cores, flags) and results committed per machine;
-  - charts drawn from the results, never typed.
+- **Benchmark entry points.** [bench/README.md](bench/README.md) maps the
+  `bench/run` suites and the focused signature and Cairo runners to their
+  receipts. Paired wall-time results use interleaved rounds with median and
+  minimum per call. Record CPU, compiler flags, parameters and raw samples.
+  Report Cairo resource estimates and node validation gas independently.
 - **Baselines first.** Before any optimisation, each package records its speed against the best
   reference implementation:
   - BLAKE3 against the official C and Rust;
@@ -419,8 +420,9 @@ Run against independent implementations, as oracles only:
   and records;
 - `perseverance-identifiers` (Rust) for the roles.
 
-They run in `scripts/check --oracles` when the oracles are present, and are skipped with a stated
-reason when they are not.
+The normal gate consumes frozen vectors. The explicit `scripts/check --oracles` gate regenerates
+the pinned Starknet Rust fixture and compares the Perseverance Cairo counter artifacts with the
+configured CASM exporter. Missing tools fail that requested scope.
 
 ### 8.3 Property and fuzz tests
 
@@ -481,14 +483,16 @@ needs every applicable cell passing.
 
 ## 10. Engineering rules
 
-- **`scripts/check` is the gate for every commit.** It runs:
-  - format;
-  - tests in Debug, ReleaseSafe and ReleaseFast;
-  - cross-builds: x86_64 (baseline, v3, v4) and aarch64 (with and without SHA2/SHA3); WASM;
-  - feature-flag sets: minimal and full;
-  - `deps-check`;
-  - vectors, `ct-check`, contracts, the conformance matrix;
-  - `--bench` and `--oracles` when asked.
+- **`scripts/check` is the gate for every commit.** It checks Zig formatting and syntax,
+  package dependencies, the generated conformance matrix, Cairo contracts and fixtures,
+  Zig tests in Debug, ReleaseSafe and ReleaseFast with the optional signature packages,
+  and the C, WASM and TypeScript bindings.
+- **Explicit scopes.** `--cross` adds x86_64, aarch64 and WASI compilation.
+  `--bench` adds the matched-host benchmark gate, `--oracles` adds fixture regeneration,
+  and `--live` adds strict Blakenet transaction workflows.
+- **Staged source.** The optional pre-commit hook runs `scripts/check-source --staged`
+  against a temporary export of the Git index. See the [contributor guide](CONTRIBUTING.md)
+  for the mapped Engineering Practices controls and remaining qualification work.
 - **Each package's `CONTRACT.md`** names its invariants, the failures it reports and its
   compatibility promise. A change to a public API changes the contract in the same commit.
 - **Thin slices.** Every change is a vertical slice with a test that fails first.

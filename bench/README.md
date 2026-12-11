@@ -1,8 +1,24 @@
 # Crypto baselines
 
-For account validation, use the [Cairo signature benchmark adapter](signature-benchmarks/README.md)
-or the [SHRINCS Golf replay](shrincs-golf/README.md) and its
-[Cairo account test](../contracts/shrincs_golf/README.md).
+Choose a suite by workload. Native suites report elapsed time per operation.
+The Cairo suites report compiler resource counts or node validation gas.
+
+| Workload | Command from the repository root | Evidence |
+| --- | --- | --- |
+| Starknet hashes and P-384 | `bench/run` | Paired Rust and OpenSSL comparisons |
+| BLAKE2s, BLAKE3, SHA-384, SHA3-384, Keccak-256 | `bench/run --suite hash` | Paired native references at 64 B and 4 KiB |
+| P-256 | `bench/run --suite p256` | Paired OpenSSL checked signing and verification |
+| Stark ECDSA | `python3 -B bench/stark-ecdsa/run.py` | Paired Rust checked signing and compressed-x verification |
+| Falcon-512 SHAKE | `bench/run --suite falcon` | Paired PQClean verification |
+| XMSS | `bench/run --suite xmss` | Paired RFC 8391 key generation and verification |
+| SLH-DSA | `python3 -B bench/slh-dsa/run.py` | Local checked signing and verification for SHA-2, SHAKE, and experimental BLAKE3 |
+| SHRINCS Golf | `python3 -B bench/shrincs-golf/measure.py` | Paired Cairo resource counts for the two bundled oracles |
+
+See the [December 11 Apple M4 Max receipts](results/2026-12-11-apple-m4-max/README.md)
+for the native reruns. The [SHRINCS Golf guide](shrincs-golf/README.md) separates
+the Cairo resource measurements from [stock Devnet](shrincs-golf/README.md#stock-starknet-devnet-smoke)
+validation gas. The [external Cairo adapter](signature-benchmarks/README.md)
+replays pinned account benchmarks from its own source archive.
 
 From the repository root, with pinned Zig, Rust, a C compiler, Python 3,
 and OpenSSL headers and libraries discoverable through `pkg-config`:
@@ -96,6 +112,28 @@ Jezero median moved from 5.67 µs to 5.96 µs and the OpenSSL median moved from
 2.17 µs to 2.19 µs. This host showed enough run-to-run variation to cross
 the 3% threshold in one hash scenario without an implementation change.
 
+## P-256 suite
+
+```sh
+bench/run --suite p256 --output bench/results/$(uname -m)-p256-local.json
+```
+
+The workers reuse the [Perseverance signed Invoke fixture](../vectors/perseverance/SOURCE.md).
+Before timing, each verifies its low-S signature over the BLAKE2s-256
+transaction digest and rejects the same one-bit digest change. Signing times the
+default hedged Jezero API with its post-sign check, and OpenSSL EVP with its
+own nonce generation and a separate verification call. Verification uses raw
+scalars in Jezero and DER in OpenSSL. The workers import their test key and
+encode the frozen signature before timing.
+
+The [P-256 receipt](results/2026-12-11-apple-m4-max/p256.json) recorded these
+times in microseconds per call on Apple M4 Max.
+
+| Operation | Jezero median / minimum | OpenSSL median / minimum |
+| --- | ---: | ---: |
+| Checked signing | 159.50 / 157.86 | 43.98 / 42.76 |
+| Verification | 83.15 / 82.39 | 32.47 / 31.93 |
+
 ## XMSS suite
 
 ```sh
@@ -157,7 +195,32 @@ The paired speedup was 38.2×. The second comparison in the same run measured
 37.06 µs (35.83 µs minimum) for Jezero and 18.20 µs (17.16 µs minimum)
 for PQClean. [Raw pairs](results/apple-m4-max-macos-arm64-falcon-radix2.json)
 
+## Native Falcon BLAKE2s suite
+
+```sh
+bench/run --suite falcon-native --output bench/results/$(uname -m)-falcon-native-local.json
+```
+
+Both workers verify the same packed public key, 60-word signature and
+full-width BLAKE2s transaction digest from the frozen Perseverance Invoke
+fixture. Both check acceptance and reject a one-bit digest change before
+timing. The benchmark compares the current Zig verifier with Jezero commit
+`a00c5b5`, which evaluates the polynomials separately at each root.
+The pinned upstream wallet provides the independent fixture check.
+The timed comparison measures the change in Jezero's own verifier.
+[Fixture provenance](../vectors/perseverance/SOURCE.md).
+
+On Apple M4 Max, the current verifier took 40.11 µs median and 38.46 µs
+minimum. The earlier revision took 1,401.94 µs median and 1,397.63 µs
+minimum. The median paired speedup was 34.97×.
+[Raw native BLAKE2s pairs](results/2026-12-11-apple-m4-max/falcon-native.json).
+
 `scripts/check --bench` runs the repository gate, then compares against the
 checked-in Apple M4 Max baseline. Set `JEZERO_BENCH_BASELINE` to a matching
 receipt to run the same gate against another baseline. The new receipt is
 written to `.zig-cache/bench-latest.json`.
+
+## December 11 native reruns
+
+The native suites ran serially on Apple M4 Max using Zig 0.17.1.
+See the [raw receipts and conditions](results/2026-12-11-apple-m4-max/README.md).

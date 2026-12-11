@@ -1,3 +1,4 @@
+const vectors = @import("test-vectors");
 const std = @import("std");
 const falcon = @import("falcon");
 
@@ -8,7 +9,7 @@ test "strict Falcon-512 accepts both full-width Perseverance digest fixtures" {
         public_key: [falcon.packed_words][]const u8,
         vectors: [2]struct { digest: []const u8, signature: []const u8 },
     };
-    const fixture = try std.json.parseFromSlice(Fixture, testing.allocator, @embedFile("vectors/perseverance/falcon-native.json"), .{ .ignore_unknown_fields = true });
+    const fixture = try std.json.parseFromSlice(Fixture, testing.allocator, vectors.embed("perseverance/falcon-native.json"), .{ .ignore_unknown_fields = true });
     defer fixture.deinit();
     const words = try hexWords(falcon.packed_words, &fixture.value.public_key);
     const key = try falcon.PublicKey.fromPacked(&words);
@@ -50,7 +51,7 @@ test "strict Falcon-512 accepts both full-width Perseverance digest fixtures" {
 test "strict Falcon signatures authenticate the source and compiled IDs of declarations" {
     const Row = struct { frame: []const u8, public_key: [falcon.packed_words][]const u8 };
     const Fixture = struct { blake2s: Row, blake3: Row };
-    const fixture = try std.json.parseFromSlice(Fixture, testing.allocator, @embedFile("vectors/perseverance/declare.json"), .{});
+    const fixture = try std.json.parseFromSlice(Fixture, testing.allocator, vectors.embed("perseverance/declare.json"), .{});
     defer fixture.deinit();
     inline for (.{ "blake2s", "blake3" }) |suite| {
         const row = @field(fixture.value, suite);
@@ -77,7 +78,7 @@ test "strict Falcon signatures authenticate the source and compiled IDs of decla
 }
 
 test "OpenZeppelin SHAKE hint known answer verifies only with SHAKE" {
-    const fixture = @embedFile("vectors/falcon/shake.cairo");
+    const fixture = vectors.embed("falcon/shake.cairo");
     const key = try falcon.PublicKey.fromPacked(&(try cairoWords(falcon.packed_words, fixture, "pub fn public_key()")));
     const signature = try falcon.Signature.fromWords(&(try cairoWords(falcon.signature_words, fixture, "pub fn signature()")));
     const digest = @as([32 - "BENCH_MSG".len]u8, @splat(0)) ++ "BENCH_MSG".*;
@@ -90,7 +91,7 @@ test "standard 897-byte Falcon key imports to the OpenZeppelin packed constructo
         h: falcon.Polynomial,
         public_key: [falcon.packed_words][]const u8,
     };
-    const fixture = try std.json.parseFromSlice(Fixture, testing.allocator, @embedFile("vectors/falcon/demo-key.public.json"), .{ .ignore_unknown_fields = true });
+    const fixture = try std.json.parseFromSlice(Fixture, testing.allocator, vectors.embed("falcon/demo-key.public.json"), .{ .ignore_unknown_fields = true });
     defer fixture.deinit();
     var bytes: [falcon.public_key_bytes]u8 = @splat(0);
     bytes[0] = 0x09;
@@ -133,7 +134,7 @@ test "Falcon decoders reject noncanonical coefficients, salt and wire format" {
     bad[28][15] = 1;
     try testing.expectError(error.InvalidPolynomial, falcon.PublicKey.fromPacked(&bad));
 
-    const fixture = @embedFile("vectors/falcon/shake.cairo");
+    const fixture = vectors.embed("falcon/shake.cairo");
     var signature = try falcon.Signature.fromWords(&(try cairoWords(falcon.signature_words, fixture, "pub fn signature()")));
     for ([_]usize{ 29, 30 }) |index| {
         signature.words[index][11] = 1;

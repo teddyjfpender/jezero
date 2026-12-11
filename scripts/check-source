@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Check source layout, Zig syntax and generated conformance in the tree or index."""
+
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def source_files(include_untracked):
+    command = ["git", "ls-files", "--cached", "-z"]
+    if include_untracked:
+        command.extend(["--others", "--exclude-standard"])
+    data = subprocess.check_output([*command, "--", "*.zig", "*.zon"], cwd=ROOT)
+    paths = {path for path in data.split(b"\0") if path}
+    if include_untracked:
+        paths = {path for path in paths if (ROOT / os.fsdecode(path)).is_file()}
+    return sorted(paths)
+
+
+def check_sources(paths):
+    zig = os.environ.get("ZIG", "zig")
+    pin = (ROOT / ".zigversion").read_text().strip()
+    actual = subprocess.check_output([zig, "version"], text=True, cwd=ROOT).strip()
+    if actual != pin:
+        raise SystemExit(f"Zig {pin} is required (found {actual})")
+    files = [f"./{os.fsdecode(path)}" for path in paths]
+    if not files:
+        raise SystemExit("no Zig source files discovered")
+    subprocess.run([zig, "fmt", "--check", *files], check=True, cwd=ROOT)
+    for path in files:
+        if path.endswith(".zig"):
+            subprocess.run([zig, "ast-check", path], check=True, cwd=ROOT)
+    for check in (["scripts/deps-check"], ["scripts/conformance", "--check"]):
+        subprocess.run(check, check=True, cwd=ROOT)
+
+
+def check_staged():
+    subprocess.run(["git", "diff", "--cached", "--check"], check=True, cwd=ROOT)
+    env = os.environ.copy()
+    for name in ("ZIG", "SCARB"):
+        executable = shutil.which(env.get(name, name.lower()))
+        if executable is None:
+            raise SystemExit(f"{name} executable is required for staged source checks")
+        env[name] = str(Path(executable).absolute())
+    with TemporaryDirectory(prefix="jezero-index-") as folder:
+        snapshot = Path(folder)
+        subprocess.run(
+            ["git", "checkout-index", "--all", f"--prefix={snapshot}{os.sep}"],
+            check=True, cwd=ROOT,
+        )
+        subprocess.run(
+            [sys.executable, str(snapshot / "scripts/check-source"), "--index-files"],
+            input=b"\0".join(source_files(False)), cwd=snapshot, env=env, check=True,
+        )
+        subprocess.run(
+            ["contracts/check", "--format-only"], cwd=snapshot, env=env, check=True,
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--staged", action="store_true", help="check a disposable snapshot of the index")
+    group.add_argument("--index-files", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.staged:
+        check_staged()
+    else:
+        paths = sys.stdin.buffer.read().split(b"\0") if args.index_files else source_files(True)
+        check_sources([path for path in paths if path])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode if error.returncode > 0 else 1)

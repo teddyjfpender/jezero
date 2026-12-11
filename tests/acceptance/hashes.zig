@@ -1,3 +1,4 @@
+const vectors = @import("test-vectors");
 const std = @import("std");
 const blake = @import("blake");
 const sha2 = @import("sha2");
@@ -7,7 +8,7 @@ const allocator = std.testing.allocator;
 test "NIST byte-oriented SHA-2, SHA-3 and SHAKE official vectors" {
     const hashes = [_]type{ sha2.Sha224, sha2.Sha256, sha2.Sha384, sha2.Sha512, keccak.Sha3_256, keccak.Sha3_384, keccak.Sha3_512, keccak.Shake128, keccak.Shake256 };
     const names = .{ "SHA224", "SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512", "SHAKE128", "SHAKE256" };
-    const parsed = try std.json.parseFromSlice(std.json.Value, allocator, @embedFile("vectors/hashes/nist.json"), .{});
+    const parsed = try std.json.parseFromSlice(std.json.Value, allocator, vectors.embed("hashes/nist.json"), .{});
     defer parsed.deinit();
     inline for (hashes, names, 0..) |Hash, name, index| {
         const entries = parsed.value.object.get(name).?.array.items;
@@ -32,7 +33,7 @@ test "NIST byte-oriented SHA-2, SHA-3 and SHAKE official vectors" {
 }
 
 test "BLAKE3 official keyed, unkeyed, KDF and seekable XOF vectors" {
-    const file = try std.json.parseFromSlice(std.json.Value, allocator, @embedFile("vectors/hashes/blake3.json"), .{});
+    const file = try std.json.parseFromSlice(std.json.Value, allocator, vectors.embed("hashes/blake3.json"), .{});
     defer file.deinit();
     const root = file.value.object;
     const key = root.get("key").?.string[0..32].*;
@@ -60,7 +61,7 @@ test "BLAKE3 official keyed, unkeyed, KDF and seekable XOF vectors" {
 }
 
 test "RFC 7693 BLAKE2b and BLAKE2s examples and BLAKE2s word interface" {
-    const file = try std.json.parseFromSlice(std.json.Value, allocator, @embedFile("vectors/hashes/rfc7693.json"), .{});
+    const file = try std.json.parseFromSlice(std.json.Value, allocator, vectors.embed("hashes/rfc7693.json"), .{});
     defer file.deinit();
     inline for (.{ blake.Blake2b(512), blake.Blake2s256 }, .{ "blake2b", "blake2s" }) |Hash, name| {
         var digest: [Hash.digest_length]u8 = undefined;

@@ -1,3 +1,5 @@
+const vectors = @import("test-vectors");
+const contracts = @import("test-contracts");
 const std = @import("std");
 const sdk = @import("jezero");
 
@@ -7,7 +9,7 @@ test "re-derive a named slot-map v2 ERC20 cell under both native suites" {
         target_holder: []const u8,
         blake2s: []const u8,
         blake3: []const u8,
-    }, std.testing.allocator, @embedFile("vectors/slot-map/eliza.json"), .{});
+    }, std.testing.allocator, vectors.embed("slot-map/eliza.json"), .{});
     defer fixture.deinit();
     const row = try std.json.Stringify.valueAlloc(std.testing.allocator, fixture.value.row, .{});
     defer std.testing.allocator.free(row);
@@ -50,9 +52,9 @@ test "translate every pinned Eliza snapshot cell under both Blakenet suites" {
         suites: struct { blake2s: Suite, blake3: Suite },
     };
     const allocator = std.testing.allocator;
-    const snapshot = @embedFile("vectors/slot-map/eliza-scan-input.json");
-    const rows = @embedFile("vectors/slot-map/eliza-rows.jsonl");
-    const reference = try std.json.parseFromSlice(Reference, allocator, @embedFile("vectors/slot-map/eliza-expected.json"), .{});
+    const snapshot = vectors.embed("slot-map/eliza-scan-input.json");
+    const rows = vectors.embed("slot-map/eliza-rows.jsonl");
+    const reference = try std.json.parseFromSlice(Reference, allocator, vectors.embed("slot-map/eliza-expected.json"), .{});
     defer reference.deinit();
     const fixture = reference.value;
     const Source = sdk.Network(sdk.profiles.starknet_mainnet);
@@ -124,7 +126,7 @@ test "translate every pinned Eliza snapshot cell under both Blakenet suites" {
 }
 
 test "derive Blakenet identifiers on both suites from the upstream fixtures" {
-    const fixtures = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, @embedFile("vectors/perseverance/identifiers.json"), .{});
+    const fixtures = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, vectors.embed("perseverance/identifiers.json"), .{});
     defer fixtures.deinit();
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
         const Net = sdk.Network(sdk.profiles.blakenet(suite, genesis()));
@@ -170,7 +172,7 @@ test "Perseverance certificates bind the exact native checkpoint on both suites"
             certificate: []const u8,
             package: []const u8,
             node_sha256: []const u8,
-        }, allocator, @embedFile("vectors/perseverance/certificates/certificate-" ++ @tagName(suite) ++ ".json"), .{});
+        }, allocator, vectors.embed("perseverance/certificates/certificate-" ++ @tagName(suite) ++ ".json"), .{});
         defer fixture.deinit();
         const row = fixture.value;
         var genesis_id: [48]u8 = undefined;
@@ -221,7 +223,7 @@ test "P-256 RFC6979 produces both independent signed invoke fixtures byte for by
     defer key.deinit();
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
         const Net = sdk.Network(sdk.profiles.blakenet(suite, genesis()));
-        const fixture = @embedFile("vectors/perseverance/" ++ @tagName(suite) ++ "-p256-invoke.hex");
+        const fixture = vectors.embed("perseverance/" ++ @tagName(suite) ++ "-p256-invoke.hex");
         const prepared = try Net.Transaction.prepare(std.testing.allocator, .{
             .sender = try Net.Address.fromBytes(sdk.Felt.fromSmall(0x437).bytes()),
             .nonce = sdk.Felt.fromSmall(1),
@@ -257,7 +259,7 @@ test "hedged P-256 and Stark signers reject unavailable operating system entropy
 
 test "wire reproduces Invoke, Declare and DeployAccount role digests with the framing-only fixture" {
     const allocator = std.testing.allocator;
-    const fixtures = try std.json.parseFromSlice(std.json.Value, allocator, @embedFile("vectors/perseverance/identifiers.json"), .{});
+    const fixtures = try std.json.parseFromSlice(std.json.Value, allocator, vectors.embed("perseverance/identifiers.json"), .{});
     defer fixtures.deinit();
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
         const Net = sdk.Network(sdk.profiles.blakenet(suite, genesis()));
@@ -297,13 +299,13 @@ test "strict admission rejects independent Sierra hash fixtures and compiled for
     const allowed_sierra = "{\"sierra_program\":[\"0x1\",\"0x9\",\"0x4\",\"0x2\",\"0x13\",\"0x0\",\"0x1\",\"0xff\",\"0x0\",\"0x2\",\"0x0\"]}";
     try sdk.checkClass(std.testing.allocator, allowed_sierra, no_builtins, limits);
     try std.testing.expectError(error.ForbiddenBuiltin, sdk.checkClass(std.testing.allocator, allowed_sierra, forbidden_builtin, limits));
-    try std.testing.expectError(error.ForbiddenLibfunc, sdk.checkClass(std.testing.allocator, @embedFile("vectors/perseverance/pedersen-probe.json"), no_builtins, limits));
-    try std.testing.expectError(error.ForbiddenLibfunc, sdk.checkClass(std.testing.allocator, @embedFile("vectors/perseverance/poseidon-probe.json"), no_builtins, limits));
+    try std.testing.expectError(error.ForbiddenLibfunc, sdk.checkClass(std.testing.allocator, vectors.embed("perseverance/pedersen-probe.json"), no_builtins, limits));
+    try std.testing.expectError(error.ForbiddenLibfunc, sdk.checkClass(std.testing.allocator, vectors.embed("perseverance/poseidon-probe.json"), no_builtins, limits));
 }
 
 test "strict decoder accepts independent PVDC Falcon fixtures and rejects changed Sierra bytes" {
     const allocator = std.testing.allocator;
-    const fixtures = try std.json.parseFromSlice(std.json.Value, allocator, @embedFile("vectors/perseverance/declare.json"), .{});
+    const fixtures = try std.json.parseFromSlice(std.json.Value, allocator, vectors.embed("perseverance/declare.json"), .{});
     defer fixtures.deinit();
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
         const Net = sdk.Network(sdk.profiles.blakenet(suite, @splat(0)));
@@ -439,12 +441,12 @@ test "strict account signs and submits a call, follows status pagination, and re
 
 test "both strict counter artifacts pass preflight and use the Zig-derived counter slot" {
     const limits: sdk.AdmissionLimits = .{ .class_bytes = 65_536, .sierra_words = 65_536, .bytecode_words = 4096 };
-    const contract_source = @embedFile("contracts/counter/src/lib.cairo");
+    const contract_source = contracts.embed("counter/src/lib.cairo");
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
         const Net = sdk.Network(sdk.profiles.blakenet(suite, genesis()));
-        const prefix = "contracts/artifacts/counter-" ++ @tagName(suite);
-        const sierra = @embedFile(prefix ++ ".json");
-        const casm = @embedFile(prefix ++ ".casm");
+        const prefix = "artifacts/counter-" ++ @tagName(suite);
+        const sierra = contracts.embed(prefix ++ ".json");
+        const casm = contracts.embed(prefix ++ ".casm");
         try sdk.checkClass(std.testing.allocator, sierra, casm, limits);
         const executable: sdk.ExecutableImage = try sdk.checkExecutable(std.testing.allocator, casm, sdk.selector("write_read"));
         try std.testing.expect(executable.entry_offset < executable.bytecode_words);
@@ -458,7 +460,7 @@ test "both strict counter artifacts pass preflight and use the Zig-derived count
 test "independent live PSTC fixtures verify both suites offline and reject tampering" {
     const allocator = std.testing.allocator;
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
-        const bytes = @embedFile("vectors/perseverance/pstc/" ++ @tagName(suite) ++ ".json");
+        const bytes = comptime vectors.embed("perseverance/pstc/" ++ @tagName(suite) ++ ".json");
         const Net = sdk.Network(sdk.profiles.blakenet(suite, fixtureGenesis(bytes)));
         const parsed = try std.json.parseFromSlice(std.json.Value, allocator, bytes, .{});
         defer parsed.deinit();
@@ -505,7 +507,7 @@ test "upstream class witnesses bind both artifacts to a trusted checkpoint" {
     };
     inline for (.{ sdk.Suite.blake2s, sdk.Suite.blake3 }) |suite| {
         const name = @tagName(suite);
-        const fixture = try std.json.parseFromSlice(Fixture, allocator, @embedFile("vectors/perseverance/classes/class-" ++ name ++ ".json"), .{ .ignore_unknown_fields = true });
+        const fixture = try std.json.parseFromSlice(Fixture, allocator, vectors.embed("perseverance/classes/class-" ++ name ++ ".json"), .{ .ignore_unknown_fields = true });
         defer fixture.deinit();
         const row = fixture.value;
         var genesis_id: [48]u8 = undefined;
@@ -517,8 +519,8 @@ test "upstream class witnesses bind both artifacts to a trusted checkpoint" {
         const witness = try allocator.alloc(u8, row.class_proof.len / 2);
         defer allocator.free(witness);
         _ = try std.fmt.hexToBytes(witness, row.class_proof);
-        const sierra = @embedFile("contracts/artifacts/counter-" ++ name ++ ".json");
-        const casm = @embedFile("contracts/artifacts/counter-" ++ name ++ ".casm");
+        const sierra = contracts.embed("artifacts/counter-" ++ name ++ ".json");
+        const casm = contracts.embed("artifacts/counter-" ++ name ++ ".casm");
         const compiled = try sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, sierra, casm, .{});
         try checkHex(row.compiled_id, compiled);
         try std.testing.expectError(error.ArtifactIdMismatch, sdk.runtimeVerifyClass(suite, allocator, genesis_id, witness, row.height, root, source, sierra, casm[1..], .{}));
@@ -533,7 +535,7 @@ test "upstream class witnesses bind both artifacts to a trusted checkpoint" {
 
 test "Cairo calldata follows Sierra declaration order and Serde representations" {
     const allocator = std.testing.allocator;
-    const artifact = @embedFile("contracts/artifacts/counter-blake2s.json");
+    const artifact = contracts.embed("artifacts/counter-blake2s.json");
     var counter = try sdk.CairoAbi.parse(allocator, artifact, .{});
     defer counter.deinit();
     const named = try counter.encode(allocator, "increment", "{\"by\":\"0x11\"}");
@@ -562,7 +564,7 @@ test "Cairo calldata follows Sierra declaration order and Serde representations"
 
 test "Cairo typed return values and events decode the counter ABI without losing precision" {
     const allocator = std.testing.allocator;
-    var counter = try sdk.CairoAbi.parse(allocator, @embedFile("contracts/artifacts/counter-starknet.json"), .{});
+    var counter = try sdk.CairoAbi.parse(allocator, contracts.embed("artifacts/counter-starknet.json"), .{});
     defer counter.deinit();
     const value = try counter.decode(allocator, "get", &.{sdk.Felt.fromSmall(42)});
     defer allocator.free(value);

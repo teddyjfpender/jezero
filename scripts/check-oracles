@@ -1,19 +1,22 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-if command -v cargo >/dev/null 2>&1; then
-    mkdir -p .zig-cache
-    oracle=$(mktemp "$PWD/.zig-cache/starknet-oracle.XXXXXX")
-    trap 'rm -f "$oracle"' EXIT
-    CARGO_TARGET_DIR="$PWD/.zig-cache/starknet-oracle" cargo run --quiet --offline --locked \
-        --manifest-path vectors/starknet/oracle/Cargo.toml > "$oracle"
-    cmp "$oracle" vectors/starknet/rust-oracle.json
-else
-    printf '%s\n' 'Starknet Rust oracle skipped because cargo is unavailable'
+: "${CARGO:=cargo}"
+
+if ! command -v "$CARGO" >/dev/null 2>&1; then
+    printf '%s\n' 'The Starknet Rust oracle requires cargo' >&2
+    exit 1
+fi
+if [ -z "${PERSEVERANCE_CASM_EXPORTER:-}" ] ||
+    ! command -v "$PERSEVERANCE_CASM_EXPORTER" >/dev/null 2>&1; then
+    printf '%s\n' 'Set PERSEVERANCE_CASM_EXPORTER to the executable Perseverance CASM exporter' >&2
+    exit 1
 fi
 
-if [ -n "${PERSEVERANCE_CASM_EXPORTER:-}" ]; then
-    contracts/check
-else
-    printf '%s\n' 'Perseverance CASM oracle skipped because PERSEVERANCE_CASM_EXPORTER is unset'
-fi
+mkdir -p .zig-cache
+oracle=$(mktemp "$PWD/.zig-cache/starknet-oracle.XXXXXX")
+trap 'rm -f "$oracle"' EXIT
+CARGO_TARGET_DIR="$PWD/.zig-cache/starknet-oracle" "$CARGO" run --quiet --offline --locked \
+    --manifest-path vectors/starknet/oracle/Cargo.toml > "$oracle"
+cmp "$oracle" vectors/starknet/rust-oracle.json
+contracts/check

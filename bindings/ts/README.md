@@ -1,9 +1,15 @@
 # Jezero TypeScript SDK
 
-Build the WebAssembly codec with `zig build wasm -Doptimize=ReleaseSafe`.
-From the repository root run `npm ci --prefix bindings/ts --ignore-scripts`
+Use Node.js 22 or newer. Build the WebAssembly codec with
+`zig build wasm -Doptimize=ReleaseSafe`. From the repository root run
+`npm ci --prefix bindings/ts --ignore-scripts`
 and `npm run build --prefix bindings/ts`. The ESM package entry is
 `bindings/ts/dist/index.js`.
+
+After installing dependencies, run `npm pack ./bindings/ts` from the repository
+root to build and pack the prerelease. Install the resulting `.tgz` in an
+application with `npm install /path/to/jezero-0.0.0.tgz`. Build the WASM or native
+library separately when the application needs a Blakenet codec.
 
 ## Starknet.js compatibility
 

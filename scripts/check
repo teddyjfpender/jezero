@@ -6,12 +6,6 @@ cd "$(dirname "$0")/.."
 export ZIG ZIG_GLOBAL_CACHE_DIR
 export LC_ALL=C
 
-pin=$(cat .zigversion)
-actual=$("$ZIG" version)
-if [ "$actual" != "$pin" ]; then
-    printf 'Zig %s is required (found %s)\n' "$pin" "$actual" >&2
-    exit 1
-fi
 usage() {
     printf 'usage: scripts/check [--cross | --live | --genesis-only | --oracles | --bench]\n' >&2
     exit 2
@@ -22,9 +16,7 @@ case "${1:-}" in
     *) usage ;;
 esac
 
-git ls-files --cached --others --exclude-standard -z -- '*.zig' '*.zon' | xargs -0 "$ZIG" fmt --check
-scripts/deps-check
-scripts/conformance --check
+scripts/check-source
 contracts/check
 for mode in Debug ReleaseSafe ReleaseFast; do
     "$ZIG" build test -j4 -Dslh-dsa=true -Dslh-blake3=true -Dxmss=true -Doptimize="$mode" --summary failures

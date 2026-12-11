@@ -45,6 +45,36 @@ signatures to check agreement with the RV64 replay using the selected oracle.
 The cycle totals use the competition's RV64 instruction and HASH charge model.
 [Fixture provenance](../../vectors/shrincs-golf/SOURCE.md).
 
+## Cairo validation resources
+
+From the repository root, use Python 3.10 or later and the workspace's pinned
+Scarb 2.19.0 with its Cairo dependencies in the local cache.
+
+```sh
+python3 -B bench/shrincs-golf/measure.py --scarb /path/to/scarb \
+    --output /tmp/shrincs-golf-resources.json
+```
+
+The runner uses separate temporary build targets for SHA-256 and BLAKE2s-256.
+It measures each variant twice, reversing their order in the second pair,
+and checks that the resource counts repeat. Each test constructs an account
+and calls V3 Invoke validation with a frozen signature. The variants use the
+same transaction digest and public test seed, with a separate key and
+signature for each oracle. The receipt records the input digests, revision,
+toolchain, host and all reported resource counts.
+
+The retained run used Jezero `4974d7e` on an Apple M4 Max with arm64 macOS
+15.3.1 and Scarb 2.19.0.
+
+| Oracle | Estimated Cairo test gas | Cairo steps | Memory holes |
+| --- | ---: | ---: | ---: |
+| SHA-256 | 4,341,498,135 | 3,133,678 | 207,976 |
+| BLAKE2s-256 | 63,882,420 | 481,702 | 12,036 |
+
+These counts describe the Cairo test harness, including account construction.
+Use the stock Devnet runner below for transaction receipts and validation L2
+gas. [Measurement receipt](results/apple-m4-max-macos-arm64.json).
+
 ## Stock Starknet Devnet smoke
 
 Use the exported images and Python environment above, the workspace's pinned

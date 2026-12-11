@@ -1,0 +1,98 @@
+{
+  "jezero_commit": "4974d7e26ba14e1daca960edbe957ae6adb1ba88",
+  "modified_input_paths": [],
+  "machine": {
+    "system": "Darwin",
+    "version": "15.3.1",
+    "architecture": "arm64",
+    "cpu": "Apple M4 Max"
+  },
+  "scarb_version": [
+    "scarb 2.19.0 (902d84958 2026-06-26)",
+    "cairo: 2.19.0 (https://crates.io/crates/cairo-lang-compiler/2.19.0)",
+    "sierra: 1.9.0",
+    "arch: aarch64-apple-darwin"
+  ],
+  "workload": "Cairo test for account construction and V3 Invoke validation",
+  "rayon_threads": 1,
+  "inputs": {
+    "sha256": {
+      "path": "vectors/shrincs-golf/sha256.json",
+      "sha256": "ecb1c3ad76ace2b1a311a7d610ce5c5b2265db88d0a08195b7c123a032ba7423",
+      "message": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "public_key": "d9853b32b4c3a1294931c23ae10f8fba",
+      "signature_bytes": 2758
+    },
+    "blake2s": {
+      "path": "vectors/shrincs-golf/blake2s.json",
+      "sha256": "cee39e9c55749623769f152d1ccf1581125de333ca0a8d437df7d6ff43f2c31e",
+      "message": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "public_key": "a7cb3661b0dd3bf9fd3093c48f905c95",
+      "signature_bytes": 2758
+    }
+  },
+  "samples": [
+    {
+      "oracle": "sha256",
+      "cairo_test_gas_estimate": 4341498135,
+      "cairo_steps": 3133678,
+      "memory_holes": 207976,
+      "builtins": {
+        "bitwise_builtin": 110214,
+        "range_check_builtin": 507134
+      },
+      "syscalls": {
+        "GetExecutionInfo": 3,
+        "Sha256ProcessBlock": 4524,
+        "StorageRead": 1,
+        "StorageWrite": 1
+      }
+    },
+    {
+      "oracle": "blake2s",
+      "cairo_test_gas_estimate": 63882420,
+      "cairo_steps": 481702,
+      "memory_holes": 12036,
+      "builtins": {
+        "bitwise_builtin": 2373,
+        "range_check_builtin": 84857
+      },
+      "syscalls": {
+        "GetExecutionInfo": 3,
+        "StorageRead": 1,
+        "StorageWrite": 1
+      }
+    },
+    {
+      "oracle": "blake2s",
+      "cairo_test_gas_estimate": 63882420,
+      "cairo_steps": 481702,
+      "memory_holes": 12036,
+      "builtins": {
+        "bitwise_builtin": 2373,
+        "range_check_builtin": 84857
+      },
+      "syscalls": {
+        "GetExecutionInfo": 3,
+        "StorageRead": 1,
+        "StorageWrite": 1
+      }
+    },
+    {
+      "oracle": "sha256",
+      "cairo_test_gas_estimate": 4341498135,
+      "cairo_steps": 3133678,
+      "memory_holes": 207976,
+      "builtins": {
+        "bitwise_builtin": 110214,
+        "range_check_builtin": 507134
+      },
+      "syscalls": {
+        "GetExecutionInfo": 3,
+        "Sha256ProcessBlock": 4524,
+        "StorageRead": 1,
+        "StorageWrite": 1
+      }
+    }
+  ]
+}

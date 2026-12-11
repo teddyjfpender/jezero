@@ -1,5 +1,7 @@
 # Working in Jezero
 
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workspace map, exact checks and adoption scope.
+
 - [SPEC.md](SPEC.md) is the source of truth. A change that departs from it changes the spec in the
   same commit, with the reason.
 - Dependency direction: `crypto` ← `core` ← `transport` ← `sdk` ← `abi` ← `bindings`
@@ -17,3 +19,5 @@
 - Commit messages: `type(scope): summary`, then why, the commands run, and measurements.
 - Opening issues or pull requests on other repositories (fastslhdsa, Perseverance, Kundera,
   starknet-devnet) needs the owner's explicit yes.
+- Keep workspace acceptance tests under `tests/acceptance` and reusable data under `vectors/`.
+  Use `scripts/check-source --staged` to verify indexed source even when the working tree differs.

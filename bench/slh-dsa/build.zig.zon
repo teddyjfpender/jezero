@@ -1,0 +1,8 @@
+.{
+    .name = .jezero_slh_dsa_bench,
+    .version = "0.0.0",
+    .fingerprint = 0x9a566de960a3ba44,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{ .slh_dsa = .{ .path = "../../packages/crypto/slh-dsa" } },
+    .paths = .{ "build.zig", "build.zig.zon", "worker.zig" },
+}

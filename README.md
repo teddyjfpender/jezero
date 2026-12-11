@@ -72,5 +72,6 @@ Authenticate the checkpoint before trusting proven values and nonces. See the
   stock strict write gate, additional signers, upgrade, and the wider
   profile and contract matrix. [Conformance](docs/conformance.md)
 
-See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), and the
-[protocol sources](docs/blakenet-facts.md).
+See the [contributor guide](CONTRIBUTING.md) for workspace organization and checks,
+[crypto benchmarks](bench/README.md) for measurements, and [SPEC.md](SPEC.md)
+for the SDK contract. [Protocol sources](docs/blakenet-facts.md)

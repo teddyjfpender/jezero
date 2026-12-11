@@ -68,20 +68,28 @@ pub fn build(b: *std.Build) void {
         example.root_module.addOptions("example_options", options);
         b.installArtifact(example);
     }
+    const test_vectors = b.createModule(.{ .root_source_file = b.path("vectors/embed.zig") });
+    const test_contracts = b.createModule(.{ .root_source_file = b.path("contracts/fixtures.zig") });
     const suite = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("tests.zig"),
+        .root_source_file = b.path("tests/acceptance/blakenet.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{.{ .name = "jezero", .module = sdk }},
+        .imports = &.{
+            .{ .name = "jezero", .module = sdk },
+            .{ .name = "test-vectors", .module = test_vectors },
+            .{ .name = "test-contracts", .module = test_contracts },
+        },
     }) });
     const test_step = b.step("test", "Run SDK and package tests");
     const compile_step = b.step("test-build", "Compile tests for the selected target");
     const starknet_tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("starknet_tests.zig"),
+        .root_source_file = b.path("tests/acceptance/starknet.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
             .{ .name = "starknet-hash", .module = starknet_hash },
+            .{ .name = "test-vectors", .module = test_vectors },
+            .{ .name = "test-contracts", .module = test_contracts },
             .{ .name = "stark-ecdsa", .module = stark_ecdsa },
             .{ .name = "starknet-identifiers", .module = starknet_identifiers },
             .{ .name = "starknet-transactions", .module = starknet_transactions },
@@ -92,11 +100,12 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(starknet_tests).step);
     compile_step.dependOn(&starknet_tests.step);
     const hash_tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("hash_tests.zig"),
+        .root_source_file = b.path("tests/acceptance/hashes.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
             .{ .name = "blake", .module = blake },
+            .{ .name = "test-vectors", .module = test_vectors },
             .{ .name = "keccak", .module = keccak },
             .{ .name = "sha2", .module = sha2 },
         },
@@ -104,18 +113,24 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(hash_tests).step);
     compile_step.dependOn(&hash_tests.step);
     const falcon_tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("falcon_tests.zig"),
+        .root_source_file = b.path("tests/acceptance/falcon.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{.{ .name = "falcon", .module = falcon }},
+        .imports = &.{
+            .{ .name = "falcon", .module = falcon },
+            .{ .name = "test-vectors", .module = test_vectors },
+        },
     }) });
     test_step.dependOn(&b.addRunArtifact(falcon_tests).step);
     compile_step.dependOn(&falcon_tests.step);
     const p384_tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("p384_tests.zig"),
+        .root_source_file = b.path("tests/acceptance/p384.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{.{ .name = "p384", .module = p384 }},
+        .imports = &.{
+            .{ .name = "p384", .module = p384 },
+            .{ .name = "test-vectors", .module = test_vectors },
+        },
     }) });
     test_step.dependOn(&b.addRunArtifact(p384_tests).step);
     compile_step.dependOn(&p384_tests.step);
@@ -124,20 +139,26 @@ pub fn build(b: *std.Build) void {
             const slh = dependency.module("slh-dsa");
             if (enable_slh_dsa) {
                 const fips_tests = b.addTest(.{ .root_module = b.createModule(.{
-                    .root_source_file = b.path("slh_dsa_tests.zig"),
+                    .root_source_file = b.path("tests/acceptance/slh_dsa.zig"),
                     .target = target,
                     .optimize = optimize,
-                    .imports = &.{.{ .name = "slh-dsa", .module = slh }},
+                    .imports = &.{
+                        .{ .name = "slh-dsa", .module = slh },
+                        .{ .name = "test-vectors", .module = test_vectors },
+                    },
                 }) });
                 test_step.dependOn(&b.addRunArtifact(fips_tests).step);
                 compile_step.dependOn(&fips_tests.step);
             }
             if (enable_slh_blake3) {
                 const blake3_tests = b.addTest(.{ .root_module = b.createModule(.{
-                    .root_source_file = b.path("slh_dsa_blake3_tests.zig"),
+                    .root_source_file = b.path("tests/acceptance/slh_dsa_blake3.zig"),
                     .target = target,
                     .optimize = optimize,
-                    .imports = &.{.{ .name = "slh-dsa", .module = slh }},
+                    .imports = &.{
+                        .{ .name = "slh-dsa", .module = slh },
+                        .{ .name = "test-vectors", .module = test_vectors },
+                    },
                 }) });
                 const fault_tests = b.addTest(.{ .root_module = dependency.module("slh-dsa-blake3-fault-tests") });
                 for ([_]*std.Build.Step.Compile{ blake3_tests, fault_tests }) |tests| {
@@ -150,10 +171,13 @@ pub fn build(b: *std.Build) void {
     if (enable_xmss) {
         const xmss = b.dependency("xmss", .{ .target = target, .optimize = optimize }).module("xmss");
         const xmss_tests = b.addTest(.{ .root_module = b.createModule(.{
-            .root_source_file = b.path("xmss_tests.zig"),
+            .root_source_file = b.path("tests/acceptance/xmss.zig"),
             .target = target,
             .optimize = optimize,
-            .imports = &.{.{ .name = "xmss", .module = xmss }},
+            .imports = &.{
+                .{ .name = "xmss", .module = xmss },
+                .{ .name = "test-vectors", .module = test_vectors },
+            },
         }) });
         test_step.dependOn(&b.addRunArtifact(xmss_tests).step);
         compile_step.dependOn(&xmss_tests.step);
@@ -164,12 +188,12 @@ pub fn build(b: *std.Build) void {
         test_step.dependOn(&b.addRunArtifact(package_tests).step);
     }
     const wrong_profile = b.addObject(.{ .name = "profile-mismatch", .root_module = b.createModule(.{
-        .root_source_file = b.path("tests/profile_mismatch.zig"),
+        .root_source_file = b.path("tests/acceptance/profile_mismatch.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{.{ .name = "jezero", .module = sdk }},
     }) });
-    wrong_profile.expect_errors = .{ .contains = "tests/profile_mismatch.zig:/?/.address)'" };
+    wrong_profile.expect_errors = .{ .contains = "tests/acceptance/profile_mismatch.zig:/?/.address)'" };
     test_step.dependOn(&wrong_profile.step);
     test_step.dependOn(&b.addRunArtifact(suite).step);
     compile_step.dependOn(&suite.step);

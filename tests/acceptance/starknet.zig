@@ -1,3 +1,5 @@
+const vectors = @import("test-vectors");
+const contracts = @import("test-contracts");
 const std = @import("std");
 const hash = @import("starknet-hash");
 const ecdsa = @import("stark-ecdsa");
@@ -11,7 +13,7 @@ const Net = identifiers.Network(profiles.starknet_mainnet);
 const Transactions = transactions.Wire(profiles.starknet_mainnet);
 
 test "Pedersen, Poseidon and Blake2Felt match pinned Rust vectors" {
-    const file = try load(@embedFile("vectors/starknet/rust-oracle.json"));
+    const file = try load(vectors.embed("starknet/rust-oracle.json"));
     defer file.deinit();
     for (try elements(try field(file.value, "pairs"))) |row| {
         const input_json = try elements(try field(row, "inputs"));
@@ -33,7 +35,7 @@ test "Pedersen, Poseidon and Blake2Felt match pinned Rust vectors" {
 }
 
 test "profile-branded address and storage derivations match starknet-rs" {
-    const file = try load(@embedFile("vectors/starknet/rust-oracle.json"));
+    const file = try load(vectors.embed("starknet/rust-oracle.json"));
     defer file.deinit();
     const address = try field(file.value, "address");
     const class = try Net.ClassHash.fromFelt(try word(try field(address, "class")));
@@ -51,12 +53,12 @@ test "profile-branded address and storage derivations match starknet-rs" {
 }
 
 test "fixture Sierra and segmented CASM hash against an independent implementation" {
-    const file = try load(@embedFile("vectors/starknet/rust-oracle.json"));
+    const file = try load(vectors.embed("starknet/rust-oracle.json"));
     defer file.deinit();
     const expected = try field(file.value, "class");
-    var sierra = try identifiers.ParsedSierra.parse(allocator, @embedFile("contracts/artifacts/counter-starknet.json"));
+    var sierra = try identifiers.ParsedSierra.parse(allocator, contracts.embed("artifacts/counter-starknet.json"));
     defer sierra.deinit();
-    var casm = try identifiers.ParsedCasm.parse(allocator, @embedFile("contracts/artifacts/counter-blake2s.casm"));
+    var casm = try identifiers.ParsedCasm.parse(allocator, contracts.embed("artifacts/counter-blake2s.casm"));
     defer casm.deinit();
     try expectWord(expected, "sierra", (try Net.sierraClassHash(sierra.value)).felt().value);
     try expectWord(expected, "poseidon_v1", (try Net.compiledClassHash(casm.value, .poseidon_v1)).felt().value);
@@ -83,7 +85,7 @@ test "fixture Sierra and segmented CASM hash against an independent implementati
 }
 
 test "SNIP-8 V3 broadcast and query digests agree with sequencer vectors" {
-    const file = try load(@embedFile("vectors/starknet/sequencer-v3.json"));
+    const file = try load(vectors.embed("starknet/sequencer-v3.json"));
     defer file.deinit();
     for (try elements(file.value)) |row| {
         const tx = try field(row, "transaction");
@@ -231,7 +233,7 @@ fn expectWord(row: std.json.Value, name: []const u8, actual: u252) !void {
 
 test "Stark ECDSA signing, public verification and recovery match the Rust oracle" {
     try std.testing.expectError(error.InvalidPrivateKey, ecdsa.Key.fromSecret(@splat(0)));
-    const file = try load(@embedFile("vectors/starknet/rust-oracle.json"));
+    const file = try load(vectors.embed("starknet/rust-oracle.json"));
     defer file.deinit();
     for (try elements(try field(file.value, "ecdsa"))) |fixture| {
         const public_key = (try word(try field(fixture, "public"))).value;

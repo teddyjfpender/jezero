@@ -1,3 +1,4 @@
+const vectors = @import("test-vectors");
 const std = @import("std");
 const slh = @import("slh-dsa");
 const blake3 = slh.experimental_blake3;
@@ -13,8 +14,8 @@ const Cursor = struct {
 };
 
 fn fixture(comptime variant: blake3.Variant) []const u8 {
-    const path = comptime "vectors/slh-dsa/blake3/" ++ variant.name() ++ ".kat";
-    return @embedFile(path);
+    const path = comptime "slh-dsa/blake3/" ++ variant.name() ++ ".kat";
+    return vectors.embed(path);
 }
 
 fn check(comptime variant: blake3.Variant) !void {

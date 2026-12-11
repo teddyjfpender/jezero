@@ -1,0 +1,512 @@
+{
+  "jezero_commit": "4974d7e26ba14e1daca960edbe957ae6adb1ba88",
+  "slh_dsa_package_tree_at_commit": "253ae71d763547d8f8460f598e1d98fed0f93bf8",
+  "modified_package_paths": [],
+  "benchmark_source_sha256": {
+    "build.zig": "056aac1f871627fce3973d9a65fb20aaf9adba5c7984edb7edd9650db657a46d",
+    "build.zig.zon": "6eb85f41c8e0017e5cbe902758e1f1a151b2093fc259a67addf189eb0eec5235",
+    "worker.zig": "f49db8e3e2e34719cea1921d086a206b0dcea6a651638b0f21a621c0d680ab40",
+    "run.py": "326f5acbcf30bafb3fb30497989345e4b0cab54c6139e4c35428d597478854b8"
+  },
+  "machine": {
+    "system": "Darwin",
+    "version": "15.3.1",
+    "architecture": "arm64",
+    "cpu": "Apple M4 Max"
+  },
+  "zig": "0.17.1",
+  "build_flags": [
+    "-Doptimize=ReleaseFast",
+    "-Dcpu=native",
+    "-j2"
+  ],
+  "samples_per_variant": 5,
+  "scenarios": [
+    {
+      "variant": "SLH-DSA-SHA2-128s",
+      "vector": "acvp/SLH-DSA-SHA2-128s.kat",
+      "test_id": 160,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 67,
+      "signature_bytes": 7856,
+      "sign_total_ns": [
+        58797666,
+        58360209,
+        58009250,
+        58376708,
+        59517209
+      ],
+      "verify_batch_total_ns": [
+        573375,
+        618833,
+        566083,
+        565458,
+        587833
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "3dbf545664fcf4d471855ab02fc0b3d57720e9472197dc964976016f01b821c9",
+      "sign_median_ns": 58376708,
+      "verify_median_ns_per_call": 35835.9375
+    },
+    {
+      "variant": "SLH-DSA-SHA2-128f",
+      "vector": "acvp/SLH-DSA-SHA2-128f.kat",
+      "test_id": 4,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 249,
+      "signature_bytes": 17088,
+      "sign_total_ns": [
+        3071541,
+        3076791,
+        3060416,
+        3101750,
+        3175167
+      ],
+      "verify_batch_total_ns": [
+        1483292,
+        1500125,
+        1511500,
+        1535417,
+        1524250
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "8540f65a8f35aa9e748357eac299ee90b3b68e40ed5fdf7b0b672194010f90af",
+      "sign_median_ns": 3076791,
+      "verify_median_ns_per_call": 94468.75
+    },
+    {
+      "variant": "SLH-DSA-SHA2-192s",
+      "vector": "acvp/SLH-DSA-SHA2-192s.kat",
+      "test_id": 180,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 193,
+      "signature_bytes": 16224,
+      "sign_total_ns": [
+        134861875,
+        136400167,
+        134643459,
+        125082208,
+        123443333
+      ],
+      "verify_batch_total_ns": [
+        1101166,
+        1114500,
+        1073458,
+        987333,
+        1022875
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "412b5c32aa499887de7593ac21dfaf2cec43e71c78ef5f805b2472017143a886",
+      "sign_median_ns": 134643459,
+      "verify_median_ns_per_call": 67091.125
+    },
+    {
+      "variant": "SLH-DSA-SHA2-192f",
+      "vector": "acvp/SLH-DSA-SHA2-192f.kat",
+      "test_id": 25,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 0,
+      "signature_bytes": 35664,
+      "sign_total_ns": [
+        5609708,
+        5656500,
+        5780458,
+        5664500,
+        5625875
+      ],
+      "verify_batch_total_ns": [
+        2474500,
+        2525458,
+        2513875,
+        2491125,
+        2512666
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "b87441f4c627bcc4c4a932cdb34338a74dc46b6dcf7c035efb714169e25f6896",
+      "sign_median_ns": 5656500,
+      "verify_median_ns_per_call": 157041.625
+    },
+    {
+      "variant": "SLH-DSA-SHA2-256s",
+      "vector": "acvp/SLH-DSA-SHA2-256s.kat",
+      "test_id": 195,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 35,
+      "signature_bytes": 29792,
+      "sign_total_ns": [
+        117429917,
+        117576417,
+        117973834,
+        118244542,
+        117387667
+      ],
+      "verify_batch_total_ns": [
+        1412083,
+        1389667,
+        1369333,
+        1404208,
+        1377250
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "b5ba885d60402814410178d026aefadffd2dc41ab5876c9454b0c55d1dbc2ffe",
+      "sign_median_ns": 117576417,
+      "verify_median_ns_per_call": 86854.1875
+    },
+    {
+      "variant": "SLH-DSA-SHA2-256f",
+      "vector": "acvp/SLH-DSA-SHA2-256f.kat",
+      "test_id": 42,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 0,
+      "signature_bytes": 49856,
+      "sign_total_ns": [
+        11406791,
+        11368875,
+        11453750,
+        11355417,
+        11650875
+      ],
+      "verify_batch_total_ns": [
+        2649500,
+        2702291,
+        2664875,
+        2653917,
+        2645375
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "f3f6c17659d261337e31513412d1f7caa74d4ad0ff7b902f4fca7842d1fb4e16",
+      "sign_median_ns": 11406791,
+      "verify_median_ns_per_call": 165869.8125
+    },
+    {
+      "variant": "SLH-DSA-SHAKE-128s",
+      "vector": "acvp/SLH-DSA-SHAKE-128s.kat",
+      "test_id": 219,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 0,
+      "signature_bytes": 7856,
+      "sign_total_ns": [
+        251272917,
+        251601041,
+        251983292,
+        251433416,
+        252235542
+      ],
+      "verify_batch_total_ns": [
+        2246750,
+        2423167,
+        2431417,
+        2323833,
+        2402500
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "8f1c1ac4aa3f34713085f4d76df1ca6a2829b47da023256877abf14647f73ada",
+      "sign_median_ns": 251601041,
+      "verify_median_ns_per_call": 150156.25
+    },
+    {
+      "variant": "SLH-DSA-SHAKE-128f",
+      "vector": "acvp/SLH-DSA-SHAKE-128f.kat",
+      "test_id": 62,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 228,
+      "signature_bytes": 17088,
+      "sign_total_ns": [
+        13091167,
+        12592250,
+        13005750,
+        12929083,
+        12932416
+      ],
+      "verify_batch_total_ns": [
+        6270500,
+        6250916,
+        6247958,
+        6444542,
+        6242000
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "e5a543e2b453b36122f54f5d8e4705a232f119b70056301d25ded36cde5f32ca",
+      "sign_median_ns": 12932416,
+      "verify_median_ns_per_call": 390682.25
+    },
+    {
+      "variant": "SLH-DSA-SHAKE-192s",
+      "vector": "acvp/SLH-DSA-SHAKE-192s.kat",
+      "test_id": 238,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 0,
+      "signature_bytes": 16224,
+      "sign_total_ns": [
+        436975584,
+        436981417,
+        436231709,
+        436984916,
+        437500250
+      ],
+      "verify_batch_total_ns": [
+        3368333,
+        3357792,
+        3332167,
+        3330333,
+        3312750
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "2af5d2806b106908592677761a0ffa879e5f8fefbe3df12a4268f8ffdc45e741",
+      "sign_median_ns": 436981417,
+      "verify_median_ns_per_call": 208260.4375
+    },
+    {
+      "variant": "SLH-DSA-SHAKE-192f",
+      "vector": "acvp/SLH-DSA-SHAKE-192f.kat",
+      "test_id": 78,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 255,
+      "signature_bytes": 35664,
+      "sign_total_ns": [
+        21307750,
+        21142875,
+        21048916,
+        20929500,
+        20933000
+      ],
+      "verify_batch_total_ns": [
+        9504459,
+        9601042,
+        9546750,
+        9647500,
+        9648833
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "fa28d13e8a8cb25fc90a444829f3b51c32f8a7f8a74894f6b1f13518d102a87a",
+      "sign_median_ns": 21048916,
+      "verify_median_ns_per_call": 600065.125
+    },
+    {
+      "variant": "SLH-DSA-SHAKE-256s",
+      "vector": "acvp/SLH-DSA-SHAKE-256s.kat",
+      "test_id": 252,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 255,
+      "signature_bytes": 29792,
+      "sign_total_ns": [
+        386825375,
+        389481834,
+        385649209,
+        387758125,
+        385872375
+      ],
+      "verify_batch_total_ns": [
+        4935666,
+        4951542,
+        4960583,
+        4945917,
+        5135000
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "f3da37795e362f8c7dc2af15301b78cbafde99610b3c2124619bbcb3a8006338",
+      "sign_median_ns": 386825375,
+      "verify_median_ns_per_call": 309471.375
+    },
+    {
+      "variant": "SLH-DSA-SHAKE-256f",
+      "vector": "acvp/SLH-DSA-SHAKE-256f.kat",
+      "test_id": 97,
+      "mode": "deterministic",
+      "message_bytes": 1,
+      "context_bytes": 6,
+      "signature_bytes": 49856,
+      "sign_total_ns": [
+        42060708,
+        42167250,
+        41782292,
+        42485125,
+        41767875
+      ],
+      "verify_batch_total_ns": [
+        9799292,
+        9633458,
+        9765875,
+        9681958,
+        9745708
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "968cb80dcd3fda38b338ae3c48e4979c3474b5217e0c388543e745bf4a609a4a",
+      "sign_median_ns": 42060708,
+      "verify_median_ns_per_call": 609106.75
+    },
+    {
+      "variant": "SLH-DSA-BLAKE3-128s",
+      "vector": "blake3/SLH-DSA-BLAKE3-128s.kat",
+      "test_id": 0,
+      "mode": "deterministic",
+      "message_bytes": 311,
+      "context_bytes": 24,
+      "signature_bytes": 7856,
+      "sign_total_ns": [
+        367185125,
+        367962291,
+        367442959,
+        367752125,
+        366829709
+      ],
+      "verify_batch_total_ns": [
+        3227125,
+        3245375,
+        3214167,
+        3236000,
+        3145583
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "e28b5fe7fa9cc2f2b28151e0a57b11bf1549a290c3c9434d11904986944a1087",
+      "sign_median_ns": 367442959,
+      "verify_median_ns_per_call": 201695.3125
+    },
+    {
+      "variant": "SLH-DSA-BLAKE3-128f",
+      "vector": "blake3/SLH-DSA-BLAKE3-128f.kat",
+      "test_id": 0,
+      "mode": "hedged, fixed fixture entropy",
+      "message_bytes": 311,
+      "context_bytes": 24,
+      "signature_bytes": 17088,
+      "sign_total_ns": [
+        19460875,
+        19000416,
+        19373834,
+        19289750,
+        19422333
+      ],
+      "verify_batch_total_ns": [
+        9163292,
+        9291792,
+        9276458,
+        9153667,
+        9160833
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "8351fd8094c383fca9c23baddbb459823114cf61afb813720a86f9791ed17a53",
+      "sign_median_ns": 19373834,
+      "verify_median_ns_per_call": 572705.75
+    },
+    {
+      "variant": "SLH-DSA-BLAKE3-192s",
+      "vector": "blake3/SLH-DSA-BLAKE3-192s.kat",
+      "test_id": 0,
+      "mode": "deterministic",
+      "message_bytes": 311,
+      "context_bytes": 24,
+      "signature_bytes": 16224,
+      "sign_total_ns": [
+        1022836708,
+        1024754417,
+        1022587666,
+        1021168833,
+        1021863333
+      ],
+      "verify_batch_total_ns": [
+        7027125,
+        7030625,
+        7029917,
+        7024667,
+        7144208
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "84761977c15afb9b72e7c73590c7c56bc8e790faf3da2146cef7c11d3bc5cb60",
+      "sign_median_ns": 1022587666,
+      "verify_median_ns_per_call": 439369.8125
+    },
+    {
+      "variant": "SLH-DSA-BLAKE3-192f",
+      "vector": "blake3/SLH-DSA-BLAKE3-192f.kat",
+      "test_id": 0,
+      "mode": "hedged, fixed fixture entropy",
+      "message_bytes": 311,
+      "context_bytes": 24,
+      "signature_bytes": 35664,
+      "sign_total_ns": [
+        50203333,
+        51425917,
+        50269042,
+        50507250,
+        50451250
+      ],
+      "verify_batch_total_ns": [
+        21365958,
+        21505125,
+        20691375,
+        20518375,
+        20621541
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "c9759bf6707c904170c755c6ac45ab431a46d5ea5a01b0f89f1f76139f31fd8c",
+      "sign_median_ns": 50451250,
+      "verify_median_ns_per_call": 1293210.9375
+    },
+    {
+      "variant": "SLH-DSA-BLAKE3-256s",
+      "vector": "blake3/SLH-DSA-BLAKE3-256s.kat",
+      "test_id": 0,
+      "mode": "deterministic",
+      "message_bytes": 311,
+      "context_bytes": 24,
+      "signature_bytes": 29792,
+      "sign_total_ns": [
+        900479958,
+        899993875,
+        899845666,
+        898991500,
+        900947500
+      ],
+      "verify_batch_total_ns": [
+        10449625,
+        10517917,
+        10443792,
+        10486083,
+        10447958
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "202ba3561c553fbffd69d0f5469487c1c34a30720cfd58a07080135b70fca477",
+      "sign_median_ns": 899993875,
+      "verify_median_ns_per_call": 653101.5625
+    },
+    {
+      "variant": "SLH-DSA-BLAKE3-256f",
+      "vector": "blake3/SLH-DSA-BLAKE3-256f.kat",
+      "test_id": 0,
+      "mode": "hedged, fixed fixture entropy",
+      "message_bytes": 311,
+      "context_bytes": 24,
+      "signature_bytes": 49856,
+      "sign_total_ns": [
+        99298458,
+        99008791,
+        99119125,
+        99744500,
+        99291583
+      ],
+      "verify_batch_total_ns": [
+        20648959,
+        20764375,
+        20688416,
+        20861834,
+        20643958
+      ],
+      "verify_calls_per_sample": 16,
+      "vector_sha256": "61a5b9112e3e69680269ee4278c44b254518be241eb94421cac64c0e3796da4d",
+      "sign_median_ns": 99291583,
+      "verify_median_ns_per_call": 1293026.0
+    }
+  ]
+}

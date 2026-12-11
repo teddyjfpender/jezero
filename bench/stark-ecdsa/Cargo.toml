@@ -1,0 +1,8 @@
+[package]
+name = "jezero_stark_ecdsa_reference"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+starknet-crypto = "=0.8.1"

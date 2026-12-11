@@ -1,3 +1,4 @@
+const vectors = @import("test-vectors");
 const std = @import("std");
 const p384 = @import("p384");
 const Sha384 = std.crypto.hash.sha2.Sha384;
@@ -19,7 +20,7 @@ fn digest(message: []const u8) p384.Digest {
 }
 
 test "P-384 reproduces both RFC 6979 and eleven NIST deterministic signatures" {
-    var cursor: Cursor = .{ .bytes = @embedFile("vectors/p384/deterministic.kat") };
+    var cursor: Cursor = .{ .bytes = vectors.embed("p384/deterministic.kat") };
     var high_s: usize = 0;
     for (0..13) |_| {
         const id = std.mem.readInt(u16, (try cursor.take(2))[0..2], .big);
@@ -49,7 +50,7 @@ fn verifyBytes(key: []const u8, signature: []const u8, hash: p384.Digest) p384.V
 }
 
 test "P-384 matches all 15 NIST CAVP SHA-384 verification verdicts" {
-    var cursor: Cursor = .{ .bytes = @embedFile("vectors/p384/verify.kat") };
+    var cursor: Cursor = .{ .bytes = vectors.embed("p384/verify.kat") };
     for (0..15) |index| {
         errdefer std.debug.print("P-384 CAVP vector {d}\n", .{index});
         const valid = (try cursor.take(1))[0] == 1;
@@ -67,7 +68,7 @@ test "P-384 matches all 15 NIST CAVP SHA-384 verification verdicts" {
 }
 
 test "P-384 hedging and zero reduced digest match independent OpenSSL verification" {
-    var cursor: Cursor = .{ .bytes = @embedFile("vectors/p384/edge.kat") };
+    var cursor: Cursor = .{ .bytes = vectors.embed("p384/edge.kat") };
     var key = try p384.Key.fromSecret((try cursor.take(48))[0..48].*);
     defer key.deinit();
     const hash = (try cursor.take(48))[0..48].*;

@@ -1,4 +1,4 @@
-"""Pair the OpenZeppelin SHAKE transcript with independent PQClean Falcon-512."""
+"""Falcon-512 SHAKE and native BLAKE2s benchmark inputs and workers."""
 
 import json
 from pathlib import Path
@@ -11,6 +11,7 @@ from reference_checkout import checkout
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE_URL = "https://github.com/PQClean/PQClean.git"
 REFERENCE_COMMIT = "0586a824fc0d49df0b6b6e9179d8d15d06d0974f"
+NATIVE_BEFORE_COMMIT = "a00c5b5dbae99f79dda5990fad92100183d682c5"
 MODULUS = 12289
 MASK = (1 << 128) - 1
 SOURCES = ("codec", "common", "fft", "fpr", "keygen", "pqclean", "rng", "sign", "vrfy")
@@ -72,6 +73,20 @@ def inputs(directory):
     target.write_bytes(message.to_bytes(32, "big") + salt + coefficients + packed)
     return ({"falcon_shake_verify": ("PQClean-C", 128, "falcon_shake_verify", "falcon_shake")},
             {"falcon_shake": target})
+
+
+def native_inputs(directory):
+    data = json.loads((ROOT / "vectors/perseverance/falcon-native.json").read_text())
+    row = next(record for record in data["vectors"] if record["suite"] == "blake2s")
+    digest = bytes.fromhex(row["digest"])
+    signature = bytes.fromhex(row["signature"])
+    if len(data["public_key"]) != 29 or len(digest) != 32 or digest[0] < 128 or len(signature) != 60 * 32:
+        raise ValueError("Invalid full-width native Falcon fixture")
+    key = b"".join(int(word, 16).to_bytes(32, "big") for word in data["public_key"])
+    target = directory / "falcon-native.bin"
+    target.write_bytes(digest + key + signature)
+    return ({"falcon_blake2s_verify": ("Jezero-before", 128, "falcon_blake2s_verify", "falcon_native")},
+            {"falcon_native": target})
 
 
 def build_jezero(zig, zig_flags, source, binary):

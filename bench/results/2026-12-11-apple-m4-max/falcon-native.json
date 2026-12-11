@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-11T08:16:17.471269+00:00",
+  "git_commit": "4974d7e26ba14e1daca960edbe957ae6adb1ba88",
+  "library_worktree_status": [],
+  "machine": {
+    "model": "Apple M4 Max",
+    "platform": "macOS-15.3.1-arm64-arm-64bit-Mach-O",
+    "logical_cores": 14,
+    "pinned_cpu": null,
+    "physical_cores": 14,
+    "performance_cores": 10,
+    "efficiency_cores": 4
+  },
+  "toolchain": {
+    "zig": {
+      "version": "0.17.1",
+      "flags": [
+        "-OReleaseFast",
+        "-mcpu=native"
+      ]
+    }
+  },
+  "workload": {
+    "rounds": 6,
+    "samples_per_round": 5,
+    "warmup_calls_per_worker": 128,
+    "sha256": {
+      "falcon_native": "8907063d225772191e0ca6d6e6e79eec6173bba9496e1fdaa3df1922c12da59e"
+    }
+  },
+  "jezero_before_commit": "a00c5b5dbae99f79dda5990fad92100183d682c5",
+  "candidate_source_sha256": "bf7f6f8766be259918bff02643d6969a03eb0d6abcc8010e31583c21e7fdffd3",
+  "load_average_before": [
+    2.5693359375,
+    2.9912109375,
+    3.1376953125
+  ],
+  "results": {
+    "falcon_blake2s_verify": {
+      "calls_per_sample": 128,
+      "reference": "Jezero-before",
+      "rounds": [
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              5282958,
+              5306000,
+              5210333,
+              5322625,
+              5225708
+            ],
+            "Jezero-before": [
+              194325542,
+              178935917,
+              179496792,
+              178896417,
+              179369208
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              179338125,
+              179096458,
+              179146958,
+              179401208,
+              179221792
+            ],
+            "Jezero": [
+              5012458,
+              5099625,
+              5106875,
+              5115666,
+              5118500
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              4922875,
+              5068208,
+              5062916,
+              5080709,
+              5082500
+            ],
+            "Jezero-before": [
+              179527083,
+              179203958,
+              179695375,
+              179445542,
+              180021000
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              179706375,
+              179886333,
+              179842917,
+              180261125,
+              179772583
+            ],
+            "Jezero": [
+              5059750,
+              5148625,
+              5173792,
+              5255750,
+              5159708
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero",
+            "Jezero-before"
+          ],
+          "elapsed_ns": {
+            "Jezero": [
+              5170750,
+              5223875,
+              5165458,
+              5245667,
+              5186375
+            ],
+            "Jezero-before": [
+              179568459,
+              179832583,
+              180157750,
+              179384584,
+              184534042
+            ]
+          }
+        },
+        {
+          "order": [
+            "Jezero-before",
+            "Jezero"
+          ],
+          "elapsed_ns": {
+            "Jezero-before": [
+              179368208,
+              179024292,
+              179297917,
+              179243916,
+              179128333
+            ],
+            "Jezero": [
+              5134916,
+              5109375,
+              5104833,
+              5101833,
+              5126334
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000080",
+      "summary_ns_per_call": {
+        "Jezero": {
+          "median": 40113.605,
+          "minimum": 38459.961
+        },
+        "Jezero-before": {
+          "median": 1401938.637,
+          "minimum": 1397628.258
+        }
+      }
+    }
+  },
+  "load_average_after": [
+    2.443359375,
+    2.9580078125,
+    3.125
+  ]
+}

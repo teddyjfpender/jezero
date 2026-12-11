@@ -4,8 +4,8 @@ cd "$(dirname "$0")"
 : "${SCARB:=scarb}"
 
 case "${1:-}" in
-    ""|--refresh) ;;
-    *) printf 'usage: contracts/check [--refresh]\n' >&2; exit 2 ;;
+    ""|--refresh|--format-only) ;;
+    *) printf 'usage: contracts/check [--refresh | --format-only]\n' >&2; exit 2 ;;
 esac
 expected=$(awk '$1 == "scarb" { print $2 }' .tool-versions)
 version=$("$SCARB" --version | awk 'NR == 1 { print $2 }')
@@ -14,6 +14,9 @@ if [ "$version" != "$expected" ]; then
     exit 1
 fi
 "$SCARB" --offline fmt --check
+if [ "${1:-}" = --format-only ]; then
+    exit 0
+fi
 for layout in starknet blake2s blake3; do
     "$SCARB" --offline test --package sdk_counter --features "$layout"
     "$SCARB" --offline build --package sdk_counter --features "$layout"

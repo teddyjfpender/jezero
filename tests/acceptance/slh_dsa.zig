@@ -1,3 +1,4 @@
+const vectors = @import("test-vectors");
 const std = @import("std");
 const slh = @import("slh-dsa");
 
@@ -12,8 +13,8 @@ const Cursor = struct {
 
 fn checkAcvp(comptime variant: slh.Variant) !void {
     const Scheme = slh.Fips205(variant);
-    const fixture_path = comptime "vectors/slh-dsa/acvp/" ++ variant.name() ++ ".kat";
-    var cursor: Cursor = .{ .bytes = @embedFile(fixture_path) };
+    const fixture_path = comptime "slh-dsa/acvp/" ++ variant.name() ++ ".kat";
+    var cursor: Cursor = .{ .bytes = vectors.embed(fixture_path) };
     const key_case = std.mem.readInt(u16, cursor.take(2)[0..2], .big);
     const signature_cases = cursor.take(1)[0];
     const secret = cursor.take(Scheme.secret_key_bytes);
@@ -74,10 +75,10 @@ test "NIST ACVP key generation and pure and prehash signing across all 12 FIPS 2
 
 test "Perseverance pure SHA2-128s raw account fixture and invalid inputs" {
     const Scheme = slh.Fips205(.sha2_128s);
-    const base = "vectors/slh-dsa/perseverance/";
-    const public = try Scheme.publicKeyFromBytes(@embedFile(base ++ "public.bin"));
-    const signature = @embedFile(base ++ "signature.bin");
-    const digest = @embedFile(base ++ "message.bin");
+    const base = "slh-dsa/perseverance/";
+    const public = try Scheme.publicKeyFromBytes(vectors.embed(base ++ "public.bin"));
+    const signature = vectors.embed(base ++ "signature.bin");
+    const digest = vectors.embed(base ++ "message.bin");
     try std.testing.expect(try Scheme.verify(&public, digest, "", signature));
     try std.testing.expect(!try Scheme.verify(&public, digest, "wrong context", signature));
     try std.testing.expect(!try Scheme.verifyPrehash(&public, digest, "", .sha2_256, signature));
@@ -101,7 +102,7 @@ const KeyGenRandom = struct {
 
 test "key generation draws source bytes and import checks the secret key root" {
     const Scheme = slh.Fips205(.sha2_128f);
-    const fixture = @embedFile("vectors/slh-dsa/acvp/SLH-DSA-SHA2-128f.kat");
+    const fixture = vectors.embed("slh-dsa/acvp/SLH-DSA-SHA2-128f.kat");
     const secret = fixture[3..][0..Scheme.secret_key_bytes];
     const public = fixture[3 + Scheme.secret_key_bytes ..][0..Scheme.public_key_bytes];
     var source: KeyGenRandom = .{ .bytes = secret[0 .. 3 * Scheme.seed_bytes] };

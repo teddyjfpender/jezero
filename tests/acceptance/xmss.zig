@@ -1,9 +1,10 @@
+const vectors = @import("test-vectors");
 const std = @import("std");
 const xmss = @import("xmss");
 const expect = std.testing.expect;
 const equal = std.testing.expectEqual;
 
-const fixture = @embedFile("vectors/xmss/sha2-10-256.kat");
+const fixture = vectors.embed("xmss/sha2-10-256.kat");
 const cases_offset = 3 * xmss.seed_bytes + xmss.public_key_bytes;
 
 const MemoryStore = struct {

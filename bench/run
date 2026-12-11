@@ -82,6 +82,36 @@ def workloads(directory):
     return result
 
 
+def p256_workers(scratch, zig, cc):
+    zig_path = scratch / "zig-p256"
+    c_path = scratch / "openssl-p256"
+    subprocess.run(
+        [zig, "build-exe", *ZIG_FLAGS, "--dep", "p256", "-Mroot=bench/p256.zig",
+         *ZIG_FLAGS, "-Mp256=packages/crypto/p256/root.zig", f"-femit-bin={zig_path}"],
+        cwd=ROOT, check=True,
+    )
+    openssl = shlex.split(output(["pkg-config", "--cflags", "--libs", "libcrypto"]))
+    subprocess.run(
+        [cc, *CC_FLAGS, "-DJEZERO_BENCH_P256", "bench/openssl.c", *openssl, "-o", c_path],
+        cwd=ROOT, check=True,
+    )
+    return {"Jezero": zig_path, "OpenSSL": c_path}
+
+
+def p256_workload(scratch):
+    # Use the upstream Perseverance wallet's public test secret and signed Invoke.
+    secret = 0x271828182845904523536028747135266249775724709369995
+    fixture = ROOT / "vectors/perseverance/blake2s-p256-invoke.hex"
+    signed = bytes.fromhex(fixture.read_text())
+    auth_prefix = (70).to_bytes(8, "big") + b"PVS1\x00\x01"
+    if not signed.startswith(b"PVID\x00\x01") or signed[-78:-64] != auth_prefix:
+        raise ValueError("Unexpected Perseverance P-256 Invoke fixture")
+    digest = hashlib.blake2s(signed[:-78]).digest()
+    path = scratch / "p256.bin"
+    path.write_bytes(secret.to_bytes(32, "big") + digest + signed[-64:])
+    return {"p256": path}
+
+
 def read_samples(binary, scenario, file, iterations, samples, cpu):
     pin = ["taskset", "-c", str(cpu)] if cpu is not None else []
     lines = output([*pin, binary, scenario, file, str(iterations), str(samples)], timeout=90)
@@ -155,6 +185,8 @@ def regressions(old, current):
     for key in ("schema_version", "machine", "toolchain", "workload"):
         if old[key] != current[key]:
             raise ValueError(f"Baseline {key} differs from this run")
+    if old.get("jezero_before_commit") != current.get("jezero_before_commit"):
+        raise ValueError("Baseline Jezero reference revision differs from this run")
     if old["results"].keys() != current["results"].keys():
         raise ValueError("Baseline scenarios differ from this run")
     failures = []
@@ -177,21 +209,23 @@ def main():
     parser.add_argument("--cpu", type=int, help="pin workers with Linux taskset")
     parser.add_argument("--output", type=Path, help="write result JSON here")
     parser.add_argument("--baseline", type=Path, help="fail on a relative median regression above 3 percent")
-    parser.add_argument("--suite", choices=("crypto", "hash", "xmss", "falcon"), default="crypto")
+    parser.add_argument("--suite", choices=("crypto", "hash", "xmss", "falcon", "falcon-native", "p256"), default="crypto")
     parser.add_argument("--falcon-before", metavar="REVISION", help="also time an earlier Jezero Falcon verifier")
     args = parser.parse_args()
     if args.rounds < 2 or args.rounds % 2 or args.samples < 3 or args.samples % 2 == 0:
         parser.error("rounds must be even and at least 2, samples must be odd and at least 3")
     if args.cpu is not None and (platform.system() != "Linux" or args.cpu < 0):
         parser.error("--cpu requires Linux and a nonnegative CPU index")
-    if args.falcon_before is not None and args.suite != "falcon":
-        parser.error("--falcon-before requires --suite falcon")
+    if args.falcon_before is not None and args.suite not in ("falcon", "falcon-native"):
+        parser.error("--falcon-before requires --suite falcon or falcon-native")
     zig, cc, cargo = [os.getenv(key, key.lower()) for key in ("ZIG", "CC", "CARGO")]
     libraries = {
         "crypto": ("p384", "starknet-hash"),
         "hash": ("blake", "sha2", "keccak"),
         "xmss": ("xmss",),
         "falcon": ("falcon",),
+        "falcon-native": ("falcon",),
+        "p256": ("p256",),
     }[args.suite]
     info = {
         "schema_version": 1,
@@ -203,9 +237,11 @@ def main():
         "machine": machine(args.cpu),
         "toolchain": {
             "zig": {"version": output([zig, "version"]), "flags": ZIG_FLAGS},
-            "rust": {"version": output(["rustc", "--version"]), "flags": RUST_FLAGS},
-            "c": {"version": output([cc, "--version"]).splitlines()[0], "flags": CC_FLAGS},
-            "openssl": output(["pkg-config", "--modversion", "libcrypto"]),
+            **({"rust": {"version": output(["rustc", "--version"]), "flags": RUST_FLAGS}}
+               if args.suite not in ("p256", "falcon-native") else {}),
+            **({"c": {"version": output([cc, "--version"]).splitlines()[0], "flags": CC_FLAGS},
+                "openssl": output(["pkg-config", "--modversion", "libcrypto"])}
+               if args.suite != "falcon-native" else {}),
         },
         "workload": {"rounds": args.rounds, "samples_per_round": args.samples, "warmup_calls_per_worker": 128},
     }
@@ -232,6 +268,23 @@ def main():
                 info["candidate_source_sha256"] = hashlib.sha256(Path("packages/crypto/falcon/root.zig").read_bytes()).hexdigest()
                 _, calls, command, workload = scenarios["falcon_shake_verify"]
                 scenarios["falcon_shake_verify_before"] = ("Jezero-before", calls, command, workload)
+        elif args.suite == "falcon-native":
+            import falcon_suite
+            candidate = scratch / "jezero-falcon"
+            source = ROOT / "packages/crypto/falcon/root.zig"
+            falcon_suite.build_jezero(zig, ZIG_FLAGS, source, candidate)
+            previous, info["jezero_before_commit"] = falcon_suite.build_before(
+                scratch, zig, ZIG_FLAGS, args.falcon_before or falcon_suite.NATIVE_BEFORE_COMMIT)
+            info["candidate_source_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
+            paths = {"Jezero": candidate, "Jezero-before": previous}
+            scenarios, cases = falcon_suite.native_inputs(scratch)
+        elif args.suite == "p256":
+            paths = p256_workers(scratch, zig, cc)
+            cases = p256_workload(scratch)
+            scenarios = {
+                "p256_sign_checked": ("OpenSSL", 512, "p256_sign_checked", "p256"),
+                "p256_verify": ("OpenSSL", 1024, "p256_verify", "p256"),
+            }
         else:
             paths = compile_workers(scratch, zig, cc, cargo)
             cases = workloads(scratch)
