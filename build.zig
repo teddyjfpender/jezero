@@ -179,8 +179,11 @@ pub fn build(b: *std.Build) void {
                 .{ .name = "test-vectors", .module = test_vectors },
             },
         }) });
-        test_step.dependOn(&b.addRunArtifact(xmss_tests).step);
-        compile_step.dependOn(&xmss_tests.step);
+        const xmss_package_tests = b.addTest(.{ .root_module = xmss });
+        for ([_]*std.Build.Step.Compile{ xmss_tests, xmss_package_tests }) |tests| {
+            test_step.dependOn(&b.addRunArtifact(tests).step);
+            compile_step.dependOn(&tests.step);
+        }
     }
     for ([_]*std.Build.Module{ blake, keccak, sha2, falcon, p256, primitives, profiles, identifiers, admission, calldata_abi, state_proof, transactions, accounts, jsonrpc, wallet_rpc, stark_ecdsa, starknet_hash, starknet_identifiers, starknet_transactions, starknet_rpc, sdk }) |module| {
         const package_tests = b.addTest(.{ .root_module = module });

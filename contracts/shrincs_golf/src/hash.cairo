@@ -15,6 +15,13 @@ pub use oracle::{ChainState, chain_frame, chain_state, chain_value, extend_one, 
 #[cfg(not(feature: "blake2s"))]
 use sha256 as oracle;
 
+// Chain bounds are checked by the decoder. FTS and WOTS use counters bounded
+// by their public chain lengths, so the BLAKE2s counter fits in the field.
+#[cfg(feature: "blake2s")]
+pub(crate) type ChainStep = felt252;
+#[cfg(not(feature: "blake2s"))]
+pub(crate) type ChainStep = u32;
+
 pub const WORD_BASE: u128 = 0x10000000000000000;
 
 const CHAIN_LOW: u128 = 0x2000000000000000000000000000000;
@@ -93,8 +100,7 @@ pub fn chain_node(answer: u256) -> u256 {
     reduce_node(answer, CHAIN_LOW, 135)
 }
 
-#[cfg(not(feature: "blake2s"))]
-fn step1_node(answer: u256) -> u256 {
+pub(crate) fn step1_node(answer: u256) -> u256 {
     reduce_node(answer, CHAIN_LOW, 143)
 }
 

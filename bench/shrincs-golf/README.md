@@ -75,6 +75,37 @@ These counts describe the Cairo test harness, including account construction.
 Use the stock Devnet runner below for transaction receipts and validation L2
 gas. [Measurement receipt](results/apple-m4-max-macos-arm64.json).
 
+### Before and after chain traversal
+
+Select a clean baseline worktree to interleave each oracle on the same frozen
+signature and compiler. The runner checks both fixture digests and repeats
+the reference Invoke in baseline, candidate, candidate, baseline order.
+
+```sh
+git worktree add --detach /tmp/jezero-shrincs-before 569102a
+python3 -B bench/shrincs-golf/measure.py --before /tmp/jezero-shrincs-before \
+    --output /tmp/shrincs-before-after.json
+```
+
+The first round retains packed nodes between ordinary and absorbing chains
+and handles the exceptional guard step before entering the loop. The second
+uses field counters for the fixed BLAKE2s chain lengths. The BLAKE2s test went
+from 63,882,420 to 62,192,630 estimated gas in the first round and 61,741,650
+in the paired final run.
+
+| Oracle | Estimated Cairo test gas before → after | Cairo steps before → after | Memory holes before → after |
+| --- | ---: | ---: | ---: |
+| SHA-256 | 4,341,498,135 → 4,340,619,415 | 3,133,678 → 3,125,331 | 207,976 → 207,921 |
+| BLAKE2s-256 | 63,882,420 → 61,741,650 | 481,702 → 462,027 | 12,036 → 16,439 |
+
+The before and after samples ran with Scarb 2.19.0 on the Apple M4 Max.
+BLAKE2s used 3.35% less estimated gas and 4.08% fewer steps with more memory
+holes. The optimized class also passed signed DeployAccount and Invoke on
+stock Devnet 0.12.0, with 132,840,000 and 132,600,000 validation L2 gas
+respectively. Those transactions sign fresh hashes for the optimized class.
+[Paired Cairo receipt](results/apple-m4-max-macos-arm64-paired-optimization.json)
+and [stock Devnet receipt](results/apple-m4-max-devnet-0.12.0-optimized.json).
+
 ## Stock Starknet Devnet smoke
 
 Use the exported images and Python environment above, the workspace's pinned

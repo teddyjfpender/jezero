@@ -20,6 +20,14 @@ the Cairo resource measurements from [stock Devnet](shrincs-golf/README.md#stock
 validation gas. The [external Cairo adapter](signature-benchmarks/README.md)
 replays pinned account benchmarks from its own source archive.
 
+
+The next optimization pass compared the same frozen inputs on the Apple M4
+Max. The [Falcon package receipt](../packages/crypto/falcon/bench/README.md#grouped-packed-coefficient-decoding)
+covers grouped coefficient decoding. The [XMSS receipt](../packages/crypto/xmss/bench/README.md)
+covers public-seed prefix reuse. The [SLH-DSA receipt](slh-dsa/README.md#blake3-fixed-input-optimization)
+covers fixed BLAKE3 inputs and the [SHRINCS receipt](shrincs-golf/README.md#before-and-after-chain-traversal)
+covers paired Cairo resource measurements.
+
 From the repository root, with pinned Zig, Rust, a C compiler, Python 3,
 and OpenSSL headers and libraries discoverable through `pkg-config`:
 

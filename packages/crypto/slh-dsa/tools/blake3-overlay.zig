@@ -60,9 +60,10 @@ fn patchKernels(a: Allocator, source: []const u8) ![]const u8 {
 
 fn patchHash(a: Allocator, source: []const u8) ![]const u8 {
     var changed = try replace(a, source, "const Shake256 = keccak.Shake256;", "const Shake256 = keccak.Shake256;\nconst Blake3 = std.crypto.hash.Blake3;");
-    inline for (.{ "input", " left, right ", "sk_seed" }) |inputs| {
+    inline for (.{ .{ "input", "1" }, .{ " left, right ", "2" }, .{ "sk_seed", "1" } }) |call| {
+        const inputs = call[0];
         const original = ".shake => self.shake(address, &.{" ++ inputs ++ "}, out),";
-        const extra = "\n                .blake3 => self.blake3Tweak(address, &.{" ++ inputs ++ "}, out),";
+        const extra = "\n                .blake3 => self.blake3FixedTweak(" ++ call[1] ++ ", address, .{" ++ inputs ++ "}, out),";
         changed = try replace(a, changed, original, original ++ extra);
     }
     const shake_stream = ".shake => {\n                    var hasher = Shake256.init();\n                    ";
@@ -80,6 +81,16 @@ fn patchHash(a: Allocator, source: []const u8) ![]const u8 {
 }
 
 const blake3_helpers =
+    \\        fn blake3FixedTweak(self: *const Self, comptime input_count: usize, address: *const Address, inputs: [input_count]*const [n]u8, out: *[n]u8) void {
+    \\            const prefix_length = n + address_mod.bytes_full;
+    \\            var bytes: [prefix_length + input_count * n]u8 = undefined;
+    \\            bytes[0..n].* = self.pk_seed;
+    \\            address.toBytes(bytes[n..prefix_length]);
+    \\            inline for (0..input_count) |i| bytes[prefix_length + i * n ..][0..n].* = inputs[i].*;
+    \\            Blake3.hash(&bytes, out, .{});
+    \\            std.crypto.secureZero(u8, bytes[prefix_length..]);
+    \\        }
+    \\
     \\        fn blake3Tweak(self: *const Self, address: *const Address, inputs: []const []const u8, out: *[n]u8) void {
     \\            var encoded: [address_mod.bytes_full]u8 = undefined;
     \\            address.toBytes(&encoded);

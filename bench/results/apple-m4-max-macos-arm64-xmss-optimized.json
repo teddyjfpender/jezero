@@ -1,0 +1,481 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "569102a8646f4862338e16f1bf5bbc22ec7f4523",
+  "candidate_workspace_commit": "569102a8646f4862338e16f1bf5bbc22ec7f4523",
+  "source_sha256": {
+    "before": {
+      "root.zig": "defde8869da803f26d673bfcc1e914a031459acba452c49927d1e11a2b8a5d14",
+      "hash.zig": "055265b926c3283655a87f36927f3d6f15571466092bc0466dd202915e23209f",
+      "wots.zig": "2cf0e0e172498b215749d5aeabfe864f895978e61cc421b817d62d2f02ca285d"
+    },
+    "intermediate": {
+      "root.zig": "347cadbc7a50cf40fa2a35adc6b51d6c7b997fcf4450928daedd122839003fa9",
+      "hash.zig": "dead2bf159faee825fecd0facba3d3d662ab0cf849695d3946cd3a079374bbb6",
+      "wots.zig": "9696b333672bd1f75ef401c3d6ebfc6790d3fc56c3e2130a2dc68ed9ffdbb85c"
+    },
+    "after": {
+      "root.zig": "347cadbc7a50cf40fa2a35adc6b51d6c7b997fcf4450928daedd122839003fa9",
+      "hash.zig": "4ee2e54b0a71de4b0c660fe26db6476e0825991403bbd1876153698ffbc33435",
+      "wots.zig": "bb58067143405ca4e9a46f84c331a005e95e285dcc9f16086277603c79dd1e76"
+    }
+  },
+  "machine": {
+    "model": "Apple M4 Max",
+    "platform": "macOS-15.3.1-arm64-arm-64bit",
+    "logical_cores": 14,
+    "pinned_cpu": null,
+    "physical_cores": 14,
+    "performance_cores": 10,
+    "efficiency_cores": 4
+  },
+  "toolchain": {
+    "zig": {
+      "version": "0.17.1",
+      "flags": [
+        "-OReleaseFast",
+        "-mcpu=native"
+      ]
+    },
+    "c": {
+      "version": "Apple clang version 17.0.0 (clang-1700.0.13.5)"
+    },
+    "openssl": "4.0.3",
+    "xmss-reference": {
+      "commit": "171ccbd26f098542a67eb5d2b128281c80bd71a6",
+      "flags": [
+        "-O3",
+        "-march=native"
+      ],
+      "core": "basic"
+    }
+  },
+  "workload": {
+    "rounds": 6,
+    "samples_per_round": 3,
+    "sha256": {
+      "sha2-10-256": "4eae9d8d7cca785ce440bf8025530104f9a7b2c6036deb76e7e9f411f8093e73"
+    }
+  },
+  "results": {
+    "xmss_keygen": {
+      "calls_per_sample": 1,
+      "rounds": [
+        {
+          "order": [
+            "before",
+            "intermediate",
+            "after",
+            "RFC8391-C"
+          ],
+          "elapsed_ns": {
+            "before": [
+              130582791,
+              134130125,
+              136158542
+            ],
+            "intermediate": [
+              100356792,
+              100436416,
+              99260416
+            ],
+            "after": [
+              98868000,
+              97884875,
+              97938708
+            ],
+            "RFC8391-C": [
+              523199000,
+              521083000,
+              519267000
+            ]
+          }
+        },
+        {
+          "order": [
+            "RFC8391-C",
+            "after",
+            "intermediate",
+            "before"
+          ],
+          "elapsed_ns": {
+            "RFC8391-C": [
+              538350000,
+              542772000,
+              539351000
+            ],
+            "after": [
+              99923208,
+              98461334,
+              98593583
+            ],
+            "intermediate": [
+              99474041,
+              100629166,
+              100239625
+            ],
+            "before": [
+              131074000,
+              132532084,
+              133216458
+            ]
+          }
+        },
+        {
+          "order": [
+            "before",
+            "intermediate",
+            "after",
+            "RFC8391-C"
+          ],
+          "elapsed_ns": {
+            "before": [
+              132790916,
+              131689333,
+              133183125
+            ],
+            "intermediate": [
+              99945834,
+              99876792,
+              100050250
+            ],
+            "after": [
+              99400541,
+              99166792,
+              99677208
+            ],
+            "RFC8391-C": [
+              541633000,
+              542943000,
+              544941000
+            ]
+          }
+        },
+        {
+          "order": [
+            "RFC8391-C",
+            "after",
+            "intermediate",
+            "before"
+          ],
+          "elapsed_ns": {
+            "RFC8391-C": [
+              544285000,
+              546465000,
+              544623000
+            ],
+            "after": [
+              99268417,
+              99652250,
+              98835875
+            ],
+            "intermediate": [
+              100709500,
+              99421917,
+              100027416
+            ],
+            "before": [
+              134169750,
+              132055792,
+              132659917
+            ]
+          }
+        },
+        {
+          "order": [
+            "before",
+            "intermediate",
+            "after",
+            "RFC8391-C"
+          ],
+          "elapsed_ns": {
+            "before": [
+              132429583,
+              132143458,
+              133021500
+            ],
+            "intermediate": [
+              100226166,
+              102666333,
+              100279083
+            ],
+            "after": [
+              100980875,
+              100347167,
+              98746750
+            ],
+            "RFC8391-C": [
+              548001000,
+              564308000,
+              550760000
+            ]
+          }
+        },
+        {
+          "order": [
+            "RFC8391-C",
+            "after",
+            "intermediate",
+            "before"
+          ],
+          "elapsed_ns": {
+            "RFC8391-C": [
+              539699000,
+              552530000,
+              541110000
+            ],
+            "after": [
+              100113958,
+              100608042,
+              101247292
+            ],
+            "intermediate": [
+              101342333,
+              100598667,
+              100993875
+            ],
+            "before": [
+              134007041,
+              133406791,
+              134013500
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "9d898033e37af48e",
+      "summary_ns_per_call": {
+        "before": {
+          "median": 132725416.5,
+          "minimum": 130582791.0
+        },
+        "intermediate": {
+          "median": 100259354.0,
+          "minimum": 99260416.0
+        },
+        "after": {
+          "median": 99334479.0,
+          "minimum": 97884875.0
+        },
+        "RFC8391-C": {
+          "median": 542026500.0,
+          "minimum": 519267000.0
+        }
+      },
+      "paired_to_baseline": {
+        "intermediate": 0.75383,
+        "after": 0.748421,
+        "RFC8391-C": 4.079147
+      },
+      "paired_after_to_intermediate": 0.993478
+    },
+    "xmss_verify": {
+      "calls_per_sample": 512,
+      "rounds": [
+        {
+          "order": [
+            "before",
+            "intermediate",
+            "after",
+            "RFC8391-C"
+          ],
+          "elapsed_ns": {
+            "before": [
+              37162375,
+              37208666,
+              36325458
+            ],
+            "intermediate": [
+              25801334,
+              26583833,
+              26752375
+            ],
+            "after": [
+              26039791,
+              26379875,
+              26778333
+            ],
+            "RFC8391-C": [
+              149396000,
+              149338000,
+              150217000
+            ]
+          }
+        },
+        {
+          "order": [
+            "RFC8391-C",
+            "after",
+            "intermediate",
+            "before"
+          ],
+          "elapsed_ns": {
+            "RFC8391-C": [
+              149370000,
+              148933000,
+              147632000
+            ],
+            "after": [
+              26200084,
+              26356125,
+              26922084
+            ],
+            "intermediate": [
+              26504250,
+              26961000,
+              27065417
+            ],
+            "before": [
+              36833542,
+              37342709,
+              37234208
+            ]
+          }
+        },
+        {
+          "order": [
+            "before",
+            "intermediate",
+            "after",
+            "RFC8391-C"
+          ],
+          "elapsed_ns": {
+            "before": [
+              36844750,
+              37475167,
+              37444333
+            ],
+            "intermediate": [
+              27050042,
+              26105875,
+              25880250
+            ],
+            "after": [
+              26999125,
+              26704792,
+              27068375
+            ],
+            "RFC8391-C": [
+              153465000,
+              150478000,
+              152027000
+            ]
+          }
+        },
+        {
+          "order": [
+            "RFC8391-C",
+            "after",
+            "intermediate",
+            "before"
+          ],
+          "elapsed_ns": {
+            "RFC8391-C": [
+              148530000,
+              148089000,
+              149936000
+            ],
+            "after": [
+              26863667,
+              26347375,
+              27516292
+            ],
+            "intermediate": [
+              27057084,
+              27409917,
+              27329750
+            ],
+            "before": [
+              36908875,
+              37310417,
+              37342416
+            ]
+          }
+        },
+        {
+          "order": [
+            "before",
+            "intermediate",
+            "after",
+            "RFC8391-C"
+          ],
+          "elapsed_ns": {
+            "before": [
+              37012500,
+              37398875,
+              37234959
+            ],
+            "intermediate": [
+              26602542,
+              26970875,
+              27039834
+            ],
+            "after": [
+              26260959,
+              26885750,
+              27647083
+            ],
+            "RFC8391-C": [
+              147740000,
+              153303000,
+              156040000
+            ]
+          }
+        },
+        {
+          "order": [
+            "RFC8391-C",
+            "after",
+            "intermediate",
+            "before"
+          ],
+          "elapsed_ns": {
+            "RFC8391-C": [
+              152050000,
+              156370000,
+              152603000
+            ],
+            "after": [
+              27212208,
+              27191375,
+              28331792
+            ],
+            "intermediate": [
+              28238333,
+              28484292,
+              29620542
+            ],
+            "before": [
+              39385125,
+              42336542,
+              48570958
+            ]
+          }
+        }
+      ],
+      "workload_fingerprint": "0000000000000200",
+      "summary_ns_per_call": {
+        "before": {
+          "median": 72798.219,
+          "minimum": 70948.16
+        },
+        "intermediate": {
+          "median": 52667.847,
+          "minimum": 50393.23
+        },
+        "after": {
+          "median": 52489.665,
+          "minimum": 50858.967
+        },
+        "RFC8391-C": {
+          "median": 294358.398,
+          "minimum": 288343.75
+        }
+      },
+      "paired_to_baseline": {
+        "intermediate": 0.719717,
+        "after": 0.714929,
+        "RFC8391-C": 4.009992
+      },
+      "paired_after_to_intermediate": 0.987637
+    }
+  }
+}

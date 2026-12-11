@@ -1,0 +1,1329 @@
+{
+  "checkout": "569102a",
+  "machine": "Apple M4 Max",
+  "architecture": "arm64",
+  "macos": "15.3.1",
+  "zig": "0.17.1",
+  "build": [
+    "ReleaseFast",
+    "-Dcpu=native"
+  ],
+  "rounds": [
+    {
+      "config": "baseline",
+      "scenarios": [
+        {
+          "variant": "SLH-DSA-SHA2-128s",
+          "vector": "acvp/SLH-DSA-SHA2-128s.kat",
+          "test_id": 160,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 67,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            58276292,
+            58274917
+          ],
+          "verify_batch_total_ns": [
+            569250,
+            602625
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-128f",
+          "vector": "acvp/SLH-DSA-SHA2-128f.kat",
+          "test_id": 4,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 249,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            3092542,
+            3057791
+          ],
+          "verify_batch_total_ns": [
+            1488791,
+            1491708
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192s",
+          "vector": "acvp/SLH-DSA-SHA2-192s.kat",
+          "test_id": 180,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 193,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            122644583,
+            122801542
+          ],
+          "verify_batch_total_ns": [
+            1041708,
+            985000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192f",
+          "vector": "acvp/SLH-DSA-SHA2-192f.kat",
+          "test_id": 25,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            5760041,
+            5621917
+          ],
+          "verify_batch_total_ns": [
+            2580875,
+            2499084
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256s",
+          "vector": "acvp/SLH-DSA-SHA2-256s.kat",
+          "test_id": 195,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 35,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            117511000,
+            117385125
+          ],
+          "verify_batch_total_ns": [
+            1394833,
+            1386333
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256f",
+          "vector": "acvp/SLH-DSA-SHA2-256f.kat",
+          "test_id": 42,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            11391792,
+            11483792
+          ],
+          "verify_batch_total_ns": [
+            2640916,
+            2723584
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128s",
+          "vector": "acvp/SLH-DSA-SHAKE-128s.kat",
+          "test_id": 219,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            247676291,
+            247898041
+          ],
+          "verify_batch_total_ns": [
+            2331500,
+            2320291
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128f",
+          "vector": "acvp/SLH-DSA-SHAKE-128f.kat",
+          "test_id": 62,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 228,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            12930167,
+            12750542
+          ],
+          "verify_batch_total_ns": [
+            6239708,
+            6210042
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192s",
+          "vector": "acvp/SLH-DSA-SHAKE-192s.kat",
+          "test_id": 238,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            432651792,
+            432785208
+          ],
+          "verify_batch_total_ns": [
+            3269042,
+            3293750
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192f",
+          "vector": "acvp/SLH-DSA-SHAKE-192f.kat",
+          "test_id": 78,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            19947584,
+            20589917
+          ],
+          "verify_batch_total_ns": [
+            9411167,
+            9356167
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256s",
+          "vector": "acvp/SLH-DSA-SHAKE-256s.kat",
+          "test_id": 252,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            384498875,
+            380204958
+          ],
+          "verify_batch_total_ns": [
+            4910542,
+            4901084
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256f",
+          "vector": "acvp/SLH-DSA-SHAKE-256f.kat",
+          "test_id": 97,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 6,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            41643750,
+            42315500
+          ],
+          "verify_batch_total_ns": [
+            9575334,
+            9612750
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128s",
+          "vector": "blake3/SLH-DSA-BLAKE3-128s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            365246417,
+            365719583
+          ],
+          "verify_batch_total_ns": [
+            3215375,
+            3213833
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128f",
+          "vector": "blake3/SLH-DSA-BLAKE3-128f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            19916500,
+            19824250
+          ],
+          "verify_batch_total_ns": [
+            9399875,
+            9163750
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192s",
+          "vector": "blake3/SLH-DSA-BLAKE3-192s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            1010002500,
+            1010141459
+          ],
+          "verify_batch_total_ns": [
+            7223167,
+            6944000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192f",
+          "vector": "blake3/SLH-DSA-BLAKE3-192f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            49453708,
+            49912833
+          ],
+          "verify_batch_total_ns": [
+            20371833,
+            20387208
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256s",
+          "vector": "blake3/SLH-DSA-BLAKE3-256s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            890905792,
+            895980042
+          ],
+          "verify_batch_total_ns": [
+            10324125,
+            10113292
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256f",
+          "vector": "blake3/SLH-DSA-BLAKE3-256f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            98448250,
+            98842416
+          ],
+          "verify_batch_total_ns": [
+            20509667,
+            20495292
+          ],
+          "verify_calls_per_sample": 16
+        }
+      ]
+    },
+    {
+      "config": "one-update-wipe",
+      "scenarios": [
+        {
+          "variant": "SLH-DSA-SHA2-128s",
+          "vector": "acvp/SLH-DSA-SHA2-128s.kat",
+          "test_id": 160,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 67,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            59226666,
+            58139250
+          ],
+          "verify_batch_total_ns": [
+            565792,
+            610084
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-128f",
+          "vector": "acvp/SLH-DSA-SHA2-128f.kat",
+          "test_id": 4,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 249,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            3070250,
+            3051084
+          ],
+          "verify_batch_total_ns": [
+            1505959,
+            1491167
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192s",
+          "vector": "acvp/SLH-DSA-SHA2-192s.kat",
+          "test_id": 180,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 193,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            122581542,
+            122947917
+          ],
+          "verify_batch_total_ns": [
+            1017833,
+            990750
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192f",
+          "vector": "acvp/SLH-DSA-SHA2-192f.kat",
+          "test_id": 25,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            5680083,
+            5692000
+          ],
+          "verify_batch_total_ns": [
+            2682834,
+            2534167
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256s",
+          "vector": "acvp/SLH-DSA-SHA2-256s.kat",
+          "test_id": 195,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 35,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            117265042,
+            116874833
+          ],
+          "verify_batch_total_ns": [
+            1395917,
+            1392000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256f",
+          "vector": "acvp/SLH-DSA-SHA2-256f.kat",
+          "test_id": 42,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            11364666,
+            11428541
+          ],
+          "verify_batch_total_ns": [
+            2655667,
+            2829292
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128s",
+          "vector": "acvp/SLH-DSA-SHAKE-128s.kat",
+          "test_id": 219,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            247876083,
+            248968459
+          ],
+          "verify_batch_total_ns": [
+            2290959,
+            2333667
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128f",
+          "vector": "acvp/SLH-DSA-SHAKE-128f.kat",
+          "test_id": 62,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 228,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            12861083,
+            13009542
+          ],
+          "verify_batch_total_ns": [
+            6236250,
+            6245000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192s",
+          "vector": "acvp/SLH-DSA-SHAKE-192s.kat",
+          "test_id": 238,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            433512041,
+            433881167
+          ],
+          "verify_batch_total_ns": [
+            3260375,
+            3294000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192f",
+          "vector": "acvp/SLH-DSA-SHAKE-192f.kat",
+          "test_id": 78,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            20857833,
+            19883917
+          ],
+          "verify_batch_total_ns": [
+            9574250,
+            9261125
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256s",
+          "vector": "acvp/SLH-DSA-SHAKE-256s.kat",
+          "test_id": 252,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            381177209,
+            381962792
+          ],
+          "verify_batch_total_ns": [
+            4968833,
+            4922375
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256f",
+          "vector": "acvp/SLH-DSA-SHAKE-256f.kat",
+          "test_id": 97,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 6,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            42058250,
+            41761000
+          ],
+          "verify_batch_total_ns": [
+            9591583,
+            9030000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128s",
+          "vector": "blake3/SLH-DSA-BLAKE3-128s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            337506667,
+            338988958
+          ],
+          "verify_batch_total_ns": [
+            2993375,
+            2998459
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128f",
+          "vector": "blake3/SLH-DSA-BLAKE3-128f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            17907416,
+            17825208
+          ],
+          "verify_batch_total_ns": [
+            8327042,
+            8460834
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192s",
+          "vector": "blake3/SLH-DSA-BLAKE3-192s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            954978667,
+            955014500
+          ],
+          "verify_batch_total_ns": [
+            6637666,
+            6595375
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192f",
+          "vector": "blake3/SLH-DSA-BLAKE3-192f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            46820958,
+            46418875
+          ],
+          "verify_batch_total_ns": [
+            19361958,
+            19250459
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256s",
+          "vector": "blake3/SLH-DSA-BLAKE3-256s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            872114833,
+            870809917
+          ],
+          "verify_batch_total_ns": [
+            9996167,
+            10182417
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256f",
+          "vector": "blake3/SLH-DSA-BLAKE3-256f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            95724333,
+            96098458
+          ],
+          "verify_batch_total_ns": [
+            20348375,
+            20032209
+          ],
+          "verify_calls_per_sample": 16
+        }
+      ]
+    },
+    {
+      "config": "one-update-wipe",
+      "scenarios": [
+        {
+          "variant": "SLH-DSA-SHA2-128s",
+          "vector": "acvp/SLH-DSA-SHA2-128s.kat",
+          "test_id": 160,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 67,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            63328875,
+            62137208
+          ],
+          "verify_batch_total_ns": [
+            610084,
+            611583
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-128f",
+          "vector": "acvp/SLH-DSA-SHA2-128f.kat",
+          "test_id": 4,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 249,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            3308500,
+            3316625
+          ],
+          "verify_batch_total_ns": [
+            1610917,
+            1633125
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192s",
+          "vector": "acvp/SLH-DSA-SHA2-192s.kat",
+          "test_id": 180,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 193,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            134420500,
+            133175875
+          ],
+          "verify_batch_total_ns": [
+            1100125,
+            1093125
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192f",
+          "vector": "acvp/SLH-DSA-SHA2-192f.kat",
+          "test_id": 25,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            6381417,
+            6169250
+          ],
+          "verify_batch_total_ns": [
+            2637042,
+            2719125
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256s",
+          "vector": "acvp/SLH-DSA-SHA2-256s.kat",
+          "test_id": 195,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 35,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            129386541,
+            126540791
+          ],
+          "verify_batch_total_ns": [
+            1580583,
+            1539834
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256f",
+          "vector": "acvp/SLH-DSA-SHA2-256f.kat",
+          "test_id": 42,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            12468666,
+            12578334
+          ],
+          "verify_batch_total_ns": [
+            2923250,
+            2675250
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128s",
+          "vector": "acvp/SLH-DSA-SHAKE-128s.kat",
+          "test_id": 219,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            252231000,
+            252905875
+          ],
+          "verify_batch_total_ns": [
+            2380875,
+            2344875
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128f",
+          "vector": "acvp/SLH-DSA-SHAKE-128f.kat",
+          "test_id": 62,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 228,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            12995250,
+            12670000
+          ],
+          "verify_batch_total_ns": [
+            6366541,
+            5930083
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192s",
+          "vector": "acvp/SLH-DSA-SHAKE-192s.kat",
+          "test_id": 238,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            437706500,
+            448770375
+          ],
+          "verify_batch_total_ns": [
+            3378791,
+            3191834
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192f",
+          "vector": "acvp/SLH-DSA-SHAKE-192f.kat",
+          "test_id": 78,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            21725375,
+            21641041
+          ],
+          "verify_batch_total_ns": [
+            9488875,
+            10159333
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256s",
+          "vector": "acvp/SLH-DSA-SHAKE-256s.kat",
+          "test_id": 252,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            395624041,
+            395881416
+          ],
+          "verify_batch_total_ns": [
+            4913250,
+            5004416
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256f",
+          "vector": "acvp/SLH-DSA-SHAKE-256f.kat",
+          "test_id": 97,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 6,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            42850625,
+            46363333
+          ],
+          "verify_batch_total_ns": [
+            10383792,
+            10070209
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128s",
+          "vector": "blake3/SLH-DSA-BLAKE3-128s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            355014292,
+            345843375
+          ],
+          "verify_batch_total_ns": [
+            3059791,
+            3055958
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128f",
+          "vector": "blake3/SLH-DSA-BLAKE3-128f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            18512916,
+            18505875
+          ],
+          "verify_batch_total_ns": [
+            8700000,
+            8699875
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192s",
+          "vector": "blake3/SLH-DSA-BLAKE3-192s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            975614458,
+            986329542
+          ],
+          "verify_batch_total_ns": [
+            6778500,
+            6981833
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192f",
+          "vector": "blake3/SLH-DSA-BLAKE3-192f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            48109750,
+            47675875
+          ],
+          "verify_batch_total_ns": [
+            19876208,
+            19898875
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256s",
+          "vector": "blake3/SLH-DSA-BLAKE3-256s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            868390334,
+            871514667
+          ],
+          "verify_batch_total_ns": [
+            10140042,
+            10133458
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256f",
+          "vector": "blake3/SLH-DSA-BLAKE3-256f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            95097458,
+            95931667
+          ],
+          "verify_batch_total_ns": [
+            20042500,
+            19918125
+          ],
+          "verify_calls_per_sample": 16
+        }
+      ]
+    },
+    {
+      "config": "baseline",
+      "scenarios": [
+        {
+          "variant": "SLH-DSA-SHA2-128s",
+          "vector": "acvp/SLH-DSA-SHA2-128s.kat",
+          "test_id": 160,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 67,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            63361334,
+            64468417
+          ],
+          "verify_batch_total_ns": [
+            701333,
+            631125
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-128f",
+          "vector": "acvp/SLH-DSA-SHA2-128f.kat",
+          "test_id": 4,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 249,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            3337166,
+            3382625
+          ],
+          "verify_batch_total_ns": [
+            1615459,
+            1623208
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192s",
+          "vector": "acvp/SLH-DSA-SHA2-192s.kat",
+          "test_id": 180,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 193,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            123072708,
+            126149792
+          ],
+          "verify_batch_total_ns": [
+            1010375,
+            1116875
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-192f",
+          "vector": "acvp/SLH-DSA-SHA2-192f.kat",
+          "test_id": 25,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            5726375,
+            5750583
+          ],
+          "verify_batch_total_ns": [
+            2539542,
+            2524167
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256s",
+          "vector": "acvp/SLH-DSA-SHA2-256s.kat",
+          "test_id": 195,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 35,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            121644833,
+            120644083
+          ],
+          "verify_batch_total_ns": [
+            1570625,
+            1426416
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHA2-256f",
+          "vector": "acvp/SLH-DSA-SHA2-256f.kat",
+          "test_id": 42,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            12007333,
+            11868625
+          ],
+          "verify_batch_total_ns": [
+            2728917,
+            2800250
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128s",
+          "vector": "acvp/SLH-DSA-SHAKE-128s.kat",
+          "test_id": 219,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            253856000,
+            256824959
+          ],
+          "verify_batch_total_ns": [
+            2393250,
+            2398709
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-128f",
+          "vector": "acvp/SLH-DSA-SHAKE-128f.kat",
+          "test_id": 62,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 228,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            13101292,
+            13058000
+          ],
+          "verify_batch_total_ns": [
+            6320125,
+            6327000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192s",
+          "vector": "acvp/SLH-DSA-SHAKE-192s.kat",
+          "test_id": 238,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 0,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            446054916,
+            445850667
+          ],
+          "verify_batch_total_ns": [
+            3343459,
+            3375208
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-192f",
+          "vector": "acvp/SLH-DSA-SHAKE-192f.kat",
+          "test_id": 78,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            21238292,
+            21530917
+          ],
+          "verify_batch_total_ns": [
+            9766375,
+            9666708
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256s",
+          "vector": "acvp/SLH-DSA-SHAKE-256s.kat",
+          "test_id": 252,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 255,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            394535708,
+            397993375
+          ],
+          "verify_batch_total_ns": [
+            5172708,
+            5080417
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-SHAKE-256f",
+          "vector": "acvp/SLH-DSA-SHAKE-256f.kat",
+          "test_id": 97,
+          "mode": "deterministic",
+          "message_bytes": 1,
+          "context_bytes": 6,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            42569250,
+            42852500
+          ],
+          "verify_batch_total_ns": [
+            9814167,
+            9595583
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128s",
+          "vector": "blake3/SLH-DSA-BLAKE3-128s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 7856,
+          "sign_total_ns": [
+            379307083,
+            501463875
+          ],
+          "verify_batch_total_ns": [
+            3262084,
+            3230542
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-128f",
+          "vector": "blake3/SLH-DSA-BLAKE3-128f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 17088,
+          "sign_total_ns": [
+            19598917,
+            20060417
+          ],
+          "verify_batch_total_ns": [
+            9310917,
+            9279917
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192s",
+          "vector": "blake3/SLH-DSA-BLAKE3-192s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 16224,
+          "sign_total_ns": [
+            1028581458,
+            1020046917
+          ],
+          "verify_batch_total_ns": [
+            7120750,
+            7157167
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-192f",
+          "vector": "blake3/SLH-DSA-BLAKE3-192f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 35664,
+          "sign_total_ns": [
+            50106417,
+            50165000
+          ],
+          "verify_batch_total_ns": [
+            20698708,
+            20527000
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256s",
+          "vector": "blake3/SLH-DSA-BLAKE3-256s.kat",
+          "test_id": 0,
+          "mode": "deterministic",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 29792,
+          "sign_total_ns": [
+            896315250,
+            896157334
+          ],
+          "verify_batch_total_ns": [
+            10478209,
+            10426208
+          ],
+          "verify_calls_per_sample": 16
+        },
+        {
+          "variant": "SLH-DSA-BLAKE3-256f",
+          "vector": "blake3/SLH-DSA-BLAKE3-256f.kat",
+          "test_id": 0,
+          "mode": "hedged, fixed fixture entropy",
+          "message_bytes": 311,
+          "context_bytes": 24,
+          "signature_bytes": 49856,
+          "sign_total_ns": [
+            98928042,
+            99168459
+          ],
+          "verify_batch_total_ns": [
+            20413791,
+            20141375
+          ],
+          "verify_calls_per_sample": 16
+        }
+      ]
+    }
+  ]
+}

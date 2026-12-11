@@ -2,7 +2,7 @@
 
 use crate::codec::{ParsedSig, Position, auth0, layer_slot, leaf_idx, path_len, shallow, sibling};
 use crate::hash::{
-    ChainState, chain_frame, chain_state, chain_value, circuit, extend_one, extend_three,
+    ChainState, ChainStep, chain_frame, chain_state, chain_value, circuit, extend_one, extend_three,
     merkle_node, wots,
 };
 use crate::wots::decode_wots;
@@ -29,31 +29,31 @@ struct Layer {
     pairs: u32,
 }
 
-fn ordinary_chain(layer: Layer, chain: u32, digit: u32, node: u256) -> u256 {
-    let mut step = layer.max_step - digit;
+fn ordinary_chain(layer: Layer, chain: u32, digit: u32, node: u256) -> ChainState {
+    let mut step: ChainStep = (layer.max_step - digit).into();
+    let limit: ChainStep = layer.max_step.into();
     let frame = chain_frame(0, layer.number, layer.tree, layer.leaf, chain);
     let mut state = chain_state(node);
-    while step != layer.max_step {
+    while step != limit {
         state = extend_one(frame, step, state, false);
         step += 1;
     }
-    chain_value(state)
+    state
 }
 
 fn absorbing_chain(
-    layer: Layer, chain: u32, digit: u32, ends: Span<ChainState>, node: u256,
+    layer: Layer, chain: u32, digit: u32, ends: Span<(ChainState, ChainState)>, node: u256,
 ) -> u256 {
     if digit == 0 {
         return node;
     }
-    let mut step = layer.max_step - digit;
-    let mut pair = (3 * (chain - layer.ordinary) + layer.max_step - 1 - step) % layer.pairs;
+    let mut step: ChainStep = (layer.max_step - digit).into();
+    let limit: ChainStep = layer.max_step.into();
+    let mut pair = (3 * (chain - layer.ordinary) + digit - 1) % layer.pairs;
     let mut state = chain_state(node);
     let frame = chain_frame(0, layer.number, layer.tree, layer.leaf, chain);
-    while step != layer.max_step {
-        let index = 2 * pair;
-        let left = *ends.at(index);
-        let right = *ends.at(index + 1);
+    while step != limit {
+        let (left, right) = *ends.at(pair);
         state = extend_three(frame, step, state, left, right);
         pair = if pair == 0 {
             layer.pairs - 1
@@ -65,21 +65,37 @@ fn absorbing_chain(
     chain_value(state)
 }
 
-fn folded_leaf(layer: Layer, columns: Span<u32>, sig: @ParsedSig) -> u256 {
-    let mut ends = array![];
-    let mut chain = 0;
-    while chain != layer.ordinary {
-        let node = *sig.chains.at(layer.chain_offset + chain);
-        ends.append(chain_state(ordinary_chain(layer, chain, *columns.at(chain), node)));
-        chain += 1;
+fn folded_leaf(layer: Layer, mut columns: Span<u32>, sig: @ParsedSig) -> u256 {
+    let mut starts = sig.chains.span().slice(layer.chain_offset, layer.ordinary + 3);
+    let mut ends: Array<(ChainState, ChainState)> = array![];
+    let ordinary_pairs = layer.ordinary / 2;
+    let mut pair = 0;
+    while pair != ordinary_pairs {
+        let left = ordinary_chain(
+            layer, 2 * pair, *columns.pop_front().unwrap(), *starts.pop_front().unwrap(),
+        );
+        let right = ordinary_chain(
+            layer, 2 * pair + 1, *columns.pop_front().unwrap(), *starts.pop_front().unwrap(),
+        );
+        ends.append((left, right));
+        pair += 1;
     }
     if layer.ordinary % 2 != 0 {
-        ends.append(chain_state(0));
+        let last = ordinary_chain(
+            layer, layer.ordinary - 1, *columns.pop_front().unwrap(), *starts.pop_front().unwrap(),
+        );
+        ends.append((last, chain_state(0)));
     }
     let mut absorbing = array![];
+    let ends = ends.span();
+    let mut chain = layer.ordinary;
     while chain != layer.ordinary + 3 {
-        let node = *sig.chains.at(layer.chain_offset + chain);
-        absorbing.append(absorbing_chain(layer, chain, *columns.at(chain), ends.span(), node));
+        absorbing
+            .append(
+                absorbing_chain(
+                    layer, chain, *columns.pop_front().unwrap(), ends, *starts.pop_front().unwrap(),
+                ),
+            );
         chain += 1;
     }
     merkle_node(circuit(1, layer.number, layer.tree, layer.leaf, 0, 0, absorbing.span()))

@@ -108,10 +108,10 @@ fn initial_state() -> Box<[u32; 8]> {
 
 #[inline(always)]
 pub(crate) fn extend_one(
-    frame: ChainFrame, step: u32, node: ChainState, special: bool,
+    frame: ChainFrame, step: felt252, node: ChainState, special: bool,
 ) -> ChainState {
     let upper: u32 = (Into::<u32, felt252>::into(frame.header_high)
-        + Into::<u32, felt252>::into(step) * 2
+        + step * 2
         + Into::<u32, felt252>::into(node.high) * 256)
         .try_into()
         .unwrap();
@@ -126,10 +126,10 @@ pub(crate) fn extend_one(
 
 #[inline(always)]
 pub(crate) fn extend_three(
-    frame: ChainFrame, step: u32, node: ChainState, left: ChainState, right: ChainState,
+    frame: ChainFrame, step: felt252, node: ChainState, left: ChainState, right: ChainState,
 ) -> ChainState {
     let upper: u32 = (Into::<u32, felt252>::into(frame.header_high)
-        + Into::<u32, felt252>::into(step) * 2
+        + step * 2
         + Into::<u32, felt252>::into(node.high) * 256
         + Into::<u32, felt252>::into(left.high) * 512
         + Into::<u32, felt252>::into(right.high) * 1024)

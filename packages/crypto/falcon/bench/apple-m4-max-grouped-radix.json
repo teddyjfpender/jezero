@@ -1,0 +1,815 @@
+{
+  "baseline_git_commit": "569102a8646f4862338e16f1bf5bbc22ec7f4523",
+  "source_sha256": {
+    "baseline": "bf7f6f8766be259918bff02643d6969a03eb0d6abcc8010e31583c21e7fdffd3",
+    "grouped-radix": "68533c8e20503ea2cda14746b110c765722bf14923fbf292dd0c4e5d5b14e1e0",
+    "static-stages": "a870839f967d70091c08ce2486ead3fbb2aae8121249097c9cb61feb3b9a20ff"
+  },
+  "worker_sha256": {
+    "baseline": "0de9cd0893dcaa4ffde96f8d1cc5750bff469d45147a30db4b16ff4a613b947d",
+    "grouped-radix": "f4f5be2c64db4f99ac1e6b34e36deb261cdf02ff010610de6137c73d8e784001",
+    "static-stages": "e05ab8e442822d1f08182d2158535a2dea04eb25c8371e1ab8eadd440f4f9904"
+  },
+  "workload_sha256": {
+    "falcon_shake_verify": "cad2e7766eeb3634065aac2a6360f6a5ee86818a1a8ddabb4d4c2152d822ae65",
+    "falcon_blake2s_verify": "8907063d225772191e0ca6d6e6e79eec6173bba9496e1fdaa3df1922c12da59e"
+  },
+  "zig": {
+    "version": "0.17.1",
+    "flags": [
+      "-OReleaseFast",
+      "-mcpu=native"
+    ]
+  },
+  "started_at": "2026-12-11T08:44:01.130474+00:00",
+  "machine": {
+    "model": "Apple M4 Max",
+    "platform": "macOS-15.3.1-arm64-arm-64bit",
+    "logical_cores": 14,
+    "pinned_cpu": null,
+    "physical_cores": 14,
+    "performance_cores": 10,
+    "efficiency_cores": 4
+  },
+  "calls_per_sample": 256,
+  "samples_per_worker_per_round": 5,
+  "warmup_calls": 128,
+  "load_average_before": [
+    2.7412109375,
+    2.2216796875,
+    2.31396484375
+  ],
+  "results": {
+    "falcon_shake_verify": {
+      "rounds": [
+        {
+          "order": [
+            "baseline",
+            "grouped-radix",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9388208,
+              9370167,
+              9483792,
+              9587583,
+              9504708
+            ],
+            "grouped-radix": [
+              9471791,
+              8028417,
+              6973750,
+              6421375,
+              5873416
+            ],
+            "static-stages": [
+              9350459,
+              8031458,
+              6882500,
+              6385708,
+              5970583
+            ]
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "static-stages",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9247208,
+              9509042,
+              9594875,
+              9529500,
+              9533792
+            ],
+            "static-stages": [
+              4026166,
+              4155542,
+              4008708,
+              4067125,
+              4144375
+            ],
+            "grouped-radix": [
+              3942917,
+              4027709,
+              4113667,
+              4159916,
+              4136167
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "baseline",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              3954834,
+              4036292,
+              4065250,
+              4085084,
+              4114958
+            ],
+            "baseline": [
+              9252625,
+              9425958,
+              9514333,
+              9676792,
+              9598417
+            ],
+            "static-stages": [
+              4039708,
+              4097625,
+              4167042,
+              4181959,
+              4147000
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "static-stages",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              3956250,
+              3985083,
+              4120583,
+              4190000,
+              4111041
+            ],
+            "static-stages": [
+              3955541,
+              4006167,
+              4063417,
+              4097583,
+              4107166
+            ],
+            "baseline": [
+              9378667,
+              9509084,
+              9573667,
+              9702750,
+              9585584
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "baseline",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              3942583,
+              4025375,
+              4118083,
+              4155208,
+              4272959
+            ],
+            "baseline": [
+              9852333,
+              9807125,
+              9695833,
+              9597792,
+              9368292
+            ],
+            "grouped-radix": [
+              4112125,
+              4062833,
+              4052334,
+              4087625,
+              4103458
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "grouped-radix",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              4150250,
+              3970833,
+              4072333,
+              4064250,
+              4109875
+            ],
+            "grouped-radix": [
+              3954125,
+              4042709,
+              4122875,
+              4176834,
+              4110041
+            ],
+            "baseline": [
+              9245583,
+              9498250,
+              9635916,
+              9511500,
+              9538459
+            ]
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "grouped-radix",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9328292,
+              9584542,
+              9481084,
+              9669958,
+              9564750
+            ],
+            "grouped-radix": [
+              4075625,
+              4090917,
+              4138042,
+              4215334,
+              4157125
+            ],
+            "static-stages": [
+              3976750,
+              4049708,
+              4096042,
+              4099792,
+              4099791
+            ]
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "static-stages",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9357750,
+              9604625,
+              9662417,
+              9599625,
+              9581208
+            ],
+            "static-stages": [
+              4737333,
+              4089667,
+              4079584,
+              4255750,
+              4578916
+            ],
+            "grouped-radix": [
+              4030416,
+              4120042,
+              4262042,
+              4104542,
+              4268667
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "baseline",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              4446875,
+              4133750,
+              4144375,
+              4266834,
+              4313709
+            ],
+            "baseline": [
+              9692416,
+              9858500,
+              10153292,
+              10412291,
+              9914875
+            ],
+            "static-stages": [
+              4123334,
+              4133417,
+              4112875,
+              4155416,
+              4135792
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "static-stages",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              4131666,
+              4095750,
+              4130875,
+              4133250,
+              4129541
+            ],
+            "static-stages": [
+              3957291,
+              4026542,
+              4200541,
+              4069959,
+              4187083
+            ],
+            "baseline": [
+              9269167,
+              9942834,
+              9624625,
+              9622125,
+              9649375
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "baseline",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              3967167,
+              4083917,
+              4226042,
+              4131208,
+              4152042
+            ],
+            "baseline": [
+              9554250,
+              9782333,
+              9681042,
+              9575667,
+              9628291
+            ],
+            "grouped-radix": [
+              3996083,
+              4153916,
+              4125583,
+              4119333,
+              4133750
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "grouped-radix",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              4142334,
+              4140208,
+              4229250,
+              4125291,
+              4165834
+            ],
+            "grouped-radix": [
+              4193666,
+              4071417,
+              4155084,
+              4133125,
+              4132542
+            ],
+            "baseline": [
+              9462917,
+              9632084,
+              9559250,
+              9575125,
+              9749208
+            ]
+          }
+        }
+      ],
+      "ns_per_call": {
+        "baseline": {
+          "median": 37399.984375,
+          "minimum": 36115.55859375
+        },
+        "grouped-radix": {
+          "median": 16104.736328125,
+          "minimum": 15402.01953125
+        },
+        "static-stages": {
+          "median": 16111.896484375,
+          "minimum": 15400.71484375
+        }
+      },
+      "paired_speedup": {
+        "baseline_to_grouped-radix": 2.3262386104930055,
+        "grouped-radix_to_static-stages": 1.009756679111153,
+        "baseline_to_static-stages": 2.3353795769619015
+      }
+    },
+    "falcon_blake2s_verify": {
+      "rounds": [
+        {
+          "order": [
+            "baseline",
+            "grouped-radix",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              12219042,
+              11359042,
+              10721666,
+              10600542,
+              9795209
+            ],
+            "grouped-radix": [
+              4325291,
+              4240708,
+              4305333,
+              4429375,
+              4363708
+            ],
+            "static-stages": [
+              4765334,
+              4564250,
+              4485542,
+              4364166,
+              4410167
+            ]
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "static-stages",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9581000,
+              9721292,
+              9862417,
+              9829916,
+              9827000
+            ],
+            "static-stages": [
+              4296291,
+              4396959,
+              4354792,
+              4411833,
+              4360458
+            ],
+            "grouped-radix": [
+              4233625,
+              4261250,
+              4347125,
+              4421500,
+              4368625
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "baseline",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              4221375,
+              4243333,
+              4311416,
+              4361750,
+              4394667
+            ],
+            "baseline": [
+              9603917,
+              9727084,
+              9876875,
+              9940041,
+              9839792
+            ],
+            "static-stages": [
+              4233208,
+              4284666,
+              4423750,
+              4368625,
+              4372292
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "static-stages",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              4236583,
+              4302500,
+              4326333,
+              4435375,
+              4550208
+            ],
+            "static-stages": [
+              4237709,
+              4316584,
+              4358750,
+              4393000,
+              4383042
+            ],
+            "baseline": [
+              9708709,
+              9756625,
+              9838083,
+              9986875,
+              9845250
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "baseline",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              4263542,
+              4327750,
+              4414458,
+              4425000,
+              4379417
+            ],
+            "baseline": [
+              9593708,
+              9935625,
+              9887583,
+              9905167,
+              9900833
+            ],
+            "grouped-radix": [
+              4316000,
+              4298542,
+              4337500,
+              4386958,
+              4369958
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "grouped-radix",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              4289166,
+              4431750,
+              4413042,
+              4461417,
+              4383750
+            ],
+            "grouped-radix": [
+              4263709,
+              4370041,
+              4450125,
+              4520291,
+              4406167
+            ],
+            "baseline": [
+              9814667,
+              9916917,
+              9983084,
+              9857583,
+              9893333
+            ]
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "grouped-radix",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9690458,
+              9792292,
+              9868208,
+              9939458,
+              9886792
+            ],
+            "grouped-radix": [
+              4308958,
+              4411250,
+              4454458,
+              4495041,
+              4436875
+            ],
+            "static-stages": [
+              4216917,
+              4323000,
+              4357250,
+              4386750,
+              4511792
+            ]
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "static-stages",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "baseline": [
+              9694500,
+              9851208,
+              9985791,
+              9904875,
+              9855708
+            ],
+            "static-stages": [
+              4266416,
+              4410000,
+              4318292,
+              4395000,
+              4368916
+            ],
+            "grouped-radix": [
+              4211916,
+              4290042,
+              4372042,
+              4501042,
+              4382958
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "baseline",
+            "static-stages"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              4273209,
+              4414292,
+              4418167,
+              4427208,
+              4407292
+            ],
+            "baseline": [
+              9679167,
+              10072292,
+              9890208,
+              9888083,
+              9932000
+            ],
+            "static-stages": [
+              4264375,
+              4371875,
+              4437833,
+              4389500,
+              4429917
+            ]
+          }
+        },
+        {
+          "order": [
+            "grouped-radix",
+            "static-stages",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "grouped-radix": [
+              4275959,
+              4451875,
+              4397500,
+              4358166,
+              4431417
+            ],
+            "static-stages": [
+              4237375,
+              4316250,
+              4391292,
+              4535042,
+              4395708
+            ],
+            "baseline": [
+              9568834,
+              9859583,
+              9985667,
+              9875000,
+              9853500
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "baseline",
+            "grouped-radix"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              4288500,
+              4464792,
+              4400042,
+              4373916,
+              4416667
+            ],
+            "baseline": [
+              9680166,
+              10034000,
+              9880250,
+              9890375,
+              10047166
+            ],
+            "grouped-radix": [
+              4250833,
+              4366750,
+              4340250,
+              4386500,
+              4413458
+            ]
+          }
+        },
+        {
+          "order": [
+            "static-stages",
+            "grouped-radix",
+            "baseline"
+          ],
+          "elapsed_ns": {
+            "static-stages": [
+              4276791,
+              4339584,
+              4365000,
+              4380875,
+              4408084
+            ],
+            "grouped-radix": [
+              4262791,
+              4395709,
+              4390333,
+              4375208,
+              4462959
+            ],
+            "baseline": [
+              9652750,
+              9980000,
+              9885417,
+              9854208,
+              10701917
+            ]
+          }
+        }
+      ],
+      "ns_per_call": {
+        "baseline": {
+          "median": 38581.298828125,
+          "minimum": 37378.2578125
+        },
+        "grouped-radix": {
+          "median": 17067.953125,
+          "minimum": 16452.796875
+        },
+        "static-stages": {
+          "median": 17086.587890625,
+          "minimum": 16472.33203125
+        }
+      },
+      "paired_speedup": {
+        "baseline_to_grouped-radix": 2.257415955205378,
+        "grouped-radix_to_static-stages": 0.9976922056906193,
+        "baseline_to_static-stages": 2.254766339763799
+      }
+    }
+  },
+  "load_average_after": [
+    2.7412109375,
+    2.2216796875,
+    2.31396484375
+  ]
+}

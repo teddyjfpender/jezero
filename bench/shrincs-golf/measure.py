@@ -17,7 +17,6 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "contracts"
 PACKAGE = "sdk_shrincs_golf"
-FIXTURES = ROOT / "vectors" / "shrincs-golf"
 VARIANTS = {
     "sha256": ("reference_vectors", "reference_tests::validate_invoke_with_the_reference_signature"),
     "blake2s": (
@@ -27,12 +26,12 @@ VARIANTS = {
 }
 
 
-def fixture(oracle):
-    path = FIXTURES / f"{oracle}.json"
+def fixture(oracle, root=ROOT):
+    path = root / "vectors/shrincs-golf" / f"{oracle}.json"
     encoded = path.read_bytes()
     data = json.loads(encoded)
     return {
-        "path": path.relative_to(ROOT).as_posix(),
+        "path": path.relative_to(root).as_posix(),
         "sha256": hashlib.sha256(encoded).hexdigest(),
         "message": data["message"],
         "public_key": data["publicKey"],
@@ -40,14 +39,14 @@ def fixture(oracle):
     }
 
 
-def measure(scarb, target, oracle):
+def measure(scarb, target, oracle, root=ROOT):
     features, test = VARIANTS[oracle]
     result = subprocess.run(
         [
             scarb, "--offline", "--target-dir", target, "test", "--package", PACKAGE,
             "--features", features, "--filter", test, "--print-resource-usage",
         ],
-        cwd=CONTRACTS, env={**os.environ, "RAYON_NUM_THREADS": "1"}, timeout=120,
+        cwd=root / "contracts", env={**os.environ, "RAYON_NUM_THREADS": "1"}, timeout=120,
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     output = result.stdout
@@ -85,9 +84,43 @@ def machine():
     }
 
 
+
+def input_state(root):
+    subprocess.run(
+        [sys.executable, "-B", root / "contracts/shrincs_golf/generate.py", "--check"],
+        check=True,
+    )
+    paths = [
+        "contracts/.tool-versions", "contracts/Scarb.toml", "contracts/Scarb.lock",
+        "contracts/shrincs_golf", "vectors/shrincs-golf",
+    ]
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain", "--", *paths], cwd=root, text=True,
+    )
+    return {
+        "jezero_commit": commit,
+        "modified_input_paths": status.splitlines(),
+        "inputs": {oracle: fixture(oracle, root) for oracle in VARIANTS},
+    }
+
+
+def sample_comparison(scarb, directory, before):
+    samples = []
+    for oracle in VARIANTS:
+        pair = (("before", before), ("candidate", ROOT))
+        for label, root in (*pair, *reversed(pair)):
+            counts = measure(scarb, directory / label / oracle, oracle, root)
+            samples.append({"implementation": label, **counts})
+        if samples[-4] != samples[-1] or samples[-3] != samples[-2]:
+            raise SystemExit(f"{oracle}: repeated Cairo resource counters differ")
+    return samples
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scarb", default=os.environ.get("SCARB", "scarb"))
+    parser.add_argument("--before", type=Path, help="clean Jezero worktree for paired before/after measurements")
     parser.add_argument("--output", type=Path, help="also save the JSON receipt to this path")
     args = parser.parse_args()
     executable = shutil.which(args.scarb)
@@ -102,34 +135,37 @@ def main():
     if version.split()[:2] != pin:
         parser.error(f"expected {' '.join(pin)}, found {version.splitlines()[0]}")
 
-    subprocess.run(
-        [sys.executable, "-B", CONTRACTS / "shrincs_golf" / "generate.py", "--check"],
-        check=True,
-    )
-    inputs = [
-        "contracts/.tool-versions", "contracts/Scarb.toml", "contracts/Scarb.lock",
-        "contracts/shrincs_golf", "vectors/shrincs-golf",
-    ]
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    status = subprocess.check_output(
-        ["git", "status", "--porcelain", "--", *inputs], cwd=ROOT, text=True,
-    )
+    current = input_state(ROOT)
+    before = args.before.resolve() if args.before is not None else None
+    baseline = input_state(before) if before is not None else None
+    if baseline is not None:
+        if baseline["modified_input_paths"] or (before / "contracts/.tool-versions").read_bytes() != (
+            CONTRACTS / ".tool-versions"
+        ).read_bytes():
+            parser.error("--before needs clean input paths and the same toolchain pin")
+        if baseline["inputs"] != current["inputs"]:
+            parser.error("--before must use the same frozen account fixtures")
     with tempfile.TemporaryDirectory(prefix="jezero-shrincs-measure-") as directory:
-        # Reverse the second pair so each variant runs first once.
-        order = ("sha256", "blake2s", "blake2s", "sha256")
-        samples = [measure(scarb, Path(directory) / oracle, oracle) for oracle in order]
-    if samples[0] != samples[3] or samples[1] != samples[2]:
-        raise SystemExit("Repeated Cairo resource counters differ")
+        scratch = Path(directory)
+        if before is None:
+            order = ("sha256", "blake2s", "blake2s", "sha256")
+            samples = [measure(scarb, scratch / oracle, oracle) for oracle in order]
+            if samples[0] != samples[3] or samples[1] != samples[2]:
+                raise SystemExit("Repeated Cairo resource counters differ")
+        else:
+            samples = sample_comparison(scarb, scratch, before)
     report = {
-        "jezero_commit": commit,
-        "modified_input_paths": status.splitlines(),
+        "jezero_commit": current["jezero_commit"],
+        "modified_input_paths": current["modified_input_paths"],
         "machine": machine(),
         "scarb_version": version.splitlines(),
         "workload": "Cairo test for account construction and V3 Invoke validation",
         "rayon_threads": 1,
-        "inputs": {oracle: fixture(oracle) for oracle in VARIANTS},
+        "inputs": current["inputs"],
         "samples": samples,
     }
+    if baseline is not None:
+        report["before_commit"] = baseline["jezero_commit"]
     receipt = json.dumps(report, indent=2) + "\n"
     if args.output is not None:
         args.output.write_text(receipt, encoding="utf-8")

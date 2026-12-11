@@ -68,15 +68,50 @@ fn masked(value: Word, mask: Word) Word {
     return @bitCast(@as(V, @bitCast(value)) ^ @as(V, @bitCast(mask)));
 }
 
-pub fn chain(value: Word, seed: *const Word, address: Address) Word {
-    const key = prf(seed, address.withMask(0));
-    const input = masked(value, prf(seed, address.withMask(1)));
-    return digest(96, &(prefix(.chain) ++ key ++ input));
-}
+pub const PublicPrf = struct {
+    state: Sha256,
 
-pub fn node(left: Word, right: Word, seed: *const Word, address: Address) Word {
-    const key = prf(seed, address.withMask(0));
-    const l = masked(left, prf(seed, address.withMask(1)));
-    const r = masked(right, prf(seed, address.withMask(2)));
-    return digest(128, &(prefix(.node) ++ key ++ l ++ r));
+    pub fn init(seed: *const Word) PublicPrf {
+        var state = Sha256.init(.{});
+        // The domain prefix and public seed fill one complete SHA-256 block.
+        state.update(&(prefix(.prf) ++ seed.*));
+        return .{ .state = state };
+    }
+
+    fn derive(self: *const PublicPrf, address: Address, mask: u32) Word {
+        var state = self.state;
+        state.update(&address.withMask(mask));
+        return state.finalResult();
+    }
+
+    pub fn chain(self: *const PublicPrf, value: Word, address: Address) Word {
+        const key = self.derive(address, 0);
+        const input = masked(value, self.derive(address, 1));
+        return digest(96, &(prefix(.chain) ++ key ++ input));
+    }
+
+    pub fn node(self: *const PublicPrf, left: Word, right: Word, address: Address) Word {
+        const key = self.derive(address, 0);
+        const l = masked(left, self.derive(address, 1));
+        const r = masked(right, self.derive(address, 2));
+        return digest(128, &(prefix(.node) ++ key ++ l ++ r));
+    }
+};
+
+test "public address PRF initialization reproduces full-message SHA-256" {
+    var random = std.Random.DefaultPrng.init(0x8391);
+    for (0..64) |_| {
+        var seed: Word = undefined;
+        random.random().bytes(&seed);
+        const context = PublicPrf.init(&seed);
+        for ([_]Address.Kind{ .ots, .ltree, .merkle }) |kind| {
+            var address = Address.init(kind, random.random().int(u32));
+            address.words[5] = random.random().int(u32);
+            address.words[6] = random.random().int(u32);
+            for (0..3) |i| {
+                const mask: u32 = @intCast(i);
+                try std.testing.expectEqual(prf(&seed, address.withMask(mask)), context.derive(address, mask));
+            }
+        }
+    }
 }

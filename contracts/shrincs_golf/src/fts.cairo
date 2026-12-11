@@ -2,7 +2,7 @@
 use core::num::traits::DivRem;
 use crate::codec::{ParsedSig, Position, sibling};
 use crate::hash::{
-    chain_frame, chain_node, chain_state, chain_value, circuit, extend_one, merkle_node,
+    ChainStep, chain_frame, chain_node, chain_state, chain_value, circuit, extend_one, merkle_node,
 };
 
 const GUARD: u32 = 3;
@@ -140,11 +140,16 @@ fn extend_chain(
     round: u32, word1: u64, index: u32, depth: u32, start: u32, end: u32, value: u256,
 ) -> u256 {
     let mut node = chain_state(value);
-    let mut step = start;
-    let special = round == 14 && depth == 2;
+    let mut step: ChainStep = start.into();
+    let limit: ChainStep = end.into();
     let frame = chain_frame(GUARD, round, word1, index, depth);
-    while step != end {
-        node = extend_one(frame, step, node, special && step == 0);
+    // Only the guard's first step uses radix 143.
+    if round == 14 && depth == 2 && step == 0 && limit != 0 {
+        node = extend_one(frame, 0, node, true);
+        step = 1;
+    }
+    while step != limit {
+        node = extend_one(frame, step, node, false);
         step += 1;
     }
     chain_value(node)
@@ -236,4 +241,23 @@ pub fn verify_fts(
     let (_, parity) = DivRem::div_rem(index, 2);
     let [left, right] = ordered(parity, node, sibling(position, sig, top, node));
     (left, right)
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::hash::{chain_node, circuit, step1_node};
+    use super::extend_chain;
+
+    #[test]
+    fn guard_uses_the_special_radix_only_at_step_zero() {
+        let address = 0x1765ba43210;
+        let guard = u256 { low: 0x123456789a009900123456789abcd, high: 1 };
+        let initial = [guard];
+        let first = step1_node(circuit(3, 14, address, 7, 2, 0, initial.span()));
+        let after_first = [first];
+        let expected = chain_node(circuit(3, 14, address, 7, 2, 1, after_first.span()));
+        assert_eq!(extend_chain(14, address, 7, 2, 0, 2, guard), expected);
+        assert_eq!(extend_chain(14, address, 7, 2, 1, 2, first), expected);
+        assert_eq!(extend_chain(14, address, 7, 2, 0, 0, guard), guard);
+    }
 }

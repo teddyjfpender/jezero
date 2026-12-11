@@ -115,9 +115,10 @@ pub const Tree = struct {
     nodes: [2 * signature_limit]Seed,
 
     fn init(self: *Tree, seeds: *const Seeds) void {
+        const public_prf = hash.PublicPrf.init(&seeds.public_seed);
         self.nodes[0] = @splat(0);
         for (self.nodes[signature_limit..], 0..) |*out, i| {
-            out.* = wots.leaf(&seeds.secret_seed, &seeds.public_seed, @intCast(i));
+            out.* = wots.leaf(&seeds.secret_seed, &seeds.public_seed, &public_prf, @intCast(i));
         }
         var children: usize = signature_limit;
         for (0..height) |level| {
@@ -127,7 +128,7 @@ pub const Tree = struct {
                 self.nodes[parents + i] = merkle(
                     self.nodes[first],
                     self.nodes[first + 1],
-                    &seeds.public_seed,
+                    &public_prf,
                     @intCast(level),
                     @intCast(i),
                 );
@@ -212,7 +213,8 @@ fn signReserved(key: *const SecretKey, tree: *const Tree, index: u32, message: [
     random.* = hash.randomizer(&key.secret_prf, index);
     const public = &key.public_key;
     const digest = hash.messageDigest(random, &public.root, index, message);
-    wots.sign(&key.secret_seed, &public.seed, index, digest, @ptrCast(out[wots_offset..auth_offset]));
+    const public_prf = hash.PublicPrf.init(&public.seed);
+    wots.sign(&key.secret_seed, &public.seed, &public_prf, index, digest, @ptrCast(out[wots_offset..auth_offset]));
     tree.writePath(index, out[auth_offset..]);
 
     // The release check consumes the public transcript and checks its index as
@@ -227,21 +229,26 @@ pub fn verify(key: *const PublicKey, message: []const u8, signature: []const u8)
     const index = std.mem.readInt(u32, signature[0..4], .big);
     if (index >= signature_limit) return false;
     const digest = hash.messageDigest(signature[4..wots_offset], &key.root, index, message);
-    var node = wots.recover(@ptrCast(signature[wots_offset..auth_offset]), &key.seed, index, digest);
+    const public_prf = hash.PublicPrf.init(&key.seed);
+    var node = wots.recover(@ptrCast(signature[wots_offset..auth_offset]), &public_prf, index, digest);
     var child = index;
     for (0..height) |level| {
         const sibling = signature[auth_offset + level * seed_bytes ..][0..seed_bytes].*;
         const parent = child / 2;
         const left, const right = if (child % 2 == 0) .{ node, sibling } else .{ sibling, node };
-        node = merkle(left, right, &key.seed, @intCast(level), parent);
+        node = merkle(left, right, &public_prf, @intCast(level), parent);
         child = parent;
     }
     return std.mem.eql(u8, &node, &key.root);
 }
 
-fn merkle(left: Seed, right: Seed, seed: *const Seed, level: u32, index: u32) Seed {
+fn merkle(left: Seed, right: Seed, public_prf: *const hash.PublicPrf, level: u32, index: u32) Seed {
     var address = hash.Address.init(.merkle, 0);
     address.words[5] = level;
     address.words[6] = index;
-    return hash.node(left, right, seed, address);
+    return public_prf.node(left, right, address);
+}
+
+test {
+    _ = hash;
 }

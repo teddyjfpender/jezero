@@ -39,3 +39,34 @@ macOS 15.3.1. Sample medians for the 128s variants are below.
 | Experimental BLAKE3-128s | 367.443 ms | 201.695 µs |
 
 [All parameter sets and raw samples](results/apple-m4-max-macos-arm64.json).
+
+
+## BLAKE3 fixed-input optimization
+
+The retained path packs the public seed, address and one or two node inputs
+for F, H and PRF into a fixed-size stack buffer. It hashes those bytes with
+the standard BLAKE3 implementation and clears the temporary node inputs.
+The reference test compares the packed path against separate streaming
+updates, including in-place F. The signing test injects faults and checks
+that the signer clears rejected output.
+
+For a paired comparison, create a clean worktree at `569102a` and run the
+command above with `--samples 2` from baseline, candidate, candidate, then
+baseline. Use separate output files for the four runs. The retained run used
+Zig 0.17.1 with ReleaseFast and native CPU features on an Apple M4 Max. All
+18 parameter sets matched the frozen signature bytes. The table gives pooled
+medians for the six BLAKE3 sets.
+
+| Variant | Checked signing before → after | Verification before → after |
+| --- | ---: | ---: |
+| 128s | 372.513 → 342.416 ms | 201.435 → 189.201 µs |
+| 128f | 19.870 → 18.207 ms | 580.964 → 536.272 µs |
+| 192s | 1,015.094 → 965.314 ms | 446.185 → 419.255 µs |
+| 192f | 50.010 → 47.248 ms | 1,278.569 → 1,226.193 µs |
+| 256s | 896.069 → 871.162 ms | 648.448 → 633.547 µs |
+| 256f | 98.885 → 95.828 ms | 1,278.409 → 1,252.335 µs |
+
+The BLAKE3 results improved in both paired rounds. The 256-set gains were
+small. A custom vector-compression trial regressed on the same fixtures.
+[Retained before/after samples](results/apple-m4-max-macos-arm64-blake3-optimized.json)
+and [trial samples](results/apple-m4-max-macos-arm64-blake3-trials.json).

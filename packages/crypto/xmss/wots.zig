@@ -3,6 +3,7 @@
 const hash = @import("hash.zig");
 const Address = hash.Address;
 const Word = hash.Word;
+const PublicPrf = hash.PublicPrf;
 
 pub const len = 67;
 pub const Chains = [len]Word;
@@ -31,7 +32,7 @@ fn equalMask(x: u8, y: u8) u8 {
 
 /// Every signing chain runs to its endpoint and selects the requested digit
 /// with a mask. The public-key path requests all endpoints.
-fn generate(secret: *const Word, seed: *const Word, leaf_index: u32, digits: *const [len]u8, out: *Chains) void {
+fn generate(secret: *const Word, seed: *const Word, public_prf: *const PublicPrf, leaf_index: u32, digits: *const [len]u8, out: *Chains) void {
     var address = Address.init(.ots, leaf_index);
     for (out, digits, 0..) |*chain, digit, i| {
         address.words[5] = @intCast(i);
@@ -41,25 +42,25 @@ fn generate(secret: *const Word, seed: *const Word, leaf_index: u32, digits: *co
         for (chain, node) |*byte, value| byte.* = value & initial;
         for (0..chain_steps) |step| {
             address.words[6] = @intCast(step);
-            node = hash.chain(node, seed, address);
+            node = public_prf.chain(node, address);
             const mask = equalMask(digit, @intCast(step + 1));
             for (chain, node) |*byte, value| byte.* |= value & mask;
         }
     }
 }
 
-pub fn sign(secret: *const Word, seed: *const Word, leaf_index: u32, message: Word, out: *Chains) void {
+pub fn sign(secret: *const Word, seed: *const Word, public_prf: *const PublicPrf, leaf_index: u32, message: Word, out: *Chains) void {
     const digits = lengths(message);
-    generate(secret, seed, leaf_index, &digits, out);
+    generate(secret, seed, public_prf, leaf_index, &digits, out);
 }
 
-pub fn leaf(secret: *const Word, seed: *const Word, leaf_index: u32) Word {
+pub fn leaf(secret: *const Word, seed: *const Word, public_prf: *const PublicPrf, leaf_index: u32) Word {
     var endpoints: Chains = undefined;
-    generate(secret, seed, leaf_index, &@as([len]u8, @splat(chain_steps)), &endpoints);
-    return compress(&endpoints, seed, leaf_index);
+    generate(secret, seed, public_prf, leaf_index, &@as([len]u8, @splat(chain_steps)), &endpoints);
+    return compress(&endpoints, public_prf, leaf_index);
 }
 
-pub fn recover(signature: *const Chains, seed: *const Word, leaf_index: u32, message: Word) Word {
+pub fn recover(signature: *const Chains, public_prf: *const PublicPrf, leaf_index: u32, message: Word) Word {
     const digits = lengths(message);
     var endpoints: Chains = undefined;
     var address = Address.init(.ots, leaf_index);
@@ -69,19 +70,19 @@ pub fn recover(signature: *const Chains, seed: *const Word, leaf_index: u32, mes
         // Verification operates on public transcript data.
         for (digit..chain_steps) |step| {
             address.words[6] = @intCast(step);
-            chain.* = hash.chain(chain.*, seed, address);
+            chain.* = public_prf.chain(chain.*, address);
         }
     }
-    return compress(&endpoints, seed, leaf_index);
+    return compress(&endpoints, public_prf, leaf_index);
 }
 
-fn compress(chains: *Chains, seed: *const Word, leaf_index: u32) Word {
+fn compress(chains: *Chains, public_prf: *const PublicPrf, leaf_index: u32) Word {
     var size: usize = len;
     var address = Address.init(.ltree, leaf_index);
     while (size > 1) {
         for (0..size / 2) |i| {
             address.words[6] = @intCast(i);
-            chains[i] = hash.node(chains[2 * i], chains[2 * i + 1], seed, address);
+            chains[i] = public_prf.node(chains[2 * i], chains[2 * i + 1], address);
         }
         if (size % 2 == 1) chains[size / 2] = chains[size - 1];
         size = (size + 1) / 2;

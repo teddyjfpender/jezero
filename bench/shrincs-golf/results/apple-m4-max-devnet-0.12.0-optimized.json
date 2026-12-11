@@ -1,0 +1,50 @@
+{
+  "devnet": "starknet-devnet 0.12.0",
+  "oracle": "blake2s",
+  "rpcSpecVersion": "0.10.2",
+  "chainId": "0x534e5f5345504f4c4941",
+  "signatureBytes": 2758,
+  "address": "0x37323e567c2d7d487c2ceec58645645d0c81c82ada2efb62df4805590dd8861",
+  "publicKey": "0xa7cb3661b0dd3bf9fd3093c48f905c95",
+  "classHash": "0x663f3d411b1090bfdbcb2954fd93d9e0b1234285ab96c27fccb17858b9bdcf",
+  "compiledClassHash": "0x28a71e192198d35e02ef6e9d990aa476688af409fa65bf35c6f722de90835b6",
+  "declaration": {
+    "transactionHash": "0x47bfca3ed4f5f6d0128947662e8001cae252000b6099c2454f8b677d9e457a7"
+  },
+  "deployAccount": {
+    "transactionHash": "0x30f0242884ed41d12b7aaecca40dc7bea9e3f3d8d9196f842a466fb1c10ec0",
+    "signedDigest": "0x30f0242884ed41d12b7aaecca40dc7bea9e3f3d8d9196f842a466fb1c10ec0",
+    "executionStatus": "SUCCEEDED",
+    "actualFee": {
+      "unit": "FRI",
+      "amount": "0x1dc6e04d82ca000"
+    },
+    "receiptResources": {
+      "l1_gas": 0,
+      "l1_data_gas": 224,
+      "l2_gas": 134102800
+    },
+    "validationResources": {
+      "l1_gas": 0,
+      "l2_gas": 132840000
+    }
+  },
+  "invoke": {
+    "transactionHash": "0x65ed989219a21379ff9d7a8f6eaa81b62ee888ec61001f71cc9fca49bc9d1cf",
+    "signedDigest": "0x65ed989219a21379ff9d7a8f6eaa81b62ee888ec61001f71cc9fca49bc9d1cf",
+    "executionStatus": "SUCCEEDED",
+    "actualFee": {
+      "unit": "FRI",
+      "amount": "0x1da0f98d2630000"
+    },
+    "receiptResources": {
+      "l1_gas": 0,
+      "l1_data_gas": 128,
+      "l2_gas": 133436160
+    },
+    "validationResources": {
+      "l1_gas": 0,
+      "l2_gas": 132600000
+    }
+  }
+}

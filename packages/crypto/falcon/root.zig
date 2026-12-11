@@ -193,12 +193,25 @@ fn baseQ(coefficients: []const u16) error{InvalidPolynomial}!u128 {
 }
 
 fn baseQDigits(value: u128, out: []u16) error{InvalidPolynomial}!void {
+    const radix = modulus * modulus * modulus;
+    var remaining = value;
+    inline for (0..2) |chunk| {
+        const quotient = remaining / radix;
+        const digit_group: u64 = @intCast(remaining - quotient * radix);
+        _ = baseQChunk(digit_group, out[chunk * 3 ..][0..3]);
+        remaining = quotient;
+    }
+    // Every u128 input divided by q^6 fits a u64, including malformed words.
+    if (baseQChunk(@intCast(remaining), out[6..]) != 0) return error.InvalidPolynomial;
+}
+
+fn baseQChunk(value: u64, out: []u16) u64 {
     var remaining = value;
     for (out) |*coefficient| {
         coefficient.* = @intCast(remaining % modulus);
         remaining /= modulus;
     }
-    if (remaining != 0) return error.InvalidPolynomial;
+    return remaining;
 }
 
 fn saltFromWords(words: *const [2]Word) error{InvalidSalt}![40]u8 {
@@ -307,6 +320,37 @@ test "Falcon transform matches portable Horner evaluation at every root" {
         const actual = evaluateAtRoots(&polynomial);
         for (actual, root_table.roots) |value, root| {
             try std.testing.expectEqual(evaluate(&polynomial, root), value);
+        }
+    }
+}
+
+test "Falcon grouped radix decoding matches wide arithmetic and rejects overflowing digits" {
+    inline for (.{ 8, 9 }) |size| {
+        const limit = comptime std.math.pow(u128, modulus, size);
+        const cases = [_]u128{ 0, 1, modulus - 1, modulus, limit - 1 };
+        for (cases) |value| {
+            var actual: [size]u16 = undefined;
+            try baseQDigits(value, &actual);
+            var portable = value;
+            for (actual) |digit| {
+                try std.testing.expectEqual(portable % modulus, digit);
+                portable /= modulus;
+            }
+        }
+        var prng = std.Random.DefaultPrng.init(size);
+        for (0..128) |_| {
+            const value = prng.random().int(u128) % limit;
+            var actual: [size]u16 = undefined;
+            try baseQDigits(value, &actual);
+            var portable = value;
+            for (actual) |digit| {
+                try std.testing.expectEqual(portable % modulus, digit);
+                portable /= modulus;
+            }
+        }
+        for ([_]u128{ limit, limit + 1, std.math.maxInt(u128) }) |value| {
+            var actual: [size]u16 = undefined;
+            try std.testing.expectError(error.InvalidPolynomial, baseQDigits(value, &actual));
         }
     }
 }
