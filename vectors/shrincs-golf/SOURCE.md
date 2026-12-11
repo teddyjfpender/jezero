@@ -21,8 +21,12 @@ compressed images. [Promoted submission and score](https://github.com/Layr-Labs/
   signature bytes in their memory order. Flipping one bit in each of the
   message, verification key, or signature independently produces rejection.
   The accepted case used 171,143 RV64 instructions and 2,262 HASH calls,
-  totaling 493,007 competition cycle units. The separate implementation here
-  is the emulator and oracle. It runs the promoted algorithm's exact images.
+  totaling 493,007 competition cycle units.
+- `sha256-shallow-layer1.json` and `sha256-shallow-layer3.json` use the same
+  seed and signer with 32-byte big-endian message values 5 and 8. These
+  signatures exercise a shallow branch at layer 1 and layer 3, respectively.
+  The original verifier accepted both and rejected independent changes to
+  each message, key and signature.
 
 Each HASH call uses SHA-256 of the full input bytes, with ordinary SHA-256
 padding and no treatment of the input as pre-padded. Each of the accepted

@@ -34,6 +34,7 @@ for layout in starknet blake2s blake3; do
     fi
 done
 "$SCARB" --offline build --package sdk_storage_maps
+python3 -B shrincs_golf/generate-wots-table.py --check
 "$SCARB" --offline build --package sdk_shrincs_golf
 RAYON_NUM_THREADS=1 "$SCARB" --offline test --package sdk_shrincs_golf --features reference_vectors
 python3 - "${1:-}" <<'PY'

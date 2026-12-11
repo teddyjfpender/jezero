@@ -20,10 +20,11 @@ the reference implementation's MIT or Apache-2.0 licensing are recorded in the
 
 ## SHRINCS Golf
 
-The experimental Cairo account embeds a generated representation of the
-promoted verifier's RV64 code and data at `721eb1ef768d7a80b1fe85584948f258de0e18c6`.
-The [Apache-2.0 license](vectors/shrincs-golf/LICENSE)
-and [vector source record](vectors/shrincs-golf/SOURCE.md) identify the upstream work.
+The experimental Cairo account ports the promoted verifier's Lean specification
+at `721eb1ef768d7a80b1fe85584948f258de0e18c6`. The frozen fixtures come from the
+original submission's RV64 code. The upstream work is covered by its
+[Apache-2.0 license](vectors/shrincs-golf/LICENSE) and identified in the
+[vector source record](vectors/shrincs-golf/SOURCE.md).
 
 The [Cairo signature benchmark adapter](bench/signature-benchmarks/README.md)
 invokes the separate GPL-3.0 upstream checkout at `c543485c7e306f4b9b253996bd6c210a546e25c9`.

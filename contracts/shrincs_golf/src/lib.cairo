@@ -1,7 +1,10 @@
 //! Experimental account for the pinned 2,758-byte shrincs.golf verifier.
 mod account;
-mod image;
-mod machine;
+mod codec;
+mod digest;
+mod fts;
+mod hash;
+mod hypertree;
 
 #[cfg(test)]
 #[cfg(feature: "reference_vectors")]

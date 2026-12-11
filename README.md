@@ -61,9 +61,9 @@ Authenticate the checkpoint before trusting proven values and nonces. See the
   BLAKE3 variants for local signing and verification. The pinned strict
   validators use SHA2-128s for experimental scheme 3 on both PVID suites.
   [SLH-DSA variants](packages/crypto/slh-dsa/README.md)
-- The experimental Cairo account validates the promoted 2,758-byte SHRINCS
-  Golf signature against a native reference vector. Its test gas and live
-  qualification status are recorded with the fixture. [SHRINCS Golf account](contracts/shrincs_golf/README.md)
+- The experimental SHRINCS Golf account directly verifies the promoted
+  2,758-byte signature in Cairo. Its test gas and live qualification status
+  are recorded with the fixtures. [SHRINCS Golf account](contracts/shrincs_golf/README.md)
 - The signature benchmark adapter exposes pinned upstream Cairo account
   configurations and replays validation gas and raw Cairo steps.
   [Cairo signature benchmarks](bench/signature-benchmarks/README.md)

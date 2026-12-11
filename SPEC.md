@@ -294,11 +294,13 @@ Lean) is the base of `packages/crypto/slh-dsa` and of the `sha2` and `keccak` ba
   keys and signatures and has no assigned Perseverance account scheme. The chain's PVID suite and
   the account signature algorithm are independent selections.
 
-The [experimental SHRINCS Golf account](contracts/shrincs_golf/README.md) runs the
-promoted 2,758-byte RV64 stateless candidate in Cairo with a concrete SHA-256 oracle.
-The pinned contest proof covers the abstract classical model. The Cairo reference
-test verifies the account's transaction-hash binding. Live use requires validation
-budget headroom and, for Blakenet, a native account scheme and replay support.
+The [experimental SHRINCS Golf account](contracts/shrincs_golf/README.md) directly
+implements the promoted stateless 2,758-byte verifier in Cairo. It retains the
+byte-level signature format, binds all account validation to the transaction
+hash, and instantiates the contest oracle with the standard Cairo SHA-256
+helper. The pinned contest proof covers the abstract classical model. Live use
+requires validation budget headroom and, for strict Blakenet, a native account
+scheme and replay support.
 
 ### 5.4 XMSS
 

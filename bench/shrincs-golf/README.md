@@ -19,6 +19,14 @@ python3 -m venv "$shrincs_scratch/venv"
 "$shrincs_scratch/venv/bin/python" -B bench/shrincs-golf/replay_vectors.py \
     "$shrincs_scratch/images" "$shrincs_scratch/sha256.json"
 cmp vectors/shrincs-golf/sha256.json "$shrincs_scratch/sha256.json"
+for fixture in 1:5 3:8; do
+    layer=${fixture%:*}
+    message=$(printf '%064x' "${fixture#*:}")
+    filename="sha256-shallow-layer${layer}.json"
+    "$shrincs_scratch/venv/bin/python" -B bench/shrincs-golf/replay_vectors.py \
+        "$shrincs_scratch/images" "$shrincs_scratch/$filename" --message "$message"
+    cmp "vectors/shrincs-golf/$filename" "$shrincs_scratch/$filename"
+done
 ```
 
 After setup the replay runs offline. Add `--message` with the 64 hexadecimal
@@ -27,6 +35,8 @@ specific digest. Add `--public-test-seed` with 64 hexadecimal digits to change
 the seed. Both flags accept hexadecimal without a `0x` prefix. The receipt
 publishes the seed alongside the key and signature, so use public test seeds.
 
-The cycle totals count the competition's RV64 instruction and HASH charges.
+The [direct Cairo account](../../contracts/shrincs_golf/README.md) uses the frozen
+signatures to check agreement with the original verifier. The cycle totals count
+the competition's RV64 instruction and HASH charges.
 Cairo gas and physical hardware timings require their own measurements.
 [Fixture provenance](../../vectors/shrincs-golf/SOURCE.md).
