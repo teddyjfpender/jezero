@@ -9,5 +9,5 @@
             .hash = "fastslhdsa-0.1.0-ZXS6BcmTqwTy0vhH11DMIq1f6EEAxbKRG-pncpNiv2W9",
         },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "README.md", "CONTRACT.md" },
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "blake3.zig", "blake3_fault_tests.zig", "tools", "README.md", "CONTRACT.md" },
 }

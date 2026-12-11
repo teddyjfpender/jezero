@@ -27,19 +27,19 @@ scripts/deps-check
 scripts/conformance --check
 contracts/check
 for mode in Debug ReleaseSafe ReleaseFast; do
-    "$ZIG" build test -j4 -Dslh-dsa=true -Dxmss=true -Doptimize="$mode" --summary failures
+    "$ZIG" build test -j4 -Dslh-dsa=true -Dslh-blake3=true -Dxmss=true -Doptimize="$mode" --summary failures
 done
 scripts/check-bindings
 
 case "${1:-}" in
     --cross)
         for cpu in baseline x86_64_v3 x86_64_v4; do
-            "$ZIG" build test-build -j4 -Dslh-dsa=true -Dxmss=true -Dtarget=x86_64-linux -Dcpu="$cpu" -Doptimize=ReleaseSafe --summary failures
+            "$ZIG" build test-build -j4 -Dslh-dsa=true -Dslh-blake3=true -Dxmss=true -Dtarget=x86_64-linux -Dcpu="$cpu" -Doptimize=ReleaseSafe --summary failures
         done
         for cpu in baseline baseline+aes+sha2+sha3; do
-            "$ZIG" build test-build -j4 -Dslh-dsa=true -Dxmss=true -Dtarget=aarch64-linux -Dcpu="$cpu" -Doptimize=ReleaseSafe --summary failures
+            "$ZIG" build test-build -j4 -Dslh-dsa=true -Dslh-blake3=true -Dxmss=true -Dtarget=aarch64-linux -Dcpu="$cpu" -Doptimize=ReleaseSafe --summary failures
         done
-        "$ZIG" build test-build -j4 -Dslh-dsa=true -Dxmss=true -Dtarget=wasm32-wasi -Doptimize=ReleaseSafe --summary failures
+        "$ZIG" build test-build -j4 -Dslh-dsa=true -Dslh-blake3=true -Dxmss=true -Dtarget=wasm32-wasi -Doptimize=ReleaseSafe --summary failures
         ;;
     --live)
         python3 devnets/blakenet/run.py

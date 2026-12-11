@@ -66,8 +66,12 @@ the source has moved on, update this file and the SPEC in the same commit.
     - Hash-to-point is BLAKE2s(salt ‖ digest LE ‖ u32 LE counter); norm bound 34,034,726.
     - Public key: 29 base-q packed felts.
   - **3, SLH-DSA-SHA2-128s** (`slh_wallet.py:8-43`, `protocol/cairo/pq-slh-account/README.md`):
-    - Pure, empty context; 7,856-byte signature; 491 u128 limbs in the VM.
-    - Experimental: it needs the `slh-genesis` feature and exceeds the 100M gas cap.
+    - Pure, empty context; 7,856 raw signature bytes; 491 u128 limbs in the V1 account verifier.
+    - Both strict PVID suites use the same SHA2-128s verifier. Scheme 3 needs the `slh-genesis`
+      feature. The upstream diagnostic transfers used a 3-billion gas cap. The stock 100-million
+      gas cap rejected validation.
+    - Jezero also implements [PQC Suite B SLH-DSA-BLAKE3](../vectors/slh-dsa/blake3/SOURCE.md)
+      for local use. The strict protocol has no account scheme for this variant.
 
 ## Strict admission
 

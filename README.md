@@ -57,6 +57,10 @@ Authenticate the checkpoint before trusting proven values and nonces. See the
 - The standalone P-384 signer uses SHA-384 and is available in Zig and in
   the TypeScript bindings. Its signatures use IEEE P1363 and its public keys
   use SEC1. [P-384 signing](bindings/ts/README.md)
+- The Zig SLH-DSA package supports FIPS 205 SHA2 and SHAKE, plus six opt-in
+  BLAKE3 variants for local signing and verification. The pinned strict
+  validators use SHA2-128s for experimental scheme 3 on both PVID suites.
+  [SLH-DSA variants](packages/crypto/slh-dsa/README.md)
 - Strict wallet RPC read-only calls and fee estimation depend on upstream.
   The conformance matrix records remaining release work, including the
   stock strict write gate, additional signers, upgrade, and the wider

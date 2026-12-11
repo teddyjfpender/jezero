@@ -5,6 +5,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const falcon = b.dependency("falcon", .{ .target = target, .optimize = optimize }).module("falcon");
     const enable_slh_dsa = b.option(bool, "slh-dsa", "Include the optional SLH-DSA package in workspace tests") orelse false;
+    const enable_slh_blake3 = b.option(bool, "slh-blake3", "Include experimental SLH-DSA-BLAKE3 tests") orelse false;
     const enable_xmss = b.option(bool, "xmss", "Include the optional XMSS package in workspace tests") orelse false;
     const sha2 = b.dependency("sha2", .{ .target = target, .optimize = optimize }).module("sha2");
     const blake = b.dependency("blake", .{ .target = target, .optimize = optimize }).module("blake");
@@ -118,16 +119,32 @@ pub fn build(b: *std.Build) void {
     }) });
     test_step.dependOn(&b.addRunArtifact(p384_tests).step);
     compile_step.dependOn(&p384_tests.step);
-    if (enable_slh_dsa) {
-        if (b.lazyDependency("slh_dsa", .{ .target = target, .optimize = optimize })) |dependency| {
-            const slh_dsa_tests = b.addTest(.{ .root_module = b.createModule(.{
-                .root_source_file = b.path("slh_dsa_tests.zig"),
-                .target = target,
-                .optimize = optimize,
-                .imports = &.{.{ .name = "slh-dsa", .module = dependency.module("slh-dsa") }},
-            }) });
-            test_step.dependOn(&b.addRunArtifact(slh_dsa_tests).step);
-            compile_step.dependOn(&slh_dsa_tests.step);
+    if (enable_slh_dsa or enable_slh_blake3) {
+        if (b.lazyDependency("slh_dsa", .{ .target = target, .optimize = optimize, .experimental_blake3 = enable_slh_blake3 })) |dependency| {
+            const slh = dependency.module("slh-dsa");
+            if (enable_slh_dsa) {
+                const fips_tests = b.addTest(.{ .root_module = b.createModule(.{
+                    .root_source_file = b.path("slh_dsa_tests.zig"),
+                    .target = target,
+                    .optimize = optimize,
+                    .imports = &.{.{ .name = "slh-dsa", .module = slh }},
+                }) });
+                test_step.dependOn(&b.addRunArtifact(fips_tests).step);
+                compile_step.dependOn(&fips_tests.step);
+            }
+            if (enable_slh_blake3) {
+                const blake3_tests = b.addTest(.{ .root_module = b.createModule(.{
+                    .root_source_file = b.path("slh_dsa_blake3_tests.zig"),
+                    .target = target,
+                    .optimize = optimize,
+                    .imports = &.{.{ .name = "slh-dsa", .module = slh }},
+                }) });
+                const fault_tests = b.addTest(.{ .root_module = dependency.module("slh-dsa-blake3-fault-tests") });
+                for ([_]*std.Build.Step.Compile{ blake3_tests, fault_tests }) |tests| {
+                    test_step.dependOn(&b.addRunArtifact(tests).step);
+                    compile_step.dependOn(&tests.step);
+                }
+            }
         }
     }
     if (enable_xmss) {

@@ -8,6 +8,7 @@ pub const SignError = upstream.SignError;
 pub const VerifyError = upstream.VerifyError;
 pub const KeyError = upstream.KeyError;
 pub const context_bytes_max = upstream.context_bytes_max;
+pub const experimental_blake3 = @import("blake3.zig");
 
 pub const Variant = enum {
     sha2_128s,

@@ -154,7 +154,7 @@ jezero/
 │   │   ├── p256/           P-256 ECDSA (deterministic, low s, SEC1 keys)
 │   │   ├── falcon/         Falcon-512/1024; hash-to-point variants (SHAKE256, BLAKE2s);
 │   │   │                   encodings (standard compressed, Perseverance hint format)
-│   │   ├── slh-dsa/        SLH-DSA (FIPS 205, all 12 sets), SPHINCS+ round 3, reduced variants (§5.3)
+│   │   ├── slh-dsa/        SLH-DSA (FIPS 205 and experimental BLAKE3), SPHINCS+ round 3, reduced variants (§5.3)
 │   │   └── xmss/           XMSS and XMSS^MT (RFC 8391, NIST SP 800-208), with state handling (§5.4)
 │   ├── core/
 │   │   ├── primitives/     Felt, U256, ByteArray, ContractAddress, ClassHash and the rest,
@@ -269,6 +269,9 @@ Lean) is the base of `packages/crypto/slh-dsa` and of the `sha2` and `keccak` ba
   rounds, machine named). They are offered upstream first. Opening issues or PRs on gakonst/fastslhdsa
   needs the owner's yes. If they are not taken, a fork pinned the same way carries them, and the
   adapter does not change.
+  The opt-in BLAKE3 experiment instead applies three source edits to a build-cache copy of the
+  pinned dependency. This keeps the standard adapter on the approved source pin by default and
+  makes the experimental transcript auditable without maintaining another copy of the SLH engine.
 - **Variants, as a registry.** Each variant is a named entry with its parameters, security level,
   signature and key sizes, signature limit (if any) and its own reference vectors. It cannot be
   enabled until those vectors pass.
@@ -276,9 +279,17 @@ Lean) is the base of `packages/crypto/slh-dsa` and of the `sha2` and `keccak` ba
   | Variant | Status |
   |---|---|
   | SLH-DSA FIPS 205: SHA2 and SHAKE, 128/192/256, s and f; pure and HashSLH-DSA | baseline, from fastslhdsa |
+  | PQC Suite B SLH-DSA-BLAKE3, 128/192/256, s and f; pure | opt-in Zig signing and verification with independent vectors and hardened fault checks, pending cryptographic and network qualification |
   | SPHINCS+ round 3 (simple and robust) | compatibility with older keys |
-  | Perseverance account encoding of SLH-DSA-SHA2-128s (pure, empty context, 32-byte digest; 491 u128 limbs in the VM span) | needed by `blakenet` and `perseverance_devnet` |
+  | Strict Perseverance `PVS1` scheme 3 (SLH-DSA-SHA2-128s, pure, empty context, 32-byte digest; V1 verifier uses 491 u128 limbs) | experimental on both strict suites with `slh-genesis`; current stock validation gas cap remains a gate |
+  | Starknet-compatible Perseverance SLH-DSA-SHA2-128s cut relay | verified two-part Invoke and three-part outside execution |
   | SPHINCS+C (compressed), SPHINCS-α, limited-signature parameter sets ("smaller SPHINCS") | opt-in, research; **open**: which one Blakenet should adopt |
+
+  The [PQC Suite B vectors](vectors/slh-dsa/blake3/SOURCE.md) pin BLAKE3 as the internal XOF for
+  `F`, `H`, `T_l`, `PRF`, `PRF_msg` and `H_msg`. The parameter labels refer to the inherited SLH-DSA
+  sets. FIPS 205 approval applies to the SHA2 and SHAKE constructions. BLAKE3 uses raw experimental
+  keys and signatures and has no assigned Perseverance account scheme. The chain's PVID suite and
+  the account signature algorithm are independent selections.
 
 ### 5.4 XMSS
 
@@ -502,8 +513,9 @@ ordinary Starknet and starts with configured strict Blakenet reads, ABI populati
 Invoke and receipt polling. The strict adapter still needs broader API parity.
 The lower-level `jezero/blakenet` binding targets strict Blakenet and the Zig SDK provides both
 provider families. Falcon-512 signing comes from
-an external signer and the client checks the returned signature. The SLH-DSA
-package starts with FIPS 205, and `-Dslh-dsa=true` enables its workspace tests.
+an external signer and the client checks the returned signature. `-Dslh-dsa=true`
+enables FIPS 205 workspace tests. `-Dslh-blake3=true` enables the experimental
+BLAKE3 workspace tests and `scripts/check` runs both.
 The initial XMSS package implements XMSS-SHA2_10_256 with durable index
 reservation. `-Dxmss=true` enables its workspace tests. Local Falcon signing,
 additional SLH and XMSS families, the full feature-flag matrix and reference
